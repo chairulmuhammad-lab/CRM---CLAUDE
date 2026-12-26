@@ -84,3 +84,14 @@ def test_jumlah_dikunci_setelah_metode_bayar_dipilih(buka, toko_html):
     q.wait_for_timeout(400)
     assert q.input_value("#co-item [data-tq=hv]") == "1"
     assert "tinggal 0" in q.inner_text("#co-stok")
+
+
+def test_nama_diubah_sekali_untuk_crm_dan_toko(buka):
+    q = buka(dok=dokumen_awal(), hash="#katalog")
+    ubah(q, "#g-bank", "Setengah")
+    ubah(q, "#g-usaha", "Nama Baru")
+    q.wait_for_timeout(300)
+    assert q.inner_text("#crm-nama") == "Nama Baru"
+    q.wait_for_timeout(JEDA)
+    data = data_terbit(q.evaluate("window.__terbit.at(-1)"))
+    assert data["usaha"] == "Nama Baru" and data["bank"] == ""

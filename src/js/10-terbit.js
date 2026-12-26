@@ -5,7 +5,7 @@ const halaman = (t) => {
     b = $("#badan").textContent;
   return `<!DOCTYPE html>\n<html lang="id"><head><meta charset="utf-8">\n<title>${esc(document.title)}</title>\n<meta name="claude:search" content="${esc($('meta[name="claude:search"]').content)}">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<style id="css">${css}</style></head><body>\n${b}\n<script type="text/plain" id="badan">${b}${E}\n<script type="application/json" id="toko-data">${JSON.stringify(t).replace(/</g, "\\u003c")}${E}\n<script id="kode">${$("#kode").textContent}${E}\n</body></html>\n`;
 };
-/* Stok saja yang terbit sendiri. Harga, rekening, dan produk baru tetap menunggu tombol, supaya isian setengah jadi tidak terlihat pembeli.
+/* Stok dan nama toko terbit sendiri. Harga, rekening, dan produk baru tetap menunggu tombol, supaya isian setengah jadi tidak terlihat pembeli.
    Hanya dipicu perubahan di halaman ini, tidak pernah saat halaman dibuka. Jeda 9 detik memberi waktu untuk Urungkan */
 let at = 0,
   aGagal = 0,
@@ -18,11 +18,12 @@ const stokBaru = () => {
     return k && k.u === p.u && k.sku === p.sku ? { ...p, sisa: k.sisa } : p;
   });
 };
-const bedaStok = () => stokBaru().some((p, i) => p.sisa !== TERBIT.produk[i].sisa);
+const bedaStok = () =>
+  (cfg().usaha || TERBIT.usaha) !== TERBIT.usaha || stokBaru().some((p, i) => p.sisa !== TERBIT.produk[i].sisa);
 const bedaLain = () => {
   const k = tokoKini(),
     n = stokBaru();
-  return inti(k) !== inti({ ...TERBIT, produk: n });
+  return inti(k) !== inti({ ...TERBIT, usaha: k.usaha, produk: n });
 };
 function stokAuto(ms = 9000) {
   if (aMati) return;
@@ -48,20 +49,21 @@ async function stokTerbit() {
     await Promise.all(Object.values(chain));
     const a = await window.claude.use("artifact");
     if (!a) throw { code: "not_granted" };
-    const produk = stokBaru();
+    const produk = stokBaru(),
+      usaha = cfg().usaha || TERBIT.usaha;
     simpanLayar();
-    await a.publish(halaman({ ...TERBIT, produk, t: Date.now() }));
-    TERBIT.produk = produk;
+    await a.publish(halaman({ ...TERBIT, usaha, produk, t: Date.now() }));
+    Object.assign(TERBIT, { usaha, produk });
     TERBIT.t = Date.now();
     aGagal = 0;
-    toast("Stok di toko diperbarui");
+    toast("Toko diperbarui");
   } catch (e) {
     if (/not_|disabled|removed/.test(e?.code || "")) aMati = true;
     else if (e?.code !== "conflict" && ++aGagal < 3) {
       aJalan = false;
       return stokAuto(60000);
     }
-    if (e?.code !== "conflict") toast("Stok di toko belum diperbarui. Tekan Perbarui toko.");
+    if (e?.code !== "conflict") toast("Toko belum diperbarui. Tekan Perbarui toko.");
   }
   aJalan = false;
   sched();

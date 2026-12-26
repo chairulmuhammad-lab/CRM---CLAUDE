@@ -1,9 +1,9 @@
-/* Mode terang atau gelap: pilihan disimpan di browser masing-masing; tanpa pilihan, ikut pengaturan perangkat */
+/* Mode terang atau gelap: pilihan disimpan di browser masing-masing; tanpa pilihan, terang */
 const AKAR = document.documentElement,
   mqG = matchMedia("(prefers-color-scheme:dark)"),
-  gelap = () => (AKAR.dataset.mode || AKAR.dataset.theme || (mqG.matches ? "dark" : "light")) === "dark";
+  gelap = () => AKAR.dataset.mode === "dark";
 try {
-  const m = localStorage.getItem("mode-warna");
+  const m = localStorage.getItem("warna-toko");
   if (m === "dark" || m === "light") AKAR.dataset.mode = m;
 } catch {}
 const iMode = () =>
@@ -24,6 +24,7 @@ new MutationObserver(gambarMode).observe(AKAR, {
 });
 gambarMode();
 function nav() {
+  $("#crm-nama").textContent = cfg().usaha || "Pallontara";
   if (!izin) {
     $("#nav").innerHTML = "";
     return;
@@ -76,7 +77,7 @@ function draw() {
   nav();
   $("#main").innerHTML =
     (bedaToko()
-      ? `<div class="demo"><span>${(at || aJalan) && bedaStok() ? "Stok di toko diperbarui otomatis sebentar lagi." + (bedaLain() ? " Perubahan lain perlu tombol ini." : " Jangan tutup halaman ini dulu.") : "Toko yang dilihat pembeli belum sama dengan CRM."}</span><button data-terbit>Perbarui toko</button></div>`
+      ? `<div class="demo"><span>${(at || aJalan) && bedaStok() ? "Toko diperbarui otomatis sebentar lagi." + (bedaLain() ? " Perubahan lain perlu tombol ini." : " Jangan tutup halaman ini dulu.") : "Toko yang dilihat pembeli belum sama dengan CRM."}</span><button data-terbit>Perbarui toko</button></div>`
       : "") + V[v]();
   (({ tagihan: rows, checkout: quote, kontak: klist, tarif: plist })[v] || (() => {}))();
 }

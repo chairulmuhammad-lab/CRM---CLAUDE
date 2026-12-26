@@ -27,7 +27,7 @@ Berkas digabung menurut nomor urut ke dalam satu blok kode, jadi fungsi di satu 
 | `07-stok` | Sisa stok dan pengurangan stok per pesanan |
 | `08-toko` | Daftar, filter, halaman produk, keranjang |
 | `09-checkout` | Ongkir, kode unik, bukti bayar, pesan WhatsApp |
-| `10-terbit` | Penerbitan toko, termasuk stok otomatis |
+| `10-terbit` | Penerbitan toko, termasuk stok dan nama toko otomatis |
 | `11-dialog` sampai `13-formulir` | Dialog, tombol, dan isian |
 | `14-tampilan`, `15-mulai` | Mode terang dan gelap, gambar ulang, izin akses, mulai |
 

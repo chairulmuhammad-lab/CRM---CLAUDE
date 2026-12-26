@@ -89,8 +89,8 @@ function tlist() {
     `<p class="ks">Tidak ada produk yang cocok. <button class="tx" data-tj="">Lihat semua produk</button></p>`;
 }
 function tdraw() {
-  $("#tk-nama").textContent = T.usaha || "Percetakan dan Kertas";
-  $("#tk-fn").textContent = T.usaha || "Percetakan dan Kertas";
+  $("#tk-nama").textContent = T.usaha || "Pallontara";
+  $("#tk-fn").textContent = T.usaha || "Pallontara";
   $("#tk-contoh").hidden = !T.produk.some((p) => p.contoh);
   $("#tk-balik").hidden = !ready;
   if (!kunci()) {

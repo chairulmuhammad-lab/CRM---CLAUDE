@@ -1,0 +1,36 @@
+/* Siang: dasar putih, dan ini bawaannya. Malam hanya jika dipilih. Skema dipasang di body supaya tidak kalah oleh pengaturan penampil */
+body {
+  color-scheme: light !important;
+}
+:root[data-mode="dark"] body {
+  color-scheme: dark !important;
+}
+:root {
+  --bg: light-dark(#fff, #0d0d0d);
+}
+#toko .hero {
+  background: var(--card);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+#toko .hero p {
+  color: var(--mut);
+}
+#toko .seni {
+  background: light-dark(#ececec, #262626);
+  overflow: hidden;
+}
+#toko .cara {
+  border-top: 1px solid var(--line);
+}
+#toko .kf {
+  background: var(--card);
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+}
+#toko .kf a {
+  color: inherit;
+}
+#toko .cg section {
+  border: 1px solid var(--line);
+}

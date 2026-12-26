@@ -67,7 +67,7 @@ document.addEventListener("click", (e) => {
     const m = gelap() ? "light" : "dark";
     AKAR.dataset.mode = m;
     try {
-      localStorage.setItem("mode-warna", m);
+      localStorage.setItem("warna-toko", m);
     } catch {}
   }
   if ("terbit" in d) terbit(b);

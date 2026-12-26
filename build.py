@@ -15,7 +15,7 @@ KETERANGAN = (
     "Toko dan CRM usaha percetakan dan kertas. Pembeli melihat produk, spesifikasi, "
     "harga, dan sisa stok, menentukan jumlah, lalu memesan lewat WhatsApp. Pemilik "
     "mengelola katalog, stok, pesanan, invoice, kurang dan lebih bayar, tagihan hari "
-    "ke-15 dan ke-30, serta tarif dan kontak. Tampilan hitam putih dengan aksen kuning."
+    "ke-15 dan ke-30, serta tarif dan kontak. Tampilan putih dengan tulisan hitam dan aksen kuning."
 )
 
 
@@ -53,7 +53,7 @@ def data_toko():
     ]
     kirim = {"asal": "", "kemas": 0, "tol": 0.3, "hari": 30, "tarif": []}
     return {
-        "usaha": "", "wa": WA_TOKO, "ppn": 0, "bank": "", "norek": "", "anrek": "",
+        "usaha": "Pallontara", "wa": WA_TOKO, "ppn": 0, "bank": "", "norek": "", "anrek": "",
         "qris": "", "kirim": kirim, "produk": produk,
     }
 

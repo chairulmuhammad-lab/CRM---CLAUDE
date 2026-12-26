@@ -25,7 +25,7 @@ function save(w, msg) {
           if (!--pend[p]) terima(k);
         });
     });
-  if (!demo && w.some((x) => x[0] === "papers" || x[0] === "catalog")) stokAuto();
+  if (!demo && w.some((x) => /^(papers|catalog|config)$/.test(x[0]))) stokAuto();
   if (msg) toast(msg, prev);
 }
 /* Snapshot tidak boleh menimpa perubahan lokal yang masih antre disimpan */
