@@ -165,3 +165,34 @@ def test_ukuran_bisa_diubah_dan_dihapus(buka, toko_html):
     q.click("[data-keranjang] >> nth=0")
     q.click("#tk-isi [data-buang=sp]")
     assert "Keranjang masih kosong" in q.inner_text("#tk-isi")
+
+
+def test_pilihan_kota_bisa_diganti_langsung_dan_ikut_mode(buka, toko_html):
+    q = buka(toko_html(), lebar=375)
+    tambah(q, "hv")
+    q.click("[data-keranjang] >> visible=true >> nth=0")
+    q.click("#tk-go")
+    isi_pembeli(q)
+    q.click("[data-kr=jne]")
+    q.click("#kr-kota")
+    semua = q.locator("#pd [role=option]").count()
+    assert semua > 20 and q.locator("#pd").bounding_box()["height"] <= 240
+    q.click("#pd >> text=Kabupaten Bone")
+    assert q.input_value("#kr-kota") == "Kabupaten Bone" and q.locator("#pd").count() == 0
+    assert "Rp" in q.inner_text("#kr-pil") + q.inner_text("#ls2")
+    q.click("#kr-kota")
+    assert q.locator("#pd [role=option]").count() == semua
+    q.click("#pd >> text=Kabupaten Gowa")
+    assert q.input_value("#kr-kota") == "Kabupaten Gowa"
+    q.fill("#kr-kota", "")
+    q.type("#kr-kota", "luwu")
+    assert q.locator("#pd [role=option]").count() == 3
+    q.keyboard.press("ArrowDown")
+    q.keyboard.press("Enter")
+    assert q.input_value("#kr-kota").startswith("Kabupaten Luwu") and q.locator("#pd").count() == 0
+    q.evaluate("document.documentElement.dataset.mode='dark'")
+    q.click("#kr-kota")
+    latar = lambda s: q.evaluate("s=>getComputedStyle(document.querySelector(s)).backgroundColor", s)
+    gelap = latar("#pd")
+    q.evaluate("document.documentElement.dataset.mode='light'")
+    assert latar("#pd") == "rgb(255, 255, 255)" and gelap != latar("#pd")

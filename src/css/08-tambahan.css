@@ -95,3 +95,58 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* Daftar pilihan kota dan pelanggan: warnanya ikut mode terang dan gelap */
+.pd {
+  position: fixed;
+  z-index: 60;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 10px 28px rgb(0 0 0 / 0.18);
+  font-size: 16px;
+}
+.pd [role="option"] {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pd [role="option"]:hover,
+.pd .on {
+  background: var(--field);
+}
+.pd [aria-selected="true"] {
+  font-weight: 600;
+}
+input[data-dl] {
+  padding-right: 38px !important;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--mut) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--mut) 50%) !important;
+  background-size: 6px 6px !important;
+  background-position:
+    right 21px center,
+    right 15px center !important;
+  background-repeat: no-repeat !important;
+}
+/* Kepala toko di HP kecil: nama toko tetap utuh saat keranjang berisi */
+@media (max-width: 420px) {
+  #toko.isi #tk-nama {
+    font-size: 14px;
+    letter-spacing: -0.02em;
+  }
+  #toko.isi .bh button {
+    min-width: 34px;
+  }
+  #toko.isi .kb {
+    padding-inline: 10px;
+  }
+}

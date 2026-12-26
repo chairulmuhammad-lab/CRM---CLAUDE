@@ -168,7 +168,7 @@ const V = {
         "Untuk cetakan yang tidak ada di katalog. Kertas, plat, ongkos cetak, dan cadangan dihitung terpisah.",
       ) +
       `<div class="co"><form class="card" id="fo"><h2>Order details</h2><div class="f">
- <label>Pelanggan<input name="c" id="fc" list="lc" required maxlength="100" value="${esc(f.c)}"></label><datalist id="lc">${[...new Set([...orders().map((o) => o.c), ...(REF.contacts || []).filter((c) => c.k === "prospek").map((c) => c.n)])].map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+ <label>Pelanggan<input name="c" id="fc" data-dl="lc" required maxlength="100" value="${esc(f.c)}"></label><datalist id="lc">${[...new Set([...orders().map((o) => o.c), ...(REF.contacts || []).filter((c) => c.k === "prospek").map((c) => c.n)])].map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
  <label>WhatsApp (boleh kosong)<input name="tel" id="fh" inputmode="tel" maxlength="20" value="${esc(f.tel)}"></label>
  <label>Produk<select name="prod" id="fp">${opt(
    Object.entries(PROD).map(([k, v]) => [k, v[0]]),

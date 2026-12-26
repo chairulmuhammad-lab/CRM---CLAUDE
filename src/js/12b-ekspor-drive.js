@@ -43,7 +43,17 @@ function zip(isi) {
     at += k.length + n.length + d.length;
   }
   const pj = P.reduce((a, x) => a + x.length, 0);
-  P.push(kepala(0x06054b50, [[0, 2], [0, 2], [isi.length, 2], [isi.length, 2], [pj, 4], [at, 4], [0, 2]]));
+  P.push(
+    kepala(0x06054b50, [
+      [0, 2],
+      [0, 2],
+      [isi.length, 2],
+      [isi.length, 2],
+      [pj, 4],
+      [at, 4],
+      [0, 2],
+    ]),
+  );
   const R = new Uint8Array(at + P.reduce((a, x) => a + x.length, 0));
   let i = 0;
   for (const x of [...B, ...P]) {
@@ -59,7 +69,8 @@ function xlsx(lembar, lajur, baris) {
     R = `${NS}officeDocument/2006/relationships`,
     aman = (x) => esc(String(x ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "")),
     kol = (i) => String.fromCharCode(65 + i),
-    teks = (x, a, s) => `<c r="${a}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${aman(x)}</t></is></c>`,
+    teks = (x, a, s) =>
+      `<c r="${a}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${aman(x)}</t></is></c>`,
     hari = (t) => {
       const d = new Date(t);
       return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) + 25569;
