@@ -43,6 +43,8 @@ async function boot() {
       got.orders &&
       got.kasir &&
       got.keluar &&
+      got.tutup &&
+      got.opname &&
       got.calls &&
       got.catalog &&
       got.akses &&
@@ -76,7 +78,18 @@ async function boot() {
       pembeli();
     }
   }, err);
-  for (const k of ["papers", "orders", "kasir", "keluar", "calls", "catalog", "akses", "ongkir"])
+  for (const k of [
+    "papers",
+    "orders",
+    "kasir",
+    "keluar",
+    "tutup",
+    "opname",
+    "calls",
+    "catalog",
+    "akses",
+    "ongkir",
+  ])
     db.collection("crm/data/" + k).onSnapshot((s) => {
       if (demo) return;
       RAW[k] = Object.fromEntries(s.docs.map((d) => [d.id, d.data()]));

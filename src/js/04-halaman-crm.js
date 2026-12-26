@@ -205,6 +205,10 @@ const V = {
    ],
    f.dp,
  )}</select></label>
+ <label>DP paid with<select name="dm" id="fdm">${opt(
+   BAYAR.map((x) => [x, x]),
+   f.dm,
+ )}</select></label>
  <label class="w">Harga jual yang disepakati, sebelum PPN (Rp)<input name="price" id="fx" type="number" min="0" value="${esc(f.price)}"></label></div>
  <div id="acuan"></div></form><section class="card g"><h2>Sheet calculation</h2><div id="imp"></div><svg id="plano" role="img"></svg><div class="sum" id="sum"></div></section></div>`
     );
@@ -328,7 +332,11 @@ const V = {
   },
   stok() {
     return (
-      top("Stock", "Stok berkurang sendiri saat pesanan dibuat.") +
+      top(
+        "Stock",
+        "Stok berkurang sendiri saat barang terjual.",
+        "<button data-opname>Stock count</button>",
+      ) +
       `<section><table class="stack"><thead><tr><th>Paper</th><th>Stock (sheets)</th><th>Reorder point</th><th>Stock value</th><th><span class="sr">Tindakan</span></th></tr></thead><tbody>${papers()
         .map(
           (p) =>
@@ -342,7 +350,7 @@ const V = {
               `<div class="bb"><span>${esc(k.n)}<small> ${esc(k.sku)}</small></span><span class="sk"><input class="sm" type="number" min="0" id="gs2-${esc(k.id)}" data-ks="${esc(k.id)}" value="${sisa(k)}" aria-label="Stok ${esc(k.n)}"><small>${esc(k.u)}</small></span></div>`,
           )
           .join("") || '<p class="ksg">Belum ada produk dengan stok sendiri.</p>'
-      }</section><section><h2>Warehouse view <small>satu garis = satu rim (500 lembar)</small></h2>${stacks()}</section>`
+      }</section>${opnameRiwayat()}<section><h2>Warehouse view <small>satu garis = satu rim (500 lembar)</small></h2>${stacks()}</section>`
     );
   },
   tarif() {

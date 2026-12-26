@@ -37,7 +37,11 @@ V.kasir = () => {
     L = jualHari(h),
     sah = L.filter((x) => !x.batal);
   return (
-    top("Cashier", "Ketuk barang, lalu ketuk cara bayarnya. Stok langsung berkurang.") +
+    top(
+      "Cashier",
+      "Ketuk barang, lalu ketuk cara bayarnya. Stok langsung berkurang.",
+      `<button class="o" data-tutup2="${h}">Daily closing</button>`,
+    ) +
     `<div class="ks"><section><input class="find" id="kc" type="search" placeholder="Cari barang" aria-label="Cari barang" value="${esc(KC)}"><div class="kb2" id="kg"></div></section><section class="kn"><h2>Current sale</h2><div id="kr"></div></section></div>
  <section><h2>Today's sales <small>${sah.length} transaksi, ${rp(sah.reduce((a, x) => a + x.tot, 0))}</small></h2>${
    [...L]
@@ -328,11 +332,92 @@ function rekap(j, t) {
         .filter((k) => (k.tipe || "jadi") === "jadi" && !k.contoh && sisa(k) < mn(k))
         .map((k) => `${k.n}, sisa ${nf(sisa(k))} ${k.u || ""}`),
     ],
+    tutup: tutupRekap(r),
+    opname: Object.values(S.opname)
+      .flatMap((d) => d.s || [])
+      .filter((x) => di(x.t)),
   };
 }
+/* ----- Daily closing: uang di laci dibandingkan dengan catatan. Setiap closing disimpan, yang terakhir yang berlaku ----- */
+const tHari = (h) => {
+  const [y, m, d] = h.split("-").map(Number);
+  return new Date(y, m - 1, d, 12).getTime();
+};
+const tutupAkhir = (h) => (S.tutup[h]?.s || []).at(-1);
+function laci(h) {
+  const r = rentang("day", tHari(h)),
+    L = arus(r.a, r.b),
+    jml = (f) => L.filter(f).reduce((s, x) => s + x.n, 0),
+    lalu = Object.keys(S.tutup)
+      .filter((x) => x < h && tutupAkhir(x))
+      .sort()
+      .at(-1),
+    p = lalu && tutupAkhir(lalu);
+  return {
+    awal: tutupAkhir(h)?.awal ?? (p ? p.hit - (p.setor || 0) : 0),
+    lalu,
+    masuk: jml((x) => x.m === "Cash" && x.n > 0),
+    keluar: Math.abs(jml((x) => x.m === "Cash" && x.n < 0)),
+    transfer: jml((x) => x.m === "Transfer" && x.n > 0),
+    qris: jml((x) => x.m === "QRIS" && x.n > 0),
+    tanya: jml((x) => x.m === "Not recorded"),
+    ada: L.length > 0,
+  };
+}
+/* basi: transaksi tunai hari itu berubah setelah closing */
+const tutupStatus = (h) => {
+  const x = tutupAkhir(h),
+    l = laci(h);
+  return { x, ada: l.ada, basi: !!x && x.awal + l.masuk - l.keluar !== x.exp };
+};
+function tutupRekap(r) {
+  const H = new Set();
+  for (const x of arus(r.a, r.b)) H.add(hariIsi(x.t));
+  for (const h of Object.keys(S.tutup)) if (tutupAkhir(h) && tHari(h) >= r.a && tHari(h) < r.b) H.add(h);
+  const Z = [...H].sort().map((h) => ({ h, ...tutupStatus(h) }));
+  return {
+    hari: Z.length,
+    sudah: Z.filter((x) => x.x && !x.basi).length,
+    belum: Z.filter((x) => !x.x || x.basi).map((x) => x.h),
+    beda: Z.filter((x) => x.x && !x.basi && x.x.hit !== x.x.exp).map((x) => ({
+      h: x.h,
+      n: x.x.hit - x.x.exp,
+      ct: x.x.ct || "",
+    })),
+    setor: Z.reduce((s, x) => s + (x.x?.setor || 0), 0),
+    akhir: Z.at(-1),
+  };
+}
+const beda = (n) => (n ? `${n < 0 ? "kurang" : "lebih"} ${rp(Math.abs(n))}` : "cocok");
+const teksTutup = (r) => {
+  const c = r.tutup;
+  if (!c.hari) return "";
+  const B = [];
+  if (r.j !== "day") B.push(`${c.sudah} dari ${c.hari} hari sudah closing`);
+  else if (!c.akhir.x) B.push("Belum dilakukan");
+  else if (c.akhir.basi) B.push("Perlu diulang, ada transaksi tunai setelah closing");
+  else
+    B.push(
+      `Kas ${beda(c.akhir.x.hit - c.akhir.x.exp)}, ${rp(c.akhir.x.hit)} di laci${c.akhir.x.ct ? `. Penyebab: ${c.akhir.x.ct}` : ""}`,
+    );
+  if (r.j !== "day")
+    for (const x of c.beda) B.push(`- ${tgl(tHari(x.h))}: kas ${beda(x.n)}${x.ct ? `, ${x.ct}` : ""}`);
+  if (c.setor) B.push(`Cash deposit: ${rp(c.setor)}`);
+  return `\n\n*Daily closing*\n${B.join("\n")}`;
+};
+const teksOpname = (r) => {
+  if (!r.opname.length) return "";
+  const D = r.opname.flatMap((x) => x.b.filter((y) => y.hit !== y.sys));
+  return `\n\n*Stock count*\n${r.opname.reduce((s, x) => s + x.b.length, 0)} barang dihitung, ${D.length ? `${D.length} selisih` : "semua cocok"}${D.slice(
+    0,
+    10,
+  )
+    .map((y) => `\n- ${y.n}: ${y.hit < y.sys ? "kurang" : "lebih"} ${nf(Math.abs(y.hit - y.sys))} ${y.u}`)
+    .join("")}`;
+};
 const teksRekap = (r) => {
   const d = (L) => L.map(([a, b]) => `- ${a}: ${rp(Math.abs(b))}`).join("\n");
-  return `*${JANGKA[r.j]} report ${nama()}*\n${r.nama}\n\n*Cash in: ${rp(r.i)}*${r.src.length ? "\n" + d(r.src) : ""}${r.met.length ? `\n\nPayment method\n${d(r.met)}` : ""}\n\n*Cash out: ${rp(r.o)}*${r.kel.length ? "\n" + d(r.kel) : ""}\n\n*Net cash: ${r.net < 0 ? "−" : ""}${rp(Math.abs(r.net))}*\n\nCashier: ${r.trx} transaksi\nNew orders: ${r.pes}, senilai ${rp(r.npes)}\nReceivables saat ini: ${rp(r.piutang)}${r.laku.length ? `\n\nTop products\n${r.laku.map((x) => `- ${x.n}: ${nf(x.q)} ${x.u}, ${rp(x.t)}`).join("\n")}` : ""}${
+  return `*${JANGKA[r.j]} report ${nama()}*\n${r.nama}\n\n*Cash in: ${rp(r.i)}*${r.src.length ? "\n" + d(r.src) : ""}${r.met.length ? `\n\nPayment method\n${d(r.met)}` : ""}\n\n*Cash out: ${rp(r.o)}*${r.kel.length ? "\n" + d(r.kel) : ""}\n\n*Net cash: ${r.net < 0 ? "−" : ""}${rp(Math.abs(r.net))}*${teksTutup(r)}${teksOpname(r)}\n\nCashier: ${r.trx} transaksi\nNew orders: ${r.pes}, senilai ${rp(r.npes)}\nReceivables saat ini: ${rp(r.piutang)}${r.laku.length ? `\n\nTop products\n${r.laku.map((x) => `- ${x.n}: ${nf(x.q)} ${x.u}, ${rp(x.t)}`).join("\n")}` : ""}${
     r.tipis.length
       ? `\n\nLow stock\n${r.tipis
           .slice(0, 8)
@@ -360,6 +445,7 @@ V.buku = () => {
         "",
       )}</div><div class="bkt"><button class="o" data-bg="-1" aria-label="Sebelumnya">‹</button><strong aria-live="polite">${esc(r.nama)}</strong><button class="o" data-bg="1" aria-label="Berikutnya" ${kini ? "disabled" : ""}>›</button></div></div>
  <div class="ang a3"><div><span>Cash in</span><b class="num">${rp(r.i)}</b><small>${r.L.filter((x) => x.n > 0).length} penerimaan</small></div><div><span>Cash out</span><b class="num">${rp(r.o)}</b><small>${r.L.filter((x) => x.n < 0).length} pengeluaran</small></div><div><span>Net cash</span><b class="num ${r.net < 0 ? "bad" : ""}">${r.net < 0 ? "−" : ""}${rp(Math.abs(r.net))}</b><small>Selisih uang, belum tentu laba</small></div></div>
+ ${tutupKartu(r)}
  <div class="bk3"><section><h2>Cash in by source</h2>${baris(r.src, "Belum ada uang masuk.")}</section><section><h2>Payment method</h2>${baris(r.met, "Belum ada uang masuk.")}</section><section><h2>Cash out by category</h2>${baris(r.kel, "Belum ada uang keluar.")}</section></div>
  ${
    r.bagi.length
@@ -378,6 +464,15 @@ function bukuCsv() {
       ["Cash in", r.i],
       ["Cash out", r.o],
       ["Net cash", r.net],
+      [],
+      ["Daily closing", "Opening cash", "Expected", "Counted", "Difference", "Cash deposit", "Note"],
+      ...Object.keys(S.tutup)
+        .filter((h) => tHari(h) >= r.a && tHari(h) < r.b && tutupAkhir(h))
+        .sort()
+        .map((h) => {
+          const x = tutupAkhir(h);
+          return [h, x.awal, x.exp, x.hit, x.hit - x.exp, x.setor || 0, x.ct];
+        }),
       [],
       ["Date", "Time", "Type", "Detail", "Payment", "Cash in", "Cash out"],
       ...r.L.map((x) => [

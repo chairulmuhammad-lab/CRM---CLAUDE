@@ -247,7 +247,7 @@ document.addEventListener("submit", (e) => {
               total: r.tot + kode,
               biaya: r.miss.length ? null : Math.round(r.cost),
               made: day(0),
-              pays: dp ? [{ t: day(0), n: dp }] : [],
+              pays: dp ? [{ t: day(0), n: dp, m: f.dm || "Cash" }] : [],
               refund: [],
               wa: {},
               pap: pid,

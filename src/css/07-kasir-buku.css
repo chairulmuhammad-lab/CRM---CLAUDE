@@ -261,3 +261,43 @@
     overflow: hidden;
   }
 }
+/* Daily closing dan Stock count */
+#app .tk {
+  margin-bottom: 44px;
+}
+#dlg .bb {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+#dlg .tuk {
+  align-self: end;
+  padding-bottom: 12px;
+  font-size: 14px;
+  color: var(--mut);
+}
+#dlg #tu-c {
+  margin-top: 5px;
+}
+#dlg .opb,
+#dlg .oph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 104px;
+  gap: 14px;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+#dlg .oph {
+  font-size: 13px;
+  color: var(--mut);
+}
+#dlg .opb small {
+  display: block;
+}
+#dlg .opb .num {
+  font-size: 14px;
+  color: var(--mut);
+}
