@@ -8,18 +8,18 @@ const TOL = [15, 30],
   tunggu = (i) => !!i.klaim && !(i.pays || []).length,
   status = (i) =>
     i.batal && !over(i)
-      ? "Dibatalkan"
+      ? "Cancelled"
       : tunggu(i)
-        ? "Cek pembayaran"
+        ? "Check payment"
         : over(i)
-          ? "Lebih bayar"
+          ? "Overpaid"
           : !left(i)
-            ? "Lunas"
+            ? "Paid"
             : age(i) >= TOL[1]
-              ? "Lewat 30 hari"
+              ? "Overdue 30 days"
               : paid(i) > 0
-                ? "Dibayar sebagian"
-                : "Belum dibayar";
+                ? "Partially paid"
+                : "Unpaid";
 const plus = (t, n) => t + n * 864e5,
   rinci = (i) =>
     `${i.batal ? "Pesanan dibatalkan" : `Total invoice: ${rp(i.total)}`}${i.kode && !i.batal ? `, termasuk kode unik ${i.kode}` : ""}\n${(i.pays || []).map((p) => `Diterima ${tgl(p.t)}: ${rp(p.n)}`).join("\n")}${(i.refund || []).map((p) => `\nDikembalikan ${tgl(p.t)}: ${rp(p.n)}`).join("")}`;
@@ -28,7 +28,7 @@ const rek = () =>
     ? `Transfer ke:\n${cfg().bank} ${cfg().norek}\nAtas nama ${cfg().anrek}`
     : cfg().rek
       ? `Transfer ke:\n${cfg().rek}`
-      : "Transfer ke: [isi rekening di menu Katalog]";
+      : "Transfer ke: [isi rekening di menu Catalog]";
 /* Antrean pesan diturunkan dari keadaan pesanan. i.wa mencatat pesan yang sudah terkirim */
 function antre(i) {
   const w = i.wa || {},
@@ -49,7 +49,7 @@ function antre(i) {
     add(
       "x",
       "pembeli",
-      "Pesanan dibatalkan",
+      "Order cancelled",
       buka +
         `Pesanan Anda dengan invoice ${i.no} sudah dibatalkan.\n\n${i.job}${O ? `\n\nUang yang sudah kami terima, ${rp(O)}, akan kami kembalikan. Balas pesan ini dengan nomor rekening atau e-wallet Anda.` : ""}` +
         tutup,
@@ -59,7 +59,7 @@ function antre(i) {
     add(
       "b" + i.tolak,
       "pembeli",
-      "Bukti belum cocok",
+      "Payment not matched",
       buka +
         `Terima kasih sudah mengirim bukti pembayaran untuk invoice ${i.no}. Setelah kami cek, dana ${rp(i.total)} belum masuk ke rekening kami.\n\n${rek()}\n\nMohon cek lagi status transfernya, lalu kirim bukti terbaru di chat ini.` +
         tutup,
@@ -80,7 +80,7 @@ function antre(i) {
     add(
       "p" + k,
       "pembeli",
-      L ? "Laporan kurang bayar" : "Pembayaran lunas",
+      L ? "Underpaid notice" : "Payment complete",
       buka +
         (L
           ? `Pembayaran ${rp(p.n)} untuk invoice ${i.no} sudah kami terima. Masih ada kekurangan ${rp(L)}.\n\n${rinci(i)}\nKekurangan: ${rp(L)}\n\n${rek()}\n\nKekurangannya bisa dilunasi sampai ${tgl(plus(i.made, TOL[1]))}. Balas dengan bukti transfer setelah membayar.`
@@ -93,7 +93,7 @@ function antre(i) {
     add(
       "t30",
       "pembeli",
-      "Tagihan hari ke-30",
+      "Day 30 reminder",
       buka +
         `Sisa ${rp(L)} untuk invoice ${i.no} belum kami terima, dan ${A === TOL[1] ? "hari ini batas toleransi 30 hari berakhir" : "batas toleransi 30 hari sudah lewat"}.\n\n${rinci(i)}\nKekurangan: ${rp(L)}\n\n${rek()}\n\nMohon dilunasi ${A === TOL[1] ? "hari ini" : "secepatnya"}. Kalau ada kendala, balas pesan ini supaya kami bisa membahas jalan keluarnya.` +
         tutup,
@@ -103,7 +103,7 @@ function antre(i) {
     add(
       "t15",
       "pembeli",
-      "Tagihan hari ke-15",
+      "Day 15 reminder",
       buka +
         `Kami ingin mengingatkan sisa ${rp(L)} untuk invoice ${i.no}.\n\n${rinci(i)}\nKekurangan: ${rp(L)}\n\n${rek()}\n\nMohon dilunasi paling lambat ${tgl(plus(i.made, TOL[1]))}. Kalau sudah ditransfer, kirim buktinya di sini supaya bisa kami catat.` +
         tutup,
@@ -113,7 +113,7 @@ function antre(i) {
     add(
       "l" + k,
       "admin",
-      "Kelebihan pembayaran",
+      "Overpaid",
       `Kelebihan pembayaran ${rp(O)}\n\n${i.c}, invoice ${i.no}\n${rinci(i)}\nKelebihan: ${rp(O)}\n\nKembalikan ke rekening pembeli, lalu catat pengembaliannya di CRM.`,
       i.pays[k].t,
     );
@@ -122,7 +122,7 @@ function antre(i) {
       add(
         "r" + x,
         "pembeli",
-        "Bukti pengembalian",
+        "Refund receipt",
         buka +
           `Kelebihan pembayaran invoice ${i.no} sebesar ${rp(f.n)} sudah kami kembalikan pada ${tgl(f.t)}${f.ref ? `, nomor referensi ${f.ref}` : ""}. Bukti transfernya kami lampirkan.\n\n${rinci(i)}${O ? `\nSisa yang belum dikembalikan: ${rp(O)}` : ""}` +
           tutup,

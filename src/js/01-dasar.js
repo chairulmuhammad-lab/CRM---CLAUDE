@@ -21,6 +21,9 @@ const clone = (o) => JSON.parse(JSON.stringify(o)),
   link = (u) =>
     /^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">Sumber</a>` : "";
 const IC = {
+  kasir: "M3 9h18v11H3zM6 9V4h9v5M7 13h2M11 13h2M15 13h2M7 16.500h2M11 16.500h6",
+  keluar: "M4 7h16v12H4zM4 11h16M15 15h2M12 3v4M9.500 4.500L12 7l2.500-2.500",
+  buku: "M5 4h14v16H5zM9 4v16M12 9h4M12 13h4",
   kirim: "M2 6h12v10H2zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4",
   akses:
     "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2.500 20c.5-7 12.500-7 13 0M17 11v-1.500a2 2 0 0 1 4 0V11M16 11h6v6h-6z",
@@ -39,19 +42,22 @@ let pemilik = true,
   saya = "",
   izin = true;
 const MENU = [
-    ["ringkasan", "Ringkasan"],
-    ["pesanan", "Pesanan"],
-    ["checkout", "Pesanan khusus"],
+    ["ringkasan", "Dashboard"],
+    ["kasir", "Cashier"],
+    ["pesanan", "Orders"],
+    ["checkout", "Custom order"],
     ["wa", "WhatsApp"],
-    ["tagihan", "Tagihan"],
-    ["katalog", "Katalog"],
-    ["stok", "Stok"],
-    ["kirim", "Pengiriman"],
-    ["kontak", "Kontak"],
-    ["tarif", "Tarif"],
-    ["akses", "Akses"],
+    ["tagihan", "Invoices"],
+    ["keluar", "Expenses"],
+    ["buku", "Bookkeeping"],
+    ["katalog", "Catalog"],
+    ["stok", "Stock"],
+    ["kirim", "Shipping"],
+    ["tarif", "Rates"],
+    ["kontak", "Contacts"],
+    ["akses", "Access"],
   ],
-  KEPALA = { pesanan: "Penjualan", katalog: "Toko", kontak: "Data" };
+  KEPALA = { kasir: "Sales", keluar: "Finance", katalog: "Goods", kirim: "Settings" };
 const KURIR = { jne: "JNE", jnt: "J&T", tiki: "TIKI" },
   SULSEL = [
     "Kota Makassar",
@@ -82,7 +88,7 @@ const KURIR = { jne: "JNE", jnt: "J&T", tiki: "TIKI" },
     ].map((x) => "Kabupaten " + x),
   ];
 const dikirim = (j) => !!j.kirim && !/^ambil/i.test(j.kirim.via),
-  TAHAP = ["Desain", "Cetak", "Finishing", "Siap"],
+  TAHAP = ["Design", "Print", "Finishing", "Ready"],
   HASIL = ["Aktif", "Tidak diangkat", "Nomor salah", "Tutup"];
 /* ref: pola untuk mencari harga acuan yang sejenis */
 const PROD = {
@@ -110,7 +116,17 @@ const BAGI = { 1: [1, 1], 2: [1, 2], 4: [2, 2], 6: [2, 3], 8: [2, 4] };
 let db = null,
   demo = false,
   ready = false,
-  S = { config: null, papers: {}, orders: {}, calls: {}, catalog: {}, akses: {}, ongkir: {} },
+  S = {
+    config: null,
+    papers: {},
+    orders: {},
+    kasir: {},
+    keluar: {},
+    calls: {},
+    catalog: {},
+    akses: {},
+    ongkir: {},
+  },
   REF = { contacts: null, prices: null },
   undo = null,
   tm,

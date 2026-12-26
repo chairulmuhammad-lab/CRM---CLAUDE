@@ -26,12 +26,12 @@ document.addEventListener("submit", (e) => {
         n = Math.round(+$("#amt").value);
       if (!i || (i.pays || []).length !== +$("#amt").dataset.ada) {
         dlg.close();
-        toast("Pembayaran pesanan ini baru saja dicatat orang lain. Periksa lagi di Tagihan.");
+        toast("Pembayaran pesanan ini baru saja dicatat orang lain. Periksa lagi di Invoices.");
         return;
       }
       if (!(n > 0)) return;
       dlg.close();
-      const w = upd(id, (o) => (o.pays = o.pays || []).push({ t: day(0), n })),
+      const w = upd(id, (o) => (o.pays = o.pays || []).push({ t: day(0), n, m: $("#am-m").value })),
         x = w[2];
       save(
         [w],
@@ -39,7 +39,7 @@ document.addEventListener("submit", (e) => {
           ? `Lebih ${rp(over(x))}. Pemberitahuan admin disiapkan`
           : left(x)
             ? `Kurang ${rp(left(x))}. Laporan ke pembeli disiapkan`
-            : "Lunas. Konfirmasi ke pembeli disiapkan",
+            : "Paid. Konfirmasi ke pembeli disiapkan",
       );
     }, e.submitter);
   if (t.id == "fub") aman(() => simpanUbah(t.dataset.id), e.submitter);
@@ -188,7 +188,7 @@ document.addEventListener("submit", (e) => {
         ],
         pk.kurang.length
           ? `Invoice ${no} dibuat. Stok kurang ${pk.kurang.join(", ")}`
-          : `Invoice ${no} dibuat, stok dikurangi${metode ? ". Cek pembayarannya di Tagihan" : ""}`,
+          : `Invoice ${no} dibuat, stok dikurangi${metode ? ". Cek pembayarannya di Invoices" : ""}`,
       );
     }, e.submitter);
   if (t.id == "fpap") {

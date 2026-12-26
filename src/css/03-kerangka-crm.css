@@ -579,9 +579,9 @@ dialog {
     border-top: 0;
     border-bottom: 1px solid var(--line);
   }
-  #app .stack td[data-l="Produk"]::before,
-  #app .stack td[data-l="Pelanggan"]::before,
-  #app .stack td[data-l="Kertas"]::before {
+  #app .stack td[data-l="Product"]::before,
+  #app .stack td[data-l="Customer"]::before,
+  #app .stack td[data-l="Paper"]::before {
     display: none;
   }
   #app .kan section {

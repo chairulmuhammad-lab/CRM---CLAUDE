@@ -46,12 +46,12 @@ document.addEventListener("click", (e) => {
           }),
         ],
         j.st < 3
-          ? `${j.c} pindah ke ${TAHAP[j.st + 1].toLowerCase()}`
+          ? `${j.c} pindah ke ${TAHAP[j.st + 1]}`
           : `${j.c} sudah ${dikirim(j) ? "dikirim" : "diambil"}`,
       );
     }
   }
-  if (d.mundur) save([upd(d.mundur, (o) => (o.st = 3))], "Dikembalikan ke tahap Siap");
+  if (d.mundur) save([upd(d.mundur, (o) => (o.st = 3))], "Dikembalikan ke tahap Ready");
   if (d.ubahp) formUbah(d.ubahp);
   if (d.batal) batalDlg(d.batal);
   if (d.batalya) aman(() => batalkan(d.batalya), b);
@@ -263,7 +263,10 @@ document.addEventListener("click", (e) => {
   if (d.pay) {
     const i = ord(d.pay);
     show(
-      `<form id="fpay" data-id="${esc(i.id)}"><h2 id="dT">Catat pembayaran</h2><p style="margin:8px 0 14px">${esc(i.c)}, sisa ${rp(left(i))}${i.ref ? `<br><small>${esc(i.ref)}, ${esc(i.metode || "")}, kode unik ${i.kode}</small>` : ""}</p><label>Jumlah yang masuk ke rekening (Rp)<input id="amt" type="number" min="1" required value="${left(i)}" data-sisa="${left(i)}" data-ada="${(i.pays || []).length}"></label><p class="tot" id="hit">Pembayaran pas</p><label class="ck cw"><input type="checkbox" required>Bukti transfer sudah saya cocokkan dengan mutasi rekening</label><div class="act"><button>Simpan pembayaran</button>${tunggu(i) ? `<button type="button" class="o" data-tolak="${esc(i.id)}">Dana belum masuk</button>` : ""}<button type="button" class="o" data-x>Tutup</button></div></form>`,
+      `<form id="fpay" data-id="${esc(i.id)}"><h2 id="dT">Catat pembayaran</h2><p style="margin:8px 0 14px">${esc(i.c)}, sisa ${rp(left(i))}${i.ref ? `<br><small>${esc(i.ref)}, ${esc(i.metode || "")}, kode unik ${i.kode}</small>` : ""}</p><label>Jumlah yang masuk ke rekening (Rp)<input id="amt" type="number" min="1" required value="${left(i)}" data-sisa="${left(i)}" data-ada="${(i.pays || []).length}"></label><label style="display:block;margin-top:12px">Paid with<select id="am-m">${opt(
+        BAYAR.map((x) => [x, x]),
+        caraBayar(i.metode) === "Not recorded" ? "Cash" : caraBayar(i.metode),
+      )}</select></label><p class="tot" id="hit">Pembayaran pas</p><label class="ck cw"><input type="checkbox" required>Uangnya sudah saya terima atau cocokkan dengan mutasi rekening</label><div class="act"><button>Simpan pembayaran</button>${tunggu(i) ? `<button type="button" class="o" data-tolak="${esc(i.id)}">Dana belum masuk</button>` : ""}<button type="button" class="o" data-x>Tutup</button></div></form>`,
     );
   }
   if ("addp" in d)

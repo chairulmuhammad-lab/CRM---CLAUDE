@@ -1,4 +1,4 @@
-/* Mode terang atau gelap: pilihan disimpan di browser masing-masing; tanpa pilihan, terang */
+/* Light mode atau gelap: pilihan disimpan di browser masing-masing; tanpa pilihan, terang */
 const AKAR = document.documentElement,
   mqG = matchMedia("(prefers-color-scheme:dark)"),
   gelap = () => AKAR.dataset.mode === "dark";
@@ -8,7 +8,7 @@ try {
 } catch {}
 const iMode = () =>
     `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${gelap() ? "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400" : "M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"}"/></svg>`,
-  tMode = () => (gelap() ? "Mode terang" : "Mode gelap");
+  tMode = () => (gelap() ? "Light mode" : "Dark mode");
 function gambarMode() {
   const t = $("#tk-mode");
   t.innerHTML = iMode();
@@ -64,7 +64,7 @@ function bukaTanya() {
   $("#tk-tny").showModal();
 }
 /* Di HP menu bawah berisi empat menu harian. Sisanya dibuka lewat Lainnya */
-const UTAMA = ["ringkasan", "pesanan", "wa", "tagihan"];
+const UTAMA = ["kasir", "pesanan", "stok", "buku"];
 let luas = false;
 const bukaMenu = (v) => {
   luas = v;
@@ -124,10 +124,10 @@ function nav() {
   }
   $("#nav").insertAdjacentHTML(
     "beforeend",
-    `<button type="button" class="ut${UTAMA.includes(v) ? "" : " kini"}" data-lain aria-expanded="${luas}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Lainnya${n.akses && pemilik ? `<b>${n.akses}</b>` : ""}</button>`,
+    `<button type="button" class="ut${UTAMA.includes(v) ? "" : " kini"}" data-lain aria-expanded="${luas}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More${n.akses && pemilik ? `<b>${n.akses}</b>` : ""}</button>`,
   );
 }
-/* Lapis kedua: editor selain pemilik harus disetujui di menu Akses. Lapis pertama adalah status Editor di menu Share */
+/* Lapis kedua: editor selain pemilik harus disetujui di menu Access. Lapis pertama adalah status Editor di menu Share */
 function pagar() {
   const a = S.akses[saya];
   $("#nav").innerHTML = "";
@@ -160,7 +160,10 @@ function draw() {
     (bedaToko()
       ? `<div class="demo"><span>${(at || aJalan) && bedaStok() ? "Toko diperbarui otomatis sebentar lagi." + (bedaLain() ? " Perubahan lain perlu tombol ini." : " Jangan tutup halaman ini dulu.") : "Toko yang dilihat pembeli belum sama dengan CRM."}</span><button data-terbit>Perbarui toko</button></div>`
       : "") + V[v]();
-  (({ tagihan: rows, checkout: quote, kontak: klist, tarif: plist })[v] || (() => {}))();
+  (
+    ({ tagihan: rows, checkout: quote, kontak: klist, tarif: plist, kasir: kisi, keluar: beliTampil })[v] ||
+    (() => {})
+  )();
 }
 document.addEventListener(
   "toggle",

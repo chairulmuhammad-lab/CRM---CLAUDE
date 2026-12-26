@@ -24,7 +24,7 @@ const formKat = (id, k) =>
  )}</select></label><label data-st="kertas">Plano terpakai per satuan<input id="kb" type="number" min="0" step="any" value="${esc(k.pk || 1)}"></label>
  <label class="w">Setelah dipesan<select id="kw">${opt(
    [
-     ["", "Dikerjakan dulu, mulai dari Desain"],
+     ["", "Dikerjakan dulu, mulai dari Design"],
      ["1", "Langsung siap diambil atau dikirim"],
    ],
    siapJual(k) ? "1" : "",

@@ -3,16 +3,16 @@
 const PEMEGANG = "p" + Math.random().toString(36).slice(2, 12);
 let sibuk = false;
 const pegangKunci = (ttlMs) => db.doc("crm/kunci").acquire({ holder: PEMEGANG, ttlMs });
-async function segarkan() {
+async function segarkan(kol) {
   await Promise.all(
-    ["orders", "papers", "catalog"].map(async (k) => {
+    kol.map(async (k) => {
       const s = await db.collection("crm/data/" + k).get();
       RAW[k] = Object.fromEntries(s.docs.map((d) => [d.id, d.data()]));
       terima(k);
     }),
   );
 }
-async function aman(kerja, tombol) {
+async function aman(kerja, tombol, kol = ["orders", "papers", "catalog"]) {
   if (sibuk) return;
   if (demo || !db) return kerja();
   sibuk = true;
@@ -40,7 +40,7 @@ async function aman(kerja, tombol) {
       return;
     }
     try {
-      await segarkan();
+      await segarkan(kol);
     } catch {
       if (dapat) {
         toast("Belum tersimpan. Periksa koneksi, lalu ulangi.");
@@ -201,13 +201,13 @@ const riwayat = () => {
     .filter((o) => o.st > 3)
     .sort((a, b) => (b.batal || b.selesai || b.made) - (a.batal || a.selesai || a.made));
   return L.length
-    ? `<section style="margin-top:44px"><h2>Selesai dan dibatalkan <small>${L.length > 10 ? `10 terbaru dari ${L.length}` : L.length}</small>${L.length > 10 ? '<a href="#tagihan">Lihat semua</a>' : ""}</h2>${L.slice(
+    ? `<section style="margin-top:44px"><h2>Completed and cancelled <small>${L.length > 10 ? `10 terbaru dari ${L.length}` : L.length}</small>${L.length > 10 ? '<a href="#tagihan">Lihat semua</a>' : ""}</h2>${L.slice(
         0,
         10,
       )
         .map(
           (o) =>
-            `<div class="wq rw"><span><strong>${esc(o.c)}</strong><small>${esc(o.job)}</small></span><small>${o.batal ? "Dibatalkan" : dikirim(o) ? "Dikirim" : "Diambil"} ${tgl(o.batal || o.selesai || o.made)}${over(o) ? `, <span class="bad">kembalikan ${rp(over(o))}</span>` : left(o) ? `, <span class="bad">sisa ${rp(left(o))}</span>` : ""}</small><span class="ta">${o.batal ? "" : `<button class="o" data-mundur="${esc(o.id)}">Kembalikan ke Siap</button>`}<button class="o" data-inv="${esc(o.id)}">Rincian</button></span></div>`,
+            `<div class="wq rw"><span><strong>${esc(o.c)}</strong><small>${esc(o.job)}</small></span><small>${o.batal ? "Cancelled" : dikirim(o) ? "Dikirim" : "Diambil"} ${tgl(o.batal || o.selesai || o.made)}${over(o) ? `, <span class="bad">kembalikan ${rp(over(o))}</span>` : left(o) ? `, <span class="bad">sisa ${rp(left(o))}</span>` : ""}</small><span class="ta">${o.batal ? "" : `<button class="o" data-mundur="${esc(o.id)}">Kembalikan ke Ready</button>`}<button class="o" data-inv="${esc(o.id)}">Rincian</button></span></div>`,
         )
         .join("")}</section>`
     : "";
@@ -220,8 +220,9 @@ const sel = (x) => {
 async function unduh(jenis) {
   const hari = tglIsi(Date.now());
   let filename, data;
-  if (jenis === "csv") {
-    filename = `Tagihan Pallontara ${hari}.csv`;
+  if (jenis === "buku") [data, filename] = bukuCsv();
+  else if (jenis === "csv") {
+    filename = `Invoices Pallontara ${hari}.csv`;
     data =
       "\ufeff" +
       [

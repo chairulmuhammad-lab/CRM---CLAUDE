@@ -41,6 +41,8 @@ async function boot() {
       got.config &&
       got.papers &&
       got.orders &&
+      got.kasir &&
+      got.keluar &&
       got.calls &&
       got.catalog &&
       got.akses &&
@@ -74,7 +76,7 @@ async function boot() {
       pembeli();
     }
   }, err);
-  for (const k of ["papers", "orders", "calls", "catalog", "akses", "ongkir"])
+  for (const k of ["papers", "orders", "kasir", "keluar", "calls", "catalog", "akses", "ongkir"])
     db.collection("crm/data/" + k).onSnapshot((s) => {
       if (demo) return;
       RAW[k] = Object.fromEntries(s.docs.map((d) => [d.id, d.data()]));
@@ -101,6 +103,7 @@ const start = (d) => {
       if (x && Date.now() - x.t < 60000) {
         Object.assign(F, x.F);
         Object.assign(U, x.U);
+        if (x.KS) KS = x.KS;
         if (x.h && !location.hash) history.replaceState(null, "", x.h);
       }
     } catch {}

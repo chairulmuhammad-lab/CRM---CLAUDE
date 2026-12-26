@@ -67,7 +67,7 @@ def test_pesan_wa_terbaca_crm_sampai_lunas(buka, toko_html, foto):
     crm.check("#fpay input[type=checkbox]")
     crm.click("#fpay button")
     crm.wait_for_timeout(300)
-    assert "Lunas" in crm.inner_text("#rows")
+    assert "Paid" in crm.inner_text("#rows")
 
 
 def test_ongkir_ikut_total_dan_perubahannya_ketahuan(buka, toko_html, foto):

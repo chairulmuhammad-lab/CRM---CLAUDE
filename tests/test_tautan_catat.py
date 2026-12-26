@@ -26,7 +26,7 @@ def test_sekali_tekan_formulir_terisi_dan_invoice_dibuat(buka, toko_html, foto):
     a.click("#fwa .act button >> nth=0")
     a.evaluate("location.hash='tagihan'")
     a.wait_for_timeout(300)
-    assert "Ani" in a.inner_text("#rows") and "Cek pembayaran" in a.inner_text("#rows")
+    assert "Ani" in a.inner_text("#rows") and "Check payment" in a.inner_text("#rows")
     a.evaluate("h=>location.hash=h", t)
     a.wait_for_timeout(400)
     assert "sudah dicatat sebagai" in a.inner_text("#wi")

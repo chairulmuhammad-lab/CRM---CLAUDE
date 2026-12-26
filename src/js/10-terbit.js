@@ -34,7 +34,7 @@ function stokAuto(ms = 9000) {
 }
 const simpanLayar = () => {
   try {
-    sessionStorage.setItem("crm-layar", JSON.stringify({ t: Date.now(), h: location.hash, F, U }));
+    sessionStorage.setItem("crm-layar", JSON.stringify({ t: Date.now(), h: location.hash, F, U, KS }));
   } catch {}
 };
 async function stokTerbit() {
@@ -44,7 +44,7 @@ async function stokTerbit() {
     sched();
     return;
   }
-  if (dlg.open || down || typing()) return stokAuto(3000);
+  if (dlg.open || down || typing() || (view() === "kasir" && barisKS().length)) return stokAuto(3000);
   aJalan = true;
   try {
     await Promise.all(Object.values(chain));

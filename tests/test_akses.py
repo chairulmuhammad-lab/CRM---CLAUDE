@@ -21,7 +21,7 @@ def test_editor_baru_menunggu_izin_pemilik(buka):
     assert "Budi <i>" in q.inner_text("#main")
     q.evaluate(IZIN % "true")
     q.wait_for_timeout(300)
-    assert "Tarif" in q.inner_text("#main h1") and q.locator('a[href="#akses"]').count() == 0
+    assert "Rates" in q.inner_text("#main h1") and q.locator('a[href="#akses"]').count() == 0
     q.evaluate(IZIN % "false")
     q.wait_for_timeout(300)
     assert "Tarif" not in q.inner_text("#main h1")
@@ -29,7 +29,7 @@ def test_editor_baru_menunggu_izin_pemilik(buka):
 
 def test_pemilik_melihat_menu_akses(buka):
     q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#akses")
-    assert q.inner_text("#main h1") == "Akses CRM"
+    assert q.inner_text("#main h1") == "Access"
 
 
 @pytest.mark.parametrize("lebar", [1440, 375])

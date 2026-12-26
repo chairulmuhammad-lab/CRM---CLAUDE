@@ -8,11 +8,11 @@ function rows() {
       )
       .sort((a, b) => !(left(a) || over(a)) - !(left(b) || over(b)) || a.made - b.made);
   $("#rows").innerHTML = L.length
-    ? `<table class="stack"><thead><tr><th>Pelanggan</th><th>Invoice terbit</th><th>Selisih</th><th>Status</th><th><span class="sr">Tindakan</span></th></tr></thead><tbody>${L.map(
+    ? `<table class="stack"><thead><tr><th>Customer</th><th>Issued</th><th>Balance</th><th>Status</th><th><span class="sr">Tindakan</span></th></tr></thead><tbody>${L.map(
         (i) => {
           const s = status(i),
             id = esc(i.id);
-          return `<tr><td data-l="Pelanggan"><span>${esc(i.c)}<br><small>${esc(i.no)}</small></span></td><td data-l="Invoice terbit" class="num"><span>${tgl(i.made)}${left(i) ? `<br><small>hari ke-${age(i)}</small>` : ""}</span></td><td data-l="Selisih" class="num">${over(i) ? "Lebih " + rp(over(i)) : left(i) ? "Kurang " + rp(left(i)) : "Pas"}</td><td data-l="Status"><span class="st ${/Lewat|Lebih/.test(s) ? "x" : ""}">${s}</span></td><td class="a"><button class="o" data-inv="${id}">Invoice</button> ${over(i) ? `<button data-ref="${id}">Catat pengembalian</button>` : left(i) ? `<button data-pay="${id}">${tunggu(i) ? "Cek pembayaran" : "Catat bayar"}</button>` : ""}</td></tr>`;
+          return `<tr><td data-l="Customer"><span>${esc(i.c)}<br><small>${esc(i.no)}</small></span></td><td data-l="Issued" class="num"><span>${tgl(i.made)}${left(i) ? `<br><small>hari ke-${age(i)}</small>` : ""}</span></td><td data-l="Balance" class="num">${over(i) ? "Lebih " + rp(over(i)) : left(i) ? "Kurang " + rp(left(i)) : "Pas"}</td><td data-l="Status"><span class="st ${/Overdue|Overpaid/.test(s) ? "x" : ""}">${s}</span></td><td class="a"><button class="o" data-inv="${id}">Invoice</button> ${over(i) ? `<button data-ref="${id}">Catat pengembalian</button>` : left(i) ? `<button data-pay="${id}">${tunggu(i) ? "Cek pembayaran" : "Catat bayar"}</button>` : ""}</td></tr>`;
         },
       ).join("")}</tbody></table>`
     : `<p>${orders().length ? "Tidak ada tagihan yang cocok. Ubah kata pencarian atau pilih Semua." : "Belum ada invoice. Invoice terbit otomatis saat pesanan dibuat."}</p>`;

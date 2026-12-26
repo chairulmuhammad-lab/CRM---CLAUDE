@@ -7,11 +7,11 @@ def test_menu_hp_lima_tombol_dan_sisanya_di_lainnya(buka):
     terlihat = lambda: q.evaluate("[...document.querySelectorAll('#nav a,#nav button')].filter(e=>e.checkVisibility()).length")
     assert terlihat() == 5
     q.click("[data-lain]")
-    assert terlihat() == 13
+    assert terlihat() == 16
     q.click('#nav a[href="#stok"]')
     q.wait_for_timeout(200)
     assert terlihat() == 5
-    assert q.inner_text("#main h1") == "Stok kertas"
+    assert q.inner_text("#main h1") == "Stock"
 
 
 def test_ringkasan_checkout_dilipat_di_hp(buka):

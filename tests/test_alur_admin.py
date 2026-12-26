@@ -124,13 +124,13 @@ def test_batal_mengembalikan_stok_dan_menjaga_nomor(buka):
     q.wait_for_timeout(400)
     o = dok_pesanan(q)[0]
     assert stok(q) == 25 and o["batal"] and o["no"].endswith("001")
-    assert antrean(q) == ["Kelebihan pembayaran", "Pesanan dibatalkan"] or set(antrean(q)) == {"Kelebihan pembayaran", "Pesanan dibatalkan"}
+    assert antrean(q) == ["Overpaid", "Order cancelled"] or set(antrean(q)) == {"Overpaid", "Order cancelled"}
     q.evaluate("location.hash='tagihan'")
     q.wait_for_timeout(200)
     q.click("[data-ref]")
     q.click("#fref button >> nth=0")
     q.wait_for_timeout(300)
-    assert "Dibatalkan" in q.inner_text("#rows")
+    assert "Cancelled" in q.inner_text("#rows")
     catat(q, PESAN.replace("AAAA", "BBBB"))
     assert sorted(x["no"][-3:] for x in dok_pesanan(q)) == ["001", "002"]
 
@@ -144,7 +144,7 @@ def test_batal_yang_belum_dibayar_tidak_menagih(buka):
     q.click("[data-batal]")
     q.click("[data-batalya]")
     q.wait_for_timeout(300)
-    assert antrean(q) == ["Pesanan dibatalkan"]
+    assert antrean(q) == ["Order cancelled"]
 
 
 def test_ubah_jumlah_menghitung_ulang_dan_bisa_diurungkan(buka):
@@ -178,7 +178,7 @@ def test_ubah_pesanan_khusus(buka):
     q.click("#fub button >> nth=0")
     q.wait_for_timeout(400)
     assert dok_pesanan(q)[0]["total"] == 222101
-    assert "Laporan kurang bayar" in antrean(q)
+    assert "Underpaid notice" in antrean(q)
 
 
 def test_belum_lunas_diperingatkan_dan_riwayat_terlihat(buka):

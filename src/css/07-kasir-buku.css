@@ -1,0 +1,263 @@
+/* Cashier dan Bookkeeping */
+#app .ks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 32px 48px;
+  align-items: start;
+}
+#app .kb2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+#app .kb2 button {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-height: 92px;
+  padding: 14px;
+  text-align: left;
+  background: none;
+  color: var(--ink);
+  border: 1px solid light-dark(#b9b9b9, #5a5a5a);
+  border-radius: 6px;
+  box-shadow: none;
+  font-weight: 400;
+}
+#app .kb2 button:hover {
+  border-color: var(--ink);
+  background: var(--field);
+}
+#app .kb2 strong {
+  font-size: 16px;
+}
+#app .kn {
+  position: sticky;
+  top: 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 20px;
+}
+#app .kl {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: end;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+#app .kl strong {
+  grid-column: 1 / 3;
+  align-self: center;
+}
+#app .kl > button {
+  justify-self: end;
+  width: 44px;
+  padding: 0;
+  box-shadow: none;
+}
+#app .kl label {
+  font-size: 13px;
+  color: var(--mut);
+}
+#app .kl input {
+  color: var(--ink);
+}
+#app .kl .num {
+  align-self: center;
+  padding-top: 18px;
+  text-align: right;
+}
+#app .kto {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 16px 0;
+}
+#app .kto strong {
+  font-size: 28px;
+}
+#app .kby {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+#app .kby button {
+  min-height: 56px;
+  padding: 0 6px;
+  font-size: 16px;
+}
+#app .kn details {
+  margin: 14px 0;
+}
+#app .kn summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-decoration: underline;
+}
+#app .ksg {
+  color: var(--mut);
+  padding: 16px 0;
+}
+#app .vd {
+  color: var(--mut);
+  text-decoration: line-through;
+}
+#app .f3 {
+  max-width: 960px;
+}
+#app .bkh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 24px;
+}
+#app .bkh .tabs {
+  border: 0;
+  margin: 0;
+}
+#app .bkt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#app .bkt button {
+  width: 44px;
+  padding: 0;
+  font-size: 20px;
+}
+#app .bkt button:disabled {
+  opacity: 0.35;
+}
+.ang.a3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ang > div {
+  padding: 4px 24px;
+  border-left: 1px solid var(--line);
+}
+.ang > div:first-child {
+  padding-left: 0;
+  border: 0;
+}
+#app .bk3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 48px;
+}
+#app .bb {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+#app .bb small {
+  color: var(--mut);
+}
+#app .bb .num {
+  white-space: nowrap;
+}
+#app .bk3 + section {
+  margin-top: 44px;
+}
+#app .tx {
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  padding: 0;
+  font-weight: 400;
+  text-decoration: underline;
+}
+@media (max-width: 1080px) {
+  #app .ks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .kn {
+    position: static;
+  }
+}
+@media (max-width: 900px) {
+  #app .bk3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  #app .kb2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app .bkt {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #app .bkt strong {
+    text-align: center;
+  }
+}
+@media (max-width: 560px) {
+  .ang.a3 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .ang.a3 > div {
+    padding: 0;
+    border: 0;
+  }
+}
+/* Menu lebih padat supaya semua terlihat di laptop */
+@media (min-width: 761px) and (max-height: 860px) {
+  #app nav a,
+  #app nav [data-mode] {
+    min-height: 34px;
+  }
+  #app nav .gl {
+    padding-top: 9px;
+  }
+  .logo {
+    margin-bottom: 12px;
+  }
+}
+#app .ks + section {
+  margin-top: 44px;
+}
+#dlg #tx {
+  min-height: min(320px, 45vh);
+}
+#app .bb > span:first-child {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  #app nav a.ut,
+  #app nav [data-lain] {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}
+@media (max-width: 760px) {
+  #app .bkh > *,
+  #app .bk3 > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  #app .bb {
+    flex-wrap: wrap;
+    gap: 2px 16px;
+  }
+  #app .bb .num {
+    margin-left: auto;
+  }
+  #app aside {
+    max-width: 100vw;
+  }
+  #app nav a.ut,
+  #app nav [data-lain] {
+    min-width: 0;
+    overflow: hidden;
+  }
+}
