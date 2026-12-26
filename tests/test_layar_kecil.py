@@ -54,3 +54,29 @@ def test_ikon_wa_dan_konsultasi(buka):
     assert all(x.startswith("https://wa.me/6281200000000?text=Halo Pallontara.") and "Nota NCR 2 rangkap" in x for x in tautan)
     q.click("#tk-tny [data-tutup]")
     assert not q.is_visible("#tk-tny")
+
+
+def test_menu_komputer_ringkas(buka):
+    q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#ringkasan", lebar=1366)
+    menu = lambda: q.evaluate("[...document.querySelectorAll('#nav a')].filter(e=>e.checkVisibility()).map(e=>e.hash.slice(1))")
+    harian = ["ringkasan", "kasir", "wa", "tagihan", "pesanan", "keluar", "buku", "stok"]
+    assert menu() == harian
+    q.click("[data-lain]")
+    assert len(menu()) == 14
+    q.click('#nav a[href="#katalog"]')
+    q.wait_for_timeout(200)
+    assert q.inner_text("#main h1") == "Catalog" and len(menu()) == 14
+    q.click('#nav a[href="#kasir"]')
+    q.wait_for_timeout(200)
+    assert menu() == harian
+
+
+def test_mulai_dari_dashboard(buka):
+    q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#ringkasan")
+    assert "Tarif cetak" not in q.inner_text("#main") and "Produk asli" in q.inner_text("#main")
+    q.click("#main [data-pesan]")
+    assert q.is_visible("#fwa")
+    q.click("#dlg [data-x]")
+    q.click('#main [data-go="kasir"]')
+    q.wait_for_timeout(200)
+    assert q.inner_text("#main h1") == "Cashier"

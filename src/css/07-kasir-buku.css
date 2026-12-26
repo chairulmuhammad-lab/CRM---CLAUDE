@@ -301,3 +301,29 @@
   font-size: 14px;
   color: var(--mut);
 }
+/* Menu ringkas di komputer: yang jarang dipakai tersimpan di More */
+@media (min-width: 761px) {
+  #app nav [data-lain] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    margin-top: 14px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 400;
+    background: none;
+    color: inherit;
+  }
+  #app nav [data-lain]:hover {
+    background: var(--field);
+  }
+  #app nav a.jr {
+    display: none;
+  }
+  #app nav.luas a.jr,
+  #app nav.dalam a.jr {
+    display: flex;
+  }
+}

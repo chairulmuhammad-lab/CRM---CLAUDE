@@ -64,8 +64,8 @@ function bukaTanya() {
   ).join("");
   $("#tk-tny").showModal();
 }
-/* Di HP menu bawah berisi empat menu harian. Sisanya dibuka lewat Lainnya */
-const UTAMA = ["kasir", "pesanan", "stok", "buku"];
+/* Di HP menu bawah berisi empat langkah transaksi. Sisanya dibuka lewat More */
+const UTAMA = ["kasir", "wa", "tagihan", "pesanan"];
 let luas = false;
 const bukaMenu = (v) => {
   luas = v;
@@ -115,16 +115,16 @@ function nav() {
   $("#nav").innerHTML = MENU.filter((m) => m[0] !== "akses" || pemilik)
     .map(
       ([k, t]) =>
-        `${KEPALA[k] ? `<span class="gl">${KEPALA[k]}</span>` : ""}<a href="#${k}"${UTAMA.includes(k) ? ' class="ut"' : ""}${k == v ? ' aria-current="page"' : ""}>${ico(k)}${t}${n[k] ? `<b>${n[k]}</b>` : ""}</a>`,
+        `${KEPALA[k] ? `<span class="gl">${KEPALA[k]}</span>` : ""}<a href="#${k}"${UTAMA.includes(k) ? ' class="ut"' : HARIAN.includes(k) ? "" : ' class="jr"'}${k == v ? ' aria-current="page"' : ""}>${ico(k)}${t}${n[k] ? `<b>${n[k]}</b>` : ""}</a>`,
     )
     .join("");
-  {
-    const h = `${pilihBahasa()}<button type="button" data-mode>${iMode()}${tMode()}</button>`,
-      x = $('#nav a[href="#akses"]');
-    x ? x.insertAdjacentHTML("beforebegin", h) : $("#nav").insertAdjacentHTML("beforeend", h);
-  }
+  $("#nav").classList.toggle("dalam", !HARIAN.includes(v));
   $("#nav").insertAdjacentHTML(
     "beforeend",
+    `${pilihBahasa()}<button type="button" data-mode>${iMode()}${tMode()}</button>`,
+  );
+  $('#nav a[href="#stok"]').insertAdjacentHTML(
+    "afterend",
     `<button type="button" class="ut${UTAMA.includes(v) ? "" : " kini"}" data-lain aria-expanded="${luas}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More${n.akses && pemilik ? `<b>${n.akses}</b>` : ""}</button>`,
   );
 }

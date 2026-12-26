@@ -356,7 +356,7 @@ Mulai dari yang buktinya lebih kuat >> Start with those that have stronger evide
 {} dari {} selesai >> {} of {} done
 satu garis = satu rim >> one line = one ream
 satu garis = satu rim (500 lembar) >> one line = one ream (500 sheets)
-Belum ada pesanan. Lengkapi daftar di bawah, atau langsung buat pesanan pertama. >> No orders yet. Complete the list below, or create your first order.
+Belum ada transaksi. Lengkapi daftar di bawah, atau langsung mulai berjualan. >> No transactions yet. Complete the list below, or start selling.
 CRM siap dipakai >> CRM is ready
 Semua data awal sudah lengkap. >> All starting data is complete.
 Hari 0–14 >> Day 0–14
@@ -817,3 +817,8 @@ Ukuran belum diisi >> Size not set
 {} × {} m, {} lembar >> {} × {} m, {} pcs
 {} × {} m, {} lembar, {} >> {} × {} m, {} pcs, {}
 ukuran {} >> size of {}
+Buka Cashier >> Open Cashier
+Produk asli >> Real products
+Ganti produk contoh dengan produk, harga, dan stok Anda >> Replace sample products with your own products, prices, and stock
+Kertas untuk produk yang dicetak dari stok kertas >> Paper for products printed from paper stock
+Tujuan laporan dari Bookkeeping >> Where Bookkeeping reports are sent

@@ -41,23 +41,25 @@ const TAUTAN = "https://claude.ai/artifact/75efQbT5kVkYxDz9VE9VTo#toko";
 let pemilik = true,
   saya = "",
   izin = true;
+/* Delapan menu harian mengikuti urutan transaksi. Sisanya jarang dipakai dan dibuka lewat More */
 const MENU = [
     ["ringkasan", "Dashboard"],
     ["kasir", "Cashier"],
-    ["pesanan", "Orders"],
-    ["checkout", "Custom order"],
     ["wa", "WhatsApp"],
     ["tagihan", "Invoices"],
+    ["pesanan", "Orders"],
     ["keluar", "Expenses"],
     ["buku", "Bookkeeping"],
-    ["katalog", "Catalog"],
     ["stok", "Stock"],
+    ["katalog", "Catalog"],
     ["kirim", "Shipping"],
+    ["akses", "Access"],
+    ["checkout", "Custom order"],
     ["tarif", "Rates"],
     ["kontak", "Contacts"],
-    ["akses", "Access"],
   ],
-  KEPALA = { kasir: "Sales", keluar: "Finance", katalog: "Goods", kirim: "Settings" };
+  HARIAN = MENU.slice(0, 8).map((m) => m[0]),
+  KEPALA = { kasir: "Sales", keluar: "Finance", stok: "Goods" };
 const KURIR = { jne: "JNE", jnt: "J&T", tiki: "TIKI" },
   SULSEL = [
     "Kota Makassar",

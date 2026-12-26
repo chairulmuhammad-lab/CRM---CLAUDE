@@ -14,12 +14,12 @@ const stacks = () =>
       )
       .join("") || '<p style="grid-column:1/-1">Stok masih kosong. Isi jumlah lembar di menu Stock.</p>'
   }</div>`;
+/* Hanya yang dibutuhkan untuk mulai bertransaksi */
 const setup = () => {
-  const rs = ["plat", "cmin", "cdruk", "lam"],
-    rk = rs.filter((k) => R(k).ok).length,
-    pk = papers().filter((p) => p.ok).length,
-    n = REF.contacts?.length || 0,
-    c = Object.values(S.calls).filter((x) => x.r).length;
+  const K = kat(),
+    pakaiKertas = [...new Set(K.filter((k) => k.tipe === "kertas").map((k) => k.pap))]
+      .map((id) => S.papers[id])
+      .filter(Boolean);
   return [
     [
       (cfg().usaha ? 1 : 0) + (cfg().norek || cfg().rek ? 1 : 0) + (cfg().watoko ? 1 : 0),
@@ -28,23 +28,25 @@ const setup = () => {
       "Dipakai di toko, invoice, dan pemberitahuan",
       "katalog",
     ],
-    [kat().length ? 1 : 0, 1, "Katalog produk", "Produk, harga, dan stok yang dilihat pembeli", "katalog"],
     [
-      rk,
-      rs.length,
-      "Tarif cetak terkonfirmasi",
-      "Minta penawaran tertulis dari 3 percetakan offset",
-      "tarif",
+      K.filter((k) => !k.contoh).length,
+      Math.max(1, K.length),
+      "Produk asli",
+      "Ganti produk contoh dengan produk, harga, dan stok Anda",
+      "katalog",
     ],
-    [pk, papers().length, "Harga kertas terkonfirmasi", "Ganti dengan harga beli dari pemasok Anda", "tarif"],
-    [
-      papers().filter((p) => p.s > 0).length,
-      papers().length,
-      "Stok kertas terisi",
-      "Catat jumlah lembar yang ada di gudang",
-      "stok",
-    ],
-    ...(n ? [[c, n, "Kontak sudah ditelepon", "Mulai dari yang buktinya lebih kuat", "kontak"]] : []),
+    ...(pakaiKertas.length
+      ? [
+          [
+            pakaiKertas.filter((p) => p.s > 0).length,
+            pakaiKertas.length,
+            "Stok kertas terisi",
+            "Kertas untuk produk yang dicetak dari stok kertas",
+            "stok",
+          ],
+        ]
+      : []),
+    [cfg().bos ? 1 : 0, 1, "Nomor WhatsApp PCL", "Tujuan laporan dari Bookkeeping", "buku"],
   ];
 };
 const V = {
@@ -69,8 +71,8 @@ const V = {
       return (
         top(
           "Dashboard",
-          "Belum ada pesanan. Lengkapi daftar di bawah, atau langsung buat pesanan pertama.",
-          `<button data-go="checkout">Buat pesanan</button>`,
+          "Belum ada transaksi. Lengkapi daftar di bawah, atau langsung mulai berjualan.",
+          `<button data-go="kasir">Buka Cashier</button><button class="o" data-pesan>Catat pesanan WhatsApp</button>`,
         ) +
         `<div class="dua">${siap || "<section><h2>CRM siap dipakai</h2><p>Semua data awal sudah lengkap.</p></section>"}${gudang}</div>`
       );
@@ -115,7 +117,7 @@ const V = {
           month: "long",
           year: "numeric",
         }),
-        `<button data-go="checkout">Buat pesanan</button>`,
+        `<button data-go="kasir">Buka Cashier</button><button class="o" data-pesan>Catat pesanan WhatsApp</button>`,
       ) +
       `<div class="ang">${F4.map(([n, t, k, go, c]) => `<a href="#${go}"><span>${t}</span><b class="num ${c}">${n}</b><small>${k}</small></a>`).join("")}</div>${lebih ? `<p class="cat">Kelebihan bayar ${rp(lebih)} harus dikembalikan. <a href="#tagihan">Buka Invoices</a></p>` : ""}
  <div class="dua"><section><h2>WhatsApp queue${Q.length > 5 ? ` <a href="#wa">Lihat semua ${Q.length}</a>` : ""}</h2><div class="due wl">${Q.slice(0, 5).map(barisWA).join("") || "<p>Semua pesan sudah terkirim.</p>"}</div></section>
@@ -138,7 +140,7 @@ const V = {
       top(
         "Orders",
         "Pindahkan pekerjaan setelah satu tahap selesai.",
-        `<button data-go="checkout">Buat pesanan</button>`,
+        `<button data-pesan>Catat pesanan WhatsApp</button><button class="o" data-go="checkout">Custom order</button>`,
       ) +
       `<div class="kan">${TAHAP.map((t, k) => {
         const L = J.filter((j) => j.st === k);
