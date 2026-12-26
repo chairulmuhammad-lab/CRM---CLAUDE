@@ -99,6 +99,7 @@ document.addEventListener("keydown", (e) => {
     $("#nav [data-lain]")?.focus();
   }
 });
+let navV = "";
 function nav() {
   $("#crm-nama").textContent = cfg().usaha || "Pallontara";
   if (!izin) {
@@ -112,21 +113,27 @@ function nav() {
       wa: semua().length,
       akses: Object.values(S.akses).filter((a) => !a.ok && !a.cabut).length,
     };
-  $("#nav").innerHTML = MENU.filter((m) => m[0] !== "akses" || pemilik)
-    .map(
-      ([k, t]) =>
-        `${KEPALA[k] ? `<span class="gl">${KEPALA[k]}</span>` : ""}<a href="#${k}"${UTAMA.includes(k) ? ' class="ut"' : HARIAN.includes(k) ? "" : ' class="jr"'}${k == v ? ' aria-current="page"' : ""}>${ico(k)}${t}${n[k] ? `<b>${n[k]}</b>` : ""}</a>`,
-    )
-    .join("");
-  $("#nav").classList.toggle("dalam", !HARIAN.includes(v));
-  $("#nav").insertAdjacentHTML(
-    "beforeend",
-    `${pilihBahasa()}<button type="button" data-mode>${iMode()}${tMode()}</button>`,
-  );
-  $('#nav a[href="#stok"]').insertAdjacentHTML(
-    "afterend",
-    `<button type="button" class="ut${UTAMA.includes(v) ? "" : " kini"}" data-lain aria-expanded="${luas}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More${n.akses && pemilik ? `<b>${n.akses}</b>` : ""}</button>`,
-  );
+  /* Menu di .gm bisa digulir sendiri. Access, bahasa, dan mode di .bw selalu diam di bawah */
+  const baris = ([k, t]) =>
+      `${KEPALA[k] ? `<span class="gl">${KEPALA[k]}</span>` : ""}<a href="#${k}"${UTAMA.includes(k) ? ' class="ut"' : HARIAN.includes(k) || k === "akses" ? "" : ' class="jr"'}${k == v ? ' aria-current="page"' : ""}>${ico(k)}${t}${n[k] ? `<b>${n[k]}</b>` : ""}</a>`,
+    lagi = `<button type="button" class="ut${UTAMA.includes(v) ? "" : " kini"}" data-lain aria-expanded="${luas}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More${n.akses && pemilik ? `<b>${n.akses}</b>` : ""}</button>`,
+    gulir = $("#nav .gm")?.scrollTop || 0;
+  $("#nav").classList.toggle("dalam", v !== "akses" && !HARIAN.includes(v));
+  $("#nav").innerHTML = `<div class="gm">${MENU.filter((m) => m[0] !== "akses")
+    .map((m) => baris(m) + (m[0] === "stok" ? lagi : ""))
+    .join(
+      "",
+    )}</div><div class="bw">${pemilik ? baris(MENU.find((m) => m[0] === "akses")) : ""}${pilihBahasa()}<button type="button" data-mode>${iMode()}${tMode()}</button></div>`;
+  const gm = $("#nav .gm"),
+    kini = gm.querySelector("[aria-current]");
+  gm.scrollTop = gulir;
+  if (kini && navV !== v) {
+    const r = kini.getBoundingClientRect(),
+      g = gm.getBoundingClientRect();
+    if (r.bottom > g.bottom) gm.scrollTop += r.bottom - g.bottom + 8;
+    else if (r.top < g.top) gm.scrollTop -= g.top - r.top + 8;
+  }
+  navV = v;
 }
 /* Lapis kedua: editor selain pemilik harus disetujui di menu Access. Lapis pertama adalah status Editor di menu Share */
 function pagar() {

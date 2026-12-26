@@ -60,7 +60,7 @@ def test_menu_komputer_ringkas(buka):
     q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#ringkasan", lebar=1366)
     menu = lambda: q.evaluate("[...document.querySelectorAll('#nav a')].filter(e=>e.checkVisibility()).map(e=>e.hash.slice(1))")
     harian = ["ringkasan", "kasir", "wa", "tagihan", "pesanan", "keluar", "buku", "stok"]
-    assert menu() == harian
+    assert menu() == harian + ["akses"]
     q.click("[data-lain]")
     assert len(menu()) == 14
     q.click('#nav a[href="#katalog"]')
@@ -68,7 +68,7 @@ def test_menu_komputer_ringkas(buka):
     assert q.inner_text("#main h1") == "Catalog" and len(menu()) == 14
     q.click('#nav a[href="#kasir"]')
     q.wait_for_timeout(200)
-    assert menu() == harian
+    assert menu() == harian + ["akses"]
 
 
 def test_mulai_dari_dashboard(buka):
@@ -87,3 +87,26 @@ def test_kotak_jumlah_stok_sejajar(buka):
         q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#stok", lebar=lebar)
         kiri = q.evaluate("[...document.querySelectorAll('.sk input')].map(e=>Math.round(e.getBoundingClientRect().left))")
         assert len(kiri) >= 3 and len(set(kiri)) == 1, kiri
+
+
+def test_logo_dan_access_diam_saat_menu_digulir(buka):
+    q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#katalog", lebar=1366)
+    q.set_viewport_size({"width": 1366, "height": 560})
+    q.wait_for_timeout(200)
+    letak = lambda: q.evaluate("['.logo','#nav a[href=\"#akses\"]','#nav [data-bhs]','#nav [data-mode]'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top))")
+    q.reload()
+    q.wait_for_timeout(500)
+    assert q.evaluate("document.querySelector('#nav [aria-current]').getBoundingClientRect().bottom <= document.querySelector('#nav .gm').getBoundingClientRect().bottom")
+    q.evaluate("document.querySelector('#nav .gm').scrollTop=0")
+    awal = letak()
+    assert awal[0] >= 0 and awal[3] < 560
+    q.hover("#nav .gm")
+    q.mouse.wheel(0, 400)
+    q.wait_for_timeout(300)
+    gulir = q.evaluate("document.querySelector('#nav .gm').scrollTop")
+    assert gulir > 50 and letak() == awal
+    q.click("#nav [data-mode]")
+    assert q.evaluate("document.querySelector('#nav .gm').scrollTop") == gulir
+    q.evaluate("scrollTo(0,500)")
+    q.wait_for_timeout(200)
+    assert letak() == awal

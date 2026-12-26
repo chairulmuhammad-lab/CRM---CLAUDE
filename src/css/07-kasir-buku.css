@@ -333,3 +333,67 @@
   width: 54px;
   text-align: left;
 }
+/* Logo di atas dan .bw di bawah selalu diam; hanya daftar menu di tengah yang bergulir */
+@media (min-width: 761px) {
+  #app aside {
+    overflow: hidden;
+    padding-bottom: 12px;
+  }
+  .logo {
+    flex: none;
+  }
+  #app nav {
+    min-height: 0;
+    gap: 0;
+  }
+  #app nav .gm {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 3px 12px;
+    margin: -3px -3px 0;
+  }
+  #app nav .gm > * {
+    flex: none;
+  }
+  #app nav .bw {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  #app nav .bw a {
+    flex: 1 0 100%;
+  }
+  #app nav .bw .bh {
+    margin: 0;
+    align-self: center;
+  }
+  #app nav .bw [data-mode] {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0 8px;
+    gap: 7px;
+    min-height: 44px;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  #app nav [data-lain] b {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #app nav .gm,
+  #app nav .bw {
+    display: contents;
+  }
+}
