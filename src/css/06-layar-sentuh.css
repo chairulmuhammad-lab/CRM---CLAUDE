@@ -407,3 +407,46 @@ dialog {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Pilihan bahasa IN dan EN */
+.bh {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 8px;
+  background: var(--field);
+}
+#toko .bh button,
+#app .bh button {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  background: none;
+  color: var(--mut);
+  box-shadow: none;
+}
+#toko .bh button[aria-pressed="true"],
+#app .bh button[aria-pressed="true"] {
+  background: var(--g);
+  color: #fff;
+}
+#app nav .bh {
+  margin: auto 12px 6px;
+  align-self: start;
+}
+#app nav .bh + [data-mode] {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  #app nav .bh {
+    display: none;
+    order: 1;
+    margin: 6px auto;
+  }
+  #app nav.luas .bh {
+    display: inline-flex;
+  }
+}

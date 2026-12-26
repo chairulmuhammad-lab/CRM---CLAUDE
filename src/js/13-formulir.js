@@ -65,7 +65,7 @@ document.addEventListener("submit", (e) => {
       sku = $("#ks").value.trim(),
       f = $("#kf-f").files[0];
     if (kat().some((x) => x.sku.toLowerCase() === sku.toLowerCase() && x.id !== id)) {
-      $("#ks").setCustomValidity("Kode ini sudah dipakai produk lain");
+      $("#ks").setCustomValidity(bhs("Kode ini sudah dipakai produk lain"));
       $("#ks").reportValidity();
       return;
     }
@@ -126,7 +126,7 @@ document.addEventListener("submit", (e) => {
         return;
       }
       if (!telOk($("#wt").value)) {
-        $("#wt").setCustomValidity("Tulis nomor yang benar, misalnya 081234567890");
+        $("#wt").setCustomValidity(bhs("Tulis nomor yang benar, misalnya 081234567890"));
         $("#wt").reportValidity();
         return;
       }

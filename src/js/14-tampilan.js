@@ -12,8 +12,9 @@ const iMode = () =>
 function gambarMode() {
   const t = $("#tk-mode");
   t.innerHTML = iMode();
-  t.setAttribute("aria-label", tMode());
-  t.title = tMode();
+  const mt = gelap() ? "Mode terang" : "Mode gelap";
+  t.setAttribute("aria-label", mt);
+  t.title = mt;
   const c = $("#nav [data-mode]");
   if (c) c.innerHTML = iMode() + tMode();
 }
@@ -90,7 +91,7 @@ document.addEventListener("click", (e) => {
     b.textContent = v ? "Tutup rincian" : "Lihat rincian";
   }
   if (L && "lain" in L) bukaMenu(!luas);
-  else if (luas && !(L && "mode" in L)) bukaMenu(false);
+  else if (luas && !(L && ("mode" in L || "bhs" in L))) bukaMenu(false);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && luas) {
@@ -118,7 +119,7 @@ function nav() {
     )
     .join("");
   {
-    const h = `<button type="button" data-mode>${iMode()}${tMode()}</button>`,
+    const h = `${pilihBahasa()}<button type="button" data-mode>${iMode()}${tMode()}</button>`,
       x = $('#nav a[href="#akses"]');
     x ? x.insertAdjacentHTML("beforebegin", h) : $("#nav").insertAdjacentHTML("beforeend", h);
   }

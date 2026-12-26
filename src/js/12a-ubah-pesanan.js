@@ -133,7 +133,7 @@ function simpanUbah(id) {
   }
   const tel = $("#ub-t").value.trim();
   if (tel && tel !== o.tel && !telOk(tel)) {
-    $("#ub-t").setCustomValidity("Tulis nomor yang benar, misalnya 081234567890");
+    $("#ub-t").setCustomValidity(bhs("Tulis nomor yang benar, misalnya 081234567890"));
     $("#ub-t").reportValidity();
     return;
   }

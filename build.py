@@ -32,6 +32,19 @@ def json_aman(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
+def kamus():
+    """Pasangan tulisan Indonesia dan Inggris dari src/data/bahasa.txt."""
+    baris = (SRC / "data" / "bahasa.txt").read_text().splitlines()
+    pasang = [b.split(" >> ") for b in baris if b.strip() and not b.startswith("#")]
+    for p in pasang:
+        if len(p) != 2:
+            raise ValueError(f"Baris kamus salah: {p}")
+    ganda = {a for a, _ in pasang if [x for x, _ in pasang].count(a) > 1}
+    if ganda:
+        raise ValueError(f"Kamus ganda: {ganda}")
+    return pasang
+
+
 def huruf():
     aturan = "@font-face{{font-family:Selawik;font-weight:{0};font-display:swap;src:url(data:font/woff2;base64,{1}) format('woff2')}}"
     isi = "".join(
@@ -60,7 +73,7 @@ def data_toko():
 
 def rakit():
     badan = gabung("html", "toko.html") + "\n" + gabung("html", "crm.html")
-    kode = "{\n" + gabung("js", "*.js").replace("DATA_AWAL", json_aman(baca_json("awal.json")), 1) + "\n}"
+    kode = "{\n" + gabung("js", "*.js").replace("DATA_AWAL", json_aman(baca_json("awal.json")), 1).replace("KAMUS_BAHASA", json_aman(kamus()), 1) + "\n}"
     if "</script" in kode:
         raise ValueError("Kode memuat </script, halaman akan terpotong")
     return f"""<!DOCTYPE html>

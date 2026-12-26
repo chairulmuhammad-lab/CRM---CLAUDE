@@ -1,0 +1,795 @@
+# Kamus tampilan: Indonesia >> Inggris. {} adalah bagian yang berubah, urutannya harus sama
+# Toko
+PPN {}% >> VAT {}%
+Tanpa ongkir >> No shipping fee
+Dikirim ke alamat >> Delivered to your address
+Ini bukan tautan Google Maps. Salin dari tombol Bagikan di Google Maps. >> This is not a Google Maps link. Copy it from the Share button in Google Maps.
+Isi kota atau kabupaten tujuan untuk melihat ongkir. >> Enter the destination city or regency to see the shipping fee.
+{} hari, {} per kg, dicek {} >> {} days, {} per kg, checked {}
+{} per kg, dicek {} >> {} per kg, checked {}
+Berat {} kg, dihitung {} kg, dari {}. >> Weight {} kg, charged as {} kg, from {}.
+Berat {} kg, dihitung {} kg. >> Weight {} kg, charged as {} kg.
+Layanan {} >> {} services
+Tarif {} ke {} belum tersedia. Tanyakan ke admin dulu, jangan membayar sebelum ongkirnya pasti. >> {} rates to {} are not available yet. Ask the shop first, and do not pay until the shipping fee is confirmed.
+Tanya stok >> Ask about stock
+{} hampir habis. Pastikan stoknya ke admin sebelum membayar. >> {} is almost sold out. Check the stock with the shop before you pay.
+nama >> name
+nomor WhatsApp yang benar >> a valid WhatsApp number
+misalnya 081234567890 >> for example 081234567890
+pilihan pengiriman >> delivery option
+alamat lengkap >> full address
+ongkir >> shipping fee
+Lengkapi dulu: {}. >> Please complete: {}.
+Total berubah. Unggah bukti yang sesuai dengan total baru. >> The total has changed. Upload proof that matches the new total.
+Pesanan tetap bisa dikirim, admin akan mengabari Anda. >> You can still send the order, and the shop will contact you.
+Kalau belum transfer, kurangi jumlahnya dulu. >> If you have not paid yet, lower the quantity first.
+{} produk, {} >> {} products, {}
+Gratis >> Free
+Belum pasti >> To be confirmed
+Total bayar >> Total to pay
+Sementara >> Subtotal so far
+Ongkir >> Shipping
+Ongkir {} >> Shipping {}
+Pindai dari aplikasi bank atau e-wallet >> Scan with your bank or e-wallet app
+Ke {}, dari bank atau e-wallet >> To {}, from a bank or e-wallet
+Dari bank atau e-wallet >> From a bank or e-wallet
+Belum tersedia >> Not available yet
+Salin nominal >> Copy amount
+Nominal persis, sampai angka terakhir >> Exact amount, to the last digit
+Nominal muncul setelah pengiriman dan ongkirnya pasti. >> The amount appears once delivery and shipping are confirmed.
+{} toko belum dipasang. Jangan membayar dulu. >> The shop's {} is not set up yet. Please do not pay.
+Rekening >> account
+Salin nomor >> Copy number
+{}, atas nama {} >> {}, account name {}
+Pindai kode ini, lalu masukkan nominalnya. >> Scan this code, then enter the amount.
+Nominal ini sudah termasuk kode unik {}. Bayar persis supaya pembayaran Anda cepat dikenali. >> This amount includes the unique code {}. Pay it exactly so we can match your payment quickly.
+Bukti siap dikirim >> Proof ready to send
+Salin foto >> Copy photo
+Ganti foto bukti >> Change proof photo
+metode pembayaran >> payment method
+pembayaran toko >> shop payment
+karena rekeningnya belum dipasang >> because its account is not set up yet
+foto bukti >> proof photo
+Nomor WhatsApp toko belum dipasang. >> The shop's WhatsApp number is not set up yet.
+WhatsApp terbuka dengan rincian pesanan. Lampirkan foto bukti di chat itu, lalu kirim. >> WhatsApp opens with your order details. Attach the proof photo in that chat, then send.
+Foto disalin. Tempel di chat WhatsApp. >> Photo copied. Paste it in the WhatsApp chat.
+Browser ini tidak bisa menyalin foto. Lampirkan dari galeri. >> This browser cannot copy photos. Attach it from your gallery.
+Kode QRIS toko >> Shop QRIS code
+Bukti pembayaran Anda >> Your payment proof
+Tutup >> Close
+Ubah >> Edit
+Nama >> Name
+Semua produk >> All products
+Pengiriman >> Delivery
+Pembayaran >> Payment
+Masuk keranjang >> Added to cart
+Keranjang, kosong >> Cart, empty
+Keranjang, {} produk >> Cart, {} products
+Pilih foto bukti transaksi >> Choose proof photo
+Nomor WhatsApp >> WhatsApp number
+Lihat rincian >> Show details
+Tutup rincian >> Hide details
+Produk, harga, dan stok di halaman ini masih contoh. >> Products, prices, and stock on this page are samples.
+Keranjang >> Cart
+Cetak dan kertas untuk usaha Anda >> Print and paper for your business
+Lihat harga dan stoknya, tentukan jumlah, lalu checkout. >> See prices and stock, choose a quantity, then check out.
+Belanja sekarang >> Shop now
+Urutkan >> Sort
+Tersedia dulu >> In stock first
+Harga terendah >> Lowest price
+Harga tertinggi >> Highest price
+Kembali belanja >> Back to shop
+Kode pesanan >> Order code
+Data pembeli >> Your details
+Catatan, misalnya ukuran spanduk (boleh kosong) >> Note, such as banner size (optional)
+Lanjut ke pengiriman >> Continue to delivery
+Kota atau kabupaten >> City or regency
+Kecamatan >> District
+Kelurahan atau desa (boleh kosong) >> Village or ward (optional)
+Kode pos (boleh kosong) >> Postal code (optional)
+Alamat lengkap >> Full address
+Tautan Google Maps (boleh kosong) >> Google Maps link (optional)
+Cari alamat di Google Maps >> Find the address in Google Maps
+Pilih lokasinya, tekan Bagikan, salin tautannya, lalu tempel di atas. >> Pick the location, tap Share, copy the link, then paste it above.
+Tanya ongkir lewat WhatsApp >> Ask for the shipping fee on WhatsApp
+Ongkir yang diberikan admin (Rp) >> Shipping fee given by the shop (Rp)
+Lanjut ke pembayaran >> Continue to payment
+Bukti transaksi >> Payment proof
+Foto atau tangkapan layar dari aplikasi bank >> Photo or screenshot from your bank app
+Kirim pesanan ke WhatsApp >> Send order on WhatsApp
+Pastikan foto bukti sudah ikut terkirim di chat. >> Make sure the proof photo was sent in the chat too.
+Selesai, kosongkan keranjang >> Done, empty the cart
+Pesanan Anda >> Your order
+Cara pesan >> How to order
+Pilih produk >> Choose products
+Tentukan jumlahnya, lalu masukkan ke keranjang. >> Set the quantity, then add to cart.
+Checkout dan bayar >> Check out and pay
+Pilih pengiriman, bayar sesuai total, lalu unggah bukti. >> Choose delivery, pay the exact total, then upload your proof.
+Kirim lewat WhatsApp >> Send on WhatsApp
+Rincian sudah tertulis. Lampirkan foto buktinya di chat. >> The details are already written. Attach the proof photo in the chat.
+Lihat keranjang >> View cart
+Mau tanya apa? >> What would you like to ask?
+Pilih topiknya. WhatsApp terbuka, lalu Anda lanjutkan pesannya. >> Choose a topic. WhatsApp opens, then you finish the message.
+Pemberitahuan >> Notice
+Cari kartu nama, nota, HVS >> Search business cards, receipts, HVS
+Cari produk >> Search products
+Kategori >> Category
+Filter produk >> Product filter
+Pilihan pengiriman >> Delivery options
+Jalan, nomor, patokan >> Street, number, landmark
+Metode pembayaran >> Payment method
+Ringkasan keranjang >> Cart summary
+Kartu nama >> Business cards
+Semua >> All
+Kertas >> Paper
+Jumlah >> Quantity
+Spanduk >> Banners
+Stok habis >> Sold out
+Brosur dan undangan >> Brochures and invitations
+Nota dan buku >> Receipts and books
+Tambah >> Add
+Tambah {} ke keranjang >> Add {} to cart
+Kurangi {} >> Decrease {}
+Jumlah {} dalam {} >> Quantity of {} in {}
+Tambah {} >> Increase {}
+Ketersediaan >> Availability
+Siap dipesan >> Ready to order
+Kertas dan bahan >> Paper and material
+Bahan >> Material
+Cetak >> Print
+Ukuran >> Size
+Gramatur >> Weight (gsm)
+Gramasi >> Weight (gsm)
+Warna >> Colour
+Isi >> Contents
+Hitungan >> Counted as
+, minimum {} >> , minimum {}
+Lihat {} >> View {}
+Hasil untuk “{}” >> Results for “{}”
+{} produk >> {} products
+Sembunyikan filter >> Hide filter
+Hapus filter {} >> Remove filter {}
+Hapus semua >> Clear all
+Tidak ada produk yang cocok. >> No matching products.
+Lihat semua produk >> View all products
+Stok berubah, jumlah di keranjang disesuaikan >> Stock changed, your cart was adjusted
+Stok {} berubah, jumlah di keranjang menjadi {} >> Stock of {} changed, your cart now has {}
+Tanya dan konsultasi >> Ask a question
+Nomor WhatsApp belum dipasang >> WhatsApp number not set up yet
+Minimum {} untuk {} >> Minimum {} for {}
+Perbarui keranjang >> Update cart
+Masukkan ke keranjang >> Add to cart
+Beli sekarang >> Buy now
+Pilihan jumlah >> Quantity options
+Kurangi jumlah >> Decrease quantity
+Tambah jumlah >> Increase quantity
+Jumlah dalam {} >> Quantity in {}
+Spesifikasi >> Specifications
+Kode >> Code
+Berat >> Weight
+{} gram per {} >> {} grams per {}
+{} kg per {} >> {} kg per {}
+Ambil di toko, atau kirim lewat JNE, J&T, dan TIKI. Ongkir muncul di checkout setelah alamat diisi. >> Pick up at the shop, or ship with JNE, J&T, or TIKI. The shipping fee appears at checkout after you enter your address.
+Ambil di toko, atau kirim lewat JNE, J&T, dan TIKI. Ongkir dikonfirmasi admin lewat WhatsApp sebelum Anda membayar. >> Pick up at the shop, or ship with JNE, J&T, or TIKI. The shop confirms the shipping fee on WhatsApp before you pay.
+Transfer ke {} atau QRIS. Setiap pesanan punya kode unik supaya pembayaran Anda cepat dikenali. >> Transfer to {} or QRIS. Every order has a unique code so we can match your payment quickly.
+Transfer ke {}. Setiap pesanan punya kode unik supaya pembayaran Anda cepat dikenali. >> Transfer to {}. Every order has a unique code so we can match your payment quickly.
+{}. Setiap pesanan punya kode unik supaya pembayaran Anda cepat dikenali. >> {}. Every order has a unique code so we can match your payment quickly.
+Metode pembayaran muncul di checkout >> Payment methods appear at checkout
+Produk lain >> Other products
+Lokasi >> Location
+Stok {} tinggal {} >> Only {2} of {1} left
+Stok {} tinggal {}. >> Only {2} of {1} left.
+Mungkin perlu juga >> You may also need
+Lanjut belanja >> Continue shopping
+Keranjang masih kosong. Pilih produk dulu. >> Your cart is empty. Choose a product first.
+Brosur atau undangan >> Brochure or invitation
+Nota atau buku >> Receipt or book
+Ilustrasi {} >> Illustration of {}
+Dibuat sesuai pesanan >> Made to order
+Sisa {}, di bawah minimum >> {} left, below the minimum
+Stok {} >> Stock {}
+Jalankan gerak >> Play motion
+Hentikan gerak >> Pause motion
+Mode gelap >> Dark mode
+Mode terang >> Light mode
+Bantu pilih produk atau bahan >> Help me choose a product or material
+Ukuran, desain, atau pesanan khusus >> Size, design, or custom order
+Harga dan lama pengerjaan >> Price and lead time
+Pengiriman atau pesanan saya >> Delivery or my order
+Pertanyaan lain >> Something else
+Ambil di toko >> Pick up at the shop
+Tautan ini untuk admin. Masuk dengan akun pemilik untuk mencatat pesanan. >> This link is for the admin. Sign in with the owner's account to record the order.
+Nominal disalin >> Amount copied
+Nomor disalin >> Number copied
+Tidak bisa menyalin di browser ini >> This browser cannot copy
+Foto ini tidak bisa dibaca. Pakai JPG, PNG, atau tangkapan layar. >> This photo cannot be read. Use JPG, PNG, or a screenshot.
+Bahasa >> Language
+# Umum di CRM
+Sumber >> Source
+Aktif >> Active
+Tidak diangkat >> No answer
+Nomor salah >> Wrong number
+Brosur A4 >> A4 brochure
+Brosur A5 >> A5 brochure
+Undangan 15 × 21 >> Invitation 15 × 21
+Kop surat A4 >> A4 letterhead
+Poster A3 >> A3 poster
+Sertifikat A4 >> A4 certificate
+Kertas plano tanpa cetak >> Unprinted full sheets
+Plat per warna >> Plate per colour
+Ongkos cetak minimum per warna per sisi >> Minimum print cost per colour per side
+Lembar cetak yang tercakup minimum >> Press sheets covered by the minimum
+Kelebihan per lembar per warna >> Extra per sheet per colour
+Laminasi per lembar A3+ per sisi >> Lamination per A3+ sheet per side
+Cadangan kertas minimum >> Minimum spare paper
+Cadangan kertas >> Spare paper
+Tepi yang tidak tercetak >> Unprinted margin
+lembar >> sheet
+Tindakan >> Actions
+Urungkan >> Undo
+Memuat data usaha… >> Loading business data…
+Menyimpan… >> Saving…
+Memperbarui… >> Updating…
+Catatan >> Note
+Hapus >> Delete
+Kirim >> Send
+Buka >> Open
+Simpan >> Save
+kurang {} >> short {}
+lebih {} >> over {}
+cocok >> matches
+semua cocok >> everything matches
+Semua cocok >> Everything matches
+# Cashier dan Expenses
+Unduh untuk Excel >> Download for Excel
+Ketuk barang, lalu ketuk cara bayarnya. Stok langsung berkurang. >> Tap the items, then tap the payment method. Stock goes down right away.
+Belum ada penjualan hari ini. >> No sales yet today.
+{} transaksi, {} >> {} transactions, {}
+{} catatan, {} >> {} records, {}
+Cari barang >> Search items
+Barang atau jasa lain >> Other item or service
+Tulis nama dan harganya >> Type the name and price
+Hapus {} >> Remove {}
+Termasuk PPN {} >> Includes VAT {}
+Kembalian {} >> Change {}
+Kurang {} >> Short {}
+Hitung kembalian atau tambah catatan >> Work out change or add a note
+Uang diterima (Rp) >> Cash received (Rp)
+Kosongkan >> Clear
+Belum ada barang. Ketuk barang yang dibeli. >> No items yet. Tap what the customer is buying.
+Harga atau jumlahnya masih kosong. >> The price or quantity is still empty.
+{} masuk, {}. Kembalian {}. Stok tercatat kurang {} >> {} received, {}. Change {}. Recorded stock is short {}
+{} masuk, {}. Kembalian {} >> {} received, {}. Change {}
+{} masuk, {}. Stok tercatat kurang {} >> {} received, {}. Recorded stock is short {}
+{} masuk, {} >> {} received, {}
+Penjualan dibatalkan, stoknya dikembalikan >> Sale voided, stock restored
+Catat setiap uang keluar. Belanja barang sekaligus menambah stok. >> Record every payment out. Stock purchases also add stock.
+Tidak menambah stok >> Does not add stock
+{} (lembar) >> {} (sheets)
+Belum ada uang keluar bulan ini. >> No payments out this month.
+Barang yang dibeli >> Item purchased
+Jumlah masuk stok >> Quantity added to stock
+Simpan expense >> Save expense
+Misalnya: listrik Desember >> For example: December electricity
+{} keluar untuk {}, stok {} bertambah {} >> {} paid for {}, stock of {} up by {}
+{} keluar untuk {} >> {} paid for {}
+Expense dibatalkan >> Expense voided
+stok +{} >> stock +{}
+Tambahkan >> Add
+Misalnya: fotokopi >> For example: photocopy
+Batalkan catatan ini? >> Void this record?
+Catatannya tetap tersimpan dengan tanda Void dan tidak dihitung di Bookkeeping. Stoknya dikembalikan. >> The record is kept, marked Void, and left out of Bookkeeping. Its stock is restored.
+Catatannya tetap tersimpan dengan tanda Void dan tidak dihitung di Bookkeeping. Stok yang masuk lewat catatan ini dikurangi lagi. >> The record is kept, marked Void, and left out of Bookkeeping. Stock added by it is taken back out.
+# Bookkeeping, closing, stock count
+Dihitung sendiri dari Cashier, Orders, dan Expenses. >> Worked out from Cashier, Orders, and Expenses.
+Kirim ke bos >> Send to boss
+Belum ada uang masuk. >> No cash in yet.
+Belum ada uang keluar. >> No cash out yet.
+Belum ada barang terjual. >> Nothing sold yet.
+Belum ada transaksi. >> No transactions yet.
+{} sampai {} >> {} to {}
+Dipakai tombol Kirim ke bos. Pesannya tetap Anda yang mengirim. >> Used by the Send to boss button. You still send the message yourself.
+Nomor WhatsApp bos >> Boss's WhatsApp number
+{} penerimaan >> {} receipts
+{} pengeluaran >> {} payments
+Selisih uang, belum tentu laba >> Cash difference, not necessarily profit
+Sebelumnya >> Previous
+Berikutnya >> Next
+Isi nomor bos di bagian bawah halaman Bookkeeping supaya bisa langsung dikirim. >> Add the boss's number at the bottom of Bookkeeping to send it directly.
+Belum closing >> Not closed
+Semua hari sudah closing dan kasnya cocok. >> Every day is closed and the cash matches.
+{} dari {} hari >> {} of {} days
+Belum closing. Hitung uang di laci sebelum mengirim laporan. >> Not closed yet. Count the cash drawer before sending the report.
+Ada transaksi tunai yang berubah setelah closing. Ulangi supaya angkanya benar. >> A cash transaction changed after closing. Close again so the figures are right.
+Kas {} >> Cash {}
+{} dihitung {}, disetor {}, {} >> {} counted at {}, {} deposited, {}
+{} dihitung {}, disetor {} >> {} counted at {}, {} deposited
+{} dihitung {} >> {} counted at {}
+Ulangi closing >> Close again
+Closing sekarang >> Close now
+Sisa laci dari closing {} >> Left in the drawer after closing on {}
+Uang kembalian yang sudah ada di laci pagi ini >> Change already in the drawer this morning
+Ada {} yang cara bayarnya tidak tercatat dan tidak dihitung di laci. >> {} has no recorded payment method and is not counted in the drawer.
+Seharusnya di laci >> Expected in drawer
+Uang yang dihitung (Rp) >> Cash counted (Rp)
+Penyebab selisih >> Reason for the difference
+Cash deposit adalah uang yang diambil dari laci untuk bos atau bank. Cocokkan juga dengan mutasi: Transfer {}, QRIS {}. {} >> A cash deposit is money taken from the drawer for the boss or the bank. Also check your bank statement: Transfer {}, QRIS {}. {}
+Cash deposit adalah uang yang diambil dari laci untuk bos atau bank. Cocokkan juga dengan mutasi: Transfer {}, QRIS {}. >> A cash deposit is money taken from the drawer for the boss or the bank. Also check your bank statement: Transfer {}, QRIS {}.
+Simpan closing >> Save closing
+Ada transaksi baru saat Anda menghitung. Angkanya sudah diperbarui, periksa lagi. >> A new transaction came in while you were counting. The figures are updated, please check again.
+Setoran lebih besar dari uang yang dihitung. >> The deposit is larger than the cash counted.
+Closing tersimpan. Kas {} >> Closing saved. Cash {}
+Jumlah {} di rak, dalam {} >> Quantity of {} on the shelf, in {}
+Hitung barang di rak, lalu isi yang dihitung saja. Yang kosong tidak berubah. >> Count the items on the shelf and fill in only those you counted. Blank ones stay the same.
+Barang >> Item
+Tercatat >> Recorded
+Dihitung >> Counted
+Catatan (boleh kosong) >> Note (optional)
+Simpan stock count >> Save stock count
+Misalnya: 2 rim rusak kena air >> For example: 2 reams damaged by water
+{} barang dihitung, {} selisih >> {} items counted, {} differ
+{} barang dihitung, semua cocok >> {} items counted, everything matches
+Isi jumlah minimal satu barang. >> Enter the quantity of at least one item.
+Barang yang dihapus >> Deleted item
+Stok {} berubah saat Anda menghitung. Hitung lagi barang itu. >> Stock of {} changed while you were counting. Count that item again.
+Stock count tersimpan. {} barang disesuaikan >> Stock count saved. {} items adjusted
+Stock count tersimpan. Semua cocok >> Stock count saved. Everything matches
+{} terbaru dari {} >> latest {} of {}
+{} barang >> {} items
+Belum pernah dihitung. Lakukan seminggu sekali, cukup barang yang paling laku. >> Never counted. Do it once a week, best sellers are enough.
+# Dashboard
+Di bawah batas {} >> Below reorder point {}
+{} lembar, {} × {} cm >> {} sheets, {} × {} cm
+Stok masih kosong. Isi jumlah lembar di menu Stock. >> No stock yet. Enter sheet quantities in Stock.
+Nama toko, rekening, dan nomor WhatsApp >> Shop name, account, and WhatsApp number
+Dipakai di toko, invoice, dan pemberitahuan >> Used in the shop, invoices, and notices
+Katalog produk >> Product catalog
+Produk, harga, dan stok yang dilihat pembeli >> Products, prices, and stock buyers see
+Tarif cetak terkonfirmasi >> Print rates confirmed
+Minta penawaran tertulis dari 3 percetakan offset >> Get written quotes from 3 offset printers
+Harga kertas terkonfirmasi >> Paper prices confirmed
+Ganti dengan harga beli dari pemasok Anda >> Replace with your supplier's buying prices
+Stok kertas terisi >> Paper stock filled in
+Catat jumlah lembar yang ada di gudang >> Record the sheets in your warehouse
+Kontak sudah ditelepon >> Contacts called
+Mulai dari yang buktinya lebih kuat >> Start with those that have stronger evidence
+{} dari {} >> {} of {}
+{} dari {} selesai >> {} of {} done
+satu garis = satu rim >> one line = one ream
+satu garis = satu rim (500 lembar) >> one line = one ream (500 sheets)
+Belum ada pesanan. Lengkapi daftar di bawah, atau langsung buat pesanan pertama. >> No orders yet. Complete the list below, or create your first order.
+CRM siap dipakai >> CRM is ready
+Semua data awal sudah lengkap. >> All starting data is complete.
+Hari 0–14 >> Day 0–14
+Hari 15–29 >> Day 15–29
+Hari 30 ke atas >> Day 30 and over
+{} invoice lewat 15 hari >> {} invoices past 15 days
+Tidak ada yang lewat 15 hari >> None past 15 days
+{} invoice >> {} invoices
+{} pembayaran perlu dicek >> {} payments to check
+{} terlambat >> {} late
+Tidak ada yang terlambat >> None late
+Kelebihan bayar {} harus dikembalikan. >> An overpayment of {} must be refunded.
+Buka Invoices >> Open Invoices
+Lihat semua {} >> View all {}
+Lihat semua >> View all
+Semua pesan sudah terkirim. >> All messages sent.
+7 hari terakhir >> last 7 days
+{} minggu sebelumnya >> {} weeks earlier
+{} minggu sebelumnya: {} >> {} weeks earlier: {}
+7 hari terakhir: {} >> last 7 days: {}
+Kini >> Now
+{} jt >> {} m
+# Orders dan Custom order
+Pindahkan pekerjaan setelah satu tahap selesai. >> Move each job on when a stage is finished.
+Catatan: {} >> Note: {}
+Terlambat {} hari >> {} days late
+Target {} >> Due {}
+Bukti dikirim, cek mutasi >> Proof sent, check statement
+Lebih bayar {} >> Overpaid {}
+Sisa {} >> {} due
+Stok kurang {} >> Stock short {}
+Beli {} plano {} >> Buy {} full sheets of {}
+Buka peta >> Open map
+Lanjut ke {} >> Move to {}
+Sudah dikirim >> Shipped
+Sudah diambil >> Collected
+Belum ada pekerjaan. >> No jobs yet.
+Kosong >> Blank
+1 warna >> 1 colour
+2 warna >> 2 colours
+Untuk cetakan yang tidak ada di katalog. Kertas, plat, ongkos cetak, dan cadangan dihitung terpisah. >> For print jobs not in the catalog. Paper, plates, printing, and spares are costed separately.
+Tidak dibagi >> Not divided
+2 lembar cetak >> 2 press sheets
+4 lembar cetak >> 4 press sheets
+6 lembar cetak >> 6 press sheets
+8 lembar cetak >> 8 press sheets
+Laminasi >> Lamination
+Tanpa laminasi >> No lamination
+1 sisi >> 1 side
+2 sisi >> 2 sides
+Belum ada DP >> No deposit yet
+Pelanggan >> Customer
+WhatsApp (boleh kosong) >> WhatsApp (optional)
+Produk >> Product
+Jumlah (lembar) >> Quantity (sheets)
+Satu plano dibagi >> Full sheet divided into
+Warna sisi depan >> Front colours
+Warna sisi belakang >> Back colours
+Selesai dalam (hari) >> Finished in (days)
+DP diterima sekarang >> Deposit received now
+DP paid with >> Deposit paid with
+Harga jual yang disepakati, sebelum PPN (Rp) >> Agreed selling price, before VAT (Rp)
+Buat pesanan >> New order
+Saran {} >> Suggested {}
+Isi harga jual >> Enter selling price
+Dijual utuh, {} × {} cm. >> Sold whole, {} × {} cm.
+{} potong per plano >> {} pieces per full sheet
+{} potong pada satu plano >> {} pieces on one full sheet
+{} lembar cetak ukuran {} × {} cm, masing-masing {} potong. Lebihan potong 3 mm di tiap sisi. >> {} press sheets of {} × {} cm, {} pieces each. 3 mm bleed on every side.
+{} tidak muat di lembar cetak ini. Kurangi pembagian plano. >> {} does not fit this press sheet. Divide the full sheet into fewer parts.
+Kertas terpakai >> Paper used
+Cadangan >> Spares
+{} plano >> {} full sheets
+Biaya kertas >> Paper cost
+Plat ({} warna) >> Plates ({} colours)
+Ongkos cetak >> Print cost
+belum ada tarif >> no rate yet
+ongkos cetak minimum >> minimum print cost
+kelebihan per lembar >> extra per sheet
+plat >> plate
+laminasi >> lamination
+harga {} >> price of {}
+Saran harga, margin {}% >> Suggested price, {}% margin
+Isi harga >> Enter price
+Total tagihan >> Invoice total
+{} per lembar. PPN belum dihitung karena status PKP belum ditentukan. Kode unik ditambahkan saat invoice dibuat. >> {} per sheet. VAT is not included because the PKP status is not set. A unique code is added when the invoice is created.
+{} per lembar. Kode unik ditambahkan saat invoice dibuat. >> {} per sheet. A unique code is added when the invoice is created.
+PPN belum dihitung karena status PKP belum ditentukan. Kode unik ditambahkan saat invoice dibuat. >> VAT is not included because the PKP status is not set. A unique code is added when the invoice is created.
+Kode unik ditambahkan saat invoice dibuat. >> A unique code is added when the invoice is created.
+Tarif belum ada: {}. >> Missing rates: {}.
+Isi tarif >> Enter rates
+, atau isi harga jual yang disepakati. >> , or enter the agreed selling price.
+Saran ini estimasi: tarifnya belum terkonfirmasi. Isi sendiri harga jual untuk membuat pesanan. >> This is an estimate: the rates are not confirmed. Enter a selling price yourself to create the order.
+Stok tercatat kurang {} plano. Kekurangannya ditandai untuk dibeli. >> Recorded stock is short {} full sheets. The shortage is marked to buy.
+Buat pesanan dan invoice >> Create order and invoice
+Siapkan penawaran >> Prepare quotation
+Riset belum menemukan harga untuk produk ini. >> Research has not found a price for this product.
+Harga acuan {} >> Reference prices for {}
+# Invoices dan WhatsApp
+Kurang bayar ditagih di hari ke-15 dan ke-30 sejak invoice terbit. >> Underpayments are chased on day 15 and day 30 after the invoice date.
+Cari nama, nomor, nominal >> Search name, number, amount
+Cari tagihan >> Search invoices
+hari ke-{} >> day {}
+Lebih {} >> Over {}
+Pas >> Settled
+Cek pembayaran >> Check payment
+Tidak ada tagihan yang cocok. Ubah kata pencarian atau pilih Semua. >> No matching invoices. Change the search or choose All.
+Belum ada invoice. Invoice terbit otomatis saat pesanan dibuat. >> No invoices yet. One is created with every order.
+{} pesan siap dikirim >> {} messages ready to send
+Semua pesan sudah terkirim >> All messages sent
+Pesanan masuk: tekan tautan catat di pesan pembeli. Pesan keluar: tekan Kirim. >> Incoming orders: tap the record link in the buyer's message. Outgoing messages: tap Send.
+Invoice, laporan pembayaran, dan tagihan akan muncul di sini. >> Invoices, payment notices, and reminders will appear here.
+Ke admin, tentang {} >> To admin, about {}
+Ke {}. Nomor WhatsApp belum ada >> To {}. No WhatsApp number yet
+Ke admin, tentang {}. Nomor admin belum diisi >> To admin, about {}. Admin number not set
+Ke {} >> To {}
+Catat pesanan WhatsApp >> Record WhatsApp order
+Tempel pesan pembeli dari katalog >> Paste the buyer's message
+Nama, produk, dan jumlahnya terisi sendiri. >> Name, products, and quantities fill in by themselves.
+Nama pembeli >> Buyer name
+Metode bayar >> Payment method
+Belum bayar >> Not paid yet
+Transfer bank >> Bank transfer
+Kode unik >> Unique code
+Ongkir (Rp) >> Shipping fee (Rp)
+Alamat kirim >> Delivery address
+Catatan pembeli >> Buyer's note
+Total {} >> Total {}
+{} per {}, stok {} >> {} per {}, stock {}
+{} per {}, stok habis >> {} per {}, sold out
+{} per {}, dibuat sesuai pesanan >> {} per {}, made to order
+{} per {}, sisa {}, di bawah minimum >> {} per {}, {} left, below the minimum
+{} produk terbaca. {} >> {} products read. {}
+{} produk terbaca. >> {} products read.
+Isi nomor WhatsApp pembeli. >> Enter the buyer's WhatsApp number.
+Tidak ada produk yang terbaca. Isi jumlahnya sendiri. {} >> No products could be read. Enter the quantities yourself. {}
+Tidak ada produk yang terbaca. Isi jumlahnya sendiri. >> No products could be read. Enter the quantities yourself.
+Kode tidak dikenal: {}. >> Unknown codes: {}.
+Memakai harga saat pembeli memesan: {}. >> Using the price at the time of the order: {}.
+Harga di pesan tidak pernah tayang di toko 30 hari terakhir; yang dipakai harga CRM. Cek dulu ke pembeli. >> The price in the message was never shown in the shop in the last 30 days, so the CRM price is used. Check with the buyer first.
+Pesanan ini sudah dicatat sebagai {}. >> This order is already recorded as {}.
+Total ini sama dengan {}; cocokkan juga nama pengirimnya. >> This total is the same as {}; match the sender's name too.
+Ongkirnya tidak cocok dengan tarif tercatat; cek dulu. >> The shipping fee does not match the recorded rate; please check.
+Total di pesan {}, total di CRM {}. >> Total in the message {}, total in the CRM {}.
+Isi jumlah minimal satu produk >> Enter the quantity of at least one product
+Buat invoice >> Create invoice
+Invoice {} dibuat. Stok kurang {} >> Invoice {} created. Stock short {}
+Invoice {} dibuat, stok dikurangi. Cek pembayarannya di Invoices >> Invoice {} created, stock reduced. Check the payment in Invoices
+Invoice {} dibuat, stok dikurangi >> Invoice {} created, stock reduced
+Invoice {} masuk antrean WhatsApp >> Invoice {} added to the WhatsApp queue
+Buka WhatsApp >> Open WhatsApp
+Nomor WhatsApp belum ada. Salin pesannya, lalu kirim sendiri. >> No WhatsApp number yet. Copy the message and send it yourself.
+Nomor WhatsApp belum ada. Salin pesannya, lalu kirim sendiri. {} >> No WhatsApp number yet. Copy the message and send it yourself. {}
+Tandai terkirim >> Mark as sent
+Salin pesan >> Copy message
+Isi pesan >> Message text
+Tersalin >> Copied
+Tekan Ctrl+C >> Press Ctrl+C
+Pesan ditandai terkirim >> Message marked as sent
+Penawaran >> Quotation
+Lampirkan foto bukti transfer pengembalian. >> Attach the refund transfer proof.
+Catat bayar >> Record payment
+Catat pembayaran >> Record payment
+Catat pengembalian >> Record refund
+{}, sisa {} >> {}, {} due
+{}, kode unik {} >> {}, unique code {}
+Jumlah yang masuk ke rekening (Rp) >> Amount received (Rp)
+Pembayaran pas >> Payment matches
+Lebih {}, harus dikembalikan >> Over by {}, must be refunded
+Masih kurang {} >> Still short {}
+Uangnya sudah saya terima atau cocokkan dengan mutasi rekening >> I have received the money or matched it with the bank statement
+Simpan pembayaran >> Save payment
+Dana belum masuk >> Money not received
+Pemberitahuan ke pembeli disiapkan >> Notice to the buyer prepared
+{}, kelebihan {}. Transfer dulu lewat bank Anda, lalu catat di sini. >> {}, overpaid {}. Transfer it from your bank first, then record it here.
+Jumlah dikembalikan (Rp) >> Amount refunded (Rp)
+Nomor referensi (boleh kosong) >> Reference number (optional)
+Simpan pengembalian >> Save refund
+Untuk {}, terbit {}, batas pelunasan {} >> For {}, issued {}, due {}
+Untuk {}, terbit {}, dibatalkan {} >> For {}, issued {}, cancelled {}
+Catatan pembeli: {} >> Buyer's note: {}
+PPN >> VAT
+Pembayaran {} >> Payment {}
+Pengembalian {} >> Refund {}
+Kelebihan >> Overpaid
+Sisa tagihan >> Amount due
+Ubah pesanan >> Edit order
+Batalkan pesanan >> Cancel order
+Rincian >> Details
+{} pindah ke {} >> {} moved to {}
+{} sudah dikirim >> {} shipped
+{} sudah diambil >> {} collected
+Dikembalikan ke tahap Ready >> Moved back to Ready
+Kembalikan ke Ready >> Move back to Ready
+Lebih {}. Pemberitahuan admin disiapkan >> Over by {}. Admin notice prepared
+Kurang {}. Laporan ke pembeli disiapkan >> Short {}. Notice to the buyer prepared
+Paid. Konfirmasi ke pembeli disiapkan >> Paid. Confirmation to the buyer prepared
+Pengembalian dicatat. Kirim buktinya ke pembeli >> Refund recorded. Send the proof to the buyer
+Pembayaran pesanan ini baru saja dicatat orang lain. Periksa lagi di Invoices. >> Someone else just recorded a payment for this order. Check it in Invoices.
+Belum tersimpan. Periksa koneksi, lalu ulangi. >> Not saved. Check your connection, then try again.
+Admin lain sedang menyimpan. Coba lagi sebentar. >> Another admin is saving. Try again in a moment.
+Belum lunas >> Not fully paid
+{} masih punya sisa {} untuk invoice {}. Pembeli mengaku sudah membayar, tetapi uangnya belum dicek. >> {} still owes {} on invoice {}. The buyer says it is paid, but the money has not been checked.
+{} masih punya sisa {} untuk invoice {}. >> {} still owes {} on invoice {}.
+Tetap serahkan >> Hand over anyway
+Uang {} sudah masuk dan harus Anda kembalikan ke pembeli. >> {} has been received and must be refunded to the buyer.
+Pembeli mengaku sudah membayar. Pastikan dulu uangnya memang belum masuk. >> The buyer says it is paid. Make sure the money has not arrived first.
+Batalkan pesanan {}? >> Cancel {}'s order?
+Stoknya dikembalikan. Nomor {} tetap tersimpan dengan tanda dibatalkan. >> Stock is restored. Number {} is kept and marked cancelled.
+{} dibatalkan, stoknya dikembalikan >> {} cancelled, stock restored
+Pekerjaan >> Job
+Harga sebelum PPN (Rp) >> Price before VAT (Rp)
+Stok dan total dihitung ulang. Isi 0 untuk membuang satu barang. >> Stock and total are recalculated. Enter 0 to remove an item.
+Kertas yang sudah dipotong dari stok tidak berubah. >> Paper already taken from stock does not change.
+Ubah pesanan {} >> Edit order {}
+Target selesai >> Due date
+Simpan perubahan >> Save changes
+Pesanan ini sudah dibatalkan. >> This order is already cancelled.
+Semua jumlah 0. Pakai Batalkan pesanan. >> All quantities are 0. Use Cancel order.
+{} diubah, total baru {}. Kabari pembeli lewat antrean WhatsApp >> {} updated, new total {}. Tell the buyer through the WhatsApp queue
+{} diubah >> {} updated
+Dikirim {} >> Shipped {}
+Diambil {} >> Collected {}
+kembalikan {} >> refund {}
+sisa {} >> {} due
+Tulis nomor yang benar, misalnya 081234567890 >> Enter a valid number, for example 081234567890
+# Catalog
+Toko terakhir diperbarui {}. >> Shop last updated {}.
+Toko masih berisi produk contoh. >> The shop still has sample products.
+Salin tautan toko >> Copy shop link
+Tautan toko disalin >> Shop link copied
+Lihat toko >> View shop
+Tambah produk >> Add product
+Ubah produk >> Edit product
+Ubah {} >> Edit {}
+Nomor WhatsApp toko belum diisi, jadi pembeli tidak bisa mengirim pesanan. >> The shop's WhatsApp number is empty, so buyers cannot send orders.
+Isi sekarang >> Add it now
+contoh >> sample
+berat belum diisi >> weight not set
+Tanpa stok >> No stock tracking
+Belum ada produk. Tekan Tambah produk untuk memulai. >> No products yet. Press Add product to start.
+Tampil di kepala toko dan menjadi tujuan pesan pembeli. >> Shown at the top of the shop, and where buyers' messages go.
+Nama toko >> Shop name
+Nomor WhatsApp toko >> Shop WhatsApp number
+Dilihat pembeli saat checkout. Isi rekening, QRIS, atau keduanya. >> Buyers see this at checkout. Fill in the account, QRIS, or both.
+Hapus QRIS >> Delete QRIS
+QRIS dihapus >> QRIS deleted
+QRIS disimpan >> QRIS saved
+Bank atau e-wallet >> Bank or e-wallet
+Nomor rekening atau e-wallet >> Account or e-wallet number
+Atas nama >> Account name
+Gambar QRIS >> QRIS image
+Gambar QRIS, sudah terpasang >> QRIS image, already set
+Gambar QRIS tidak bisa dibaca. >> The QRIS image cannot be read.
+Nama produk >> Product name
+Gambar >> Picture
+Harga (Rp) >> Price (Rp)
+Satuan >> Unit
+Jumlah minimum >> Minimum quantity
+Kelipatan tombol + dan − >> Step for + and − buttons
+Berat per satuan (gram), untuk ongkir >> Weight per unit (grams), for shipping
+Stok >> Stock
+Dihitung sendiri >> Counted on its own
+Dihitung dari stok kertas >> Taken from paper stock
+Tanpa batas stok >> No stock limit
+Jumlah stok >> Stock quantity
+Jenis kertas >> Paper type
+Plano terpakai per satuan >> Full sheets used per unit
+Setelah dipesan >> After ordering
+Dikerjakan dulu, mulai dari Design >> Needs work first, starting from Design
+Langsung siap diambil atau dikirim >> Ready to collect or ship right away
+Spesifikasi, satu baris satu spek >> Specifications, one per line
+Foto produk (boleh kosong) >> Product photo (optional)
+Simpan produk >> Save product
+Hapus produk >> Delete product
+Produk disimpan >> Product saved
+Produk dihapus >> Product deleted
+Kode ini sudah dipakai produk lain >> Another product already uses this code
+Huruf, angka, titik, atau tanda hubung >> Letters, numbers, dots, or hyphens
+box, buku, m² >> box, book, m²
+Ukuran: 9 × 5,5 cm >> Size: 9 × 5.5 cm
+Foto ini tidak bisa dibaca. Pakai JPG atau PNG. >> This photo cannot be read. Use JPG or PNG.
+Stok {} disimpan >> Stock of {} saved
+# Stock, Shipping, Rates, Contacts, Access
+Stok berkurang sendiri saat barang terjual. >> Stock goes down by itself when items are sold.
+Harga belum ada >> No price yet
+Tambah 1 rim >> Add 1 ream
+{} ditambah 1 rim >> 1 ream added to {}
+Batas {} >> Reorder point for {}
+Belum ada produk dengan stok sendiri. >> No products with their own stock yet.
+Kertas ditambahkan >> Paper added
+Kertas disimpan >> Paper saved
+Pembeli hanya melihat ongkir dari tarif yang sudah Anda cek dan masih berlaku. >> Buyers only see fees from rates you have checked that are still valid.
+Kec. {} >> District {}
+{} hari >> {} days
+Kedaluwarsa, {} >> Expired, {}
+Cek ulang >> Check again
+Tambah tarif >> Add rate
+Cek ulang tarif >> Check rate again
+Belum ada tarif. Selama kosong, pembeli diarahkan menanyakan ongkir lewat WhatsApp. >> No rates yet. Until then, buyers are asked to check the shipping fee on WhatsApp.
+Masukkan asal, tujuan, dan berat 1 kg, lalu salin harganya ke Tambah tarif. >> Enter origin, destination, and 1 kg, then copy the price into Add rate.
+Buka JNE >> Open JNE
+Buka J&T >> Open J&T
+Buka TIKI >> Open TIKI
+Berlaku untuk semua kurir di toko. >> Applies to every courier in the shop.
+Kota asal >> Origin city
+Berat kemasan (gram) >> Packaging weight (grams)
+Toleransi pembulatan (kg) >> Rounding tolerance (kg)
+Tarif berlaku (hari sejak dicek) >> Rates valid for (days since checked)
+Kurir >> Courier
+Layanan >> Service
+Kota atau kabupaten tujuan >> Destination city or regency
+Kecamatan (kosong = semua) >> District (blank = all)
+Harga per kg (Rp) >> Price per kg (Rp)
+Perkiraan hari >> Estimated days
+Harga ini sudah saya cek hari ini di situs atau agen resmi kurir >> I checked this price today on the courier's official site or at an agent
+Simpan tarif >> Save rate
+Tarif disimpan. Tekan Perbarui toko >> Rate saved. Press Update shop
+Tarif disimpan >> Rate saved
+Tarif dihapus >> Rate deleted
+Daftar kontak hanya terlihat oleh pemilik dan editor CRM ini. >> Only the owner and editors of this CRM can see the contacts.
+Percetakan {} >> Printers {}
+Pemasok {} >> Suppliers {}
+Calon pelanggan {} >> Prospects {}
+Telepon dulu sebelum mengandalkan datanya. Banyak listing sudah lama. >> Call before relying on this data. Many listings are old.
+Cari nama, jalan, layanan >> Search name, street, service
+Cari kontak >> Search contacts
+Hasil telepon >> Call result
+Hasil telepon {} >> Call result for {}
+Catatan {} >> Note for {}
+Belum ditelepon >> Not called yet
+Alamat belum ada >> No address yet
+Telepon belum ada >> No phone number yet
+Tidak ada kontak yang cocok. >> No matching contacts.
+Tampilkan {} lagi dari {} >> Show {} more of {}
+Kontak diperbarui >> Contact updated
+Dicek {} >> Checked {}
+Angka dari riset hanya titik awal. Ganti dengan penawaran tertulis, lalu tandai terkonfirmasi. >> Research figures are only a starting point. Replace them with written quotes, then mark them confirmed.
+Dipakai di invoice dan penawaran. >> Used on invoices and quotations.
+Nama usaha >> Business name
+Nomor WhatsApp admin >> Admin WhatsApp number
+Status PKP >> VAT registration (PKP)
+Belum ditentukan >> Not set
+Sudah PKP >> Registered
+Bukan PKP >> Not registered
+PPN efektif (%) >> Effective VAT (%)
+Penawaran berlaku (hari) >> Quotation valid for (days)
+Data usaha disimpan >> Business info saved
+Belum ada >> None yet
+Terkonfirmasi >> Confirmed
+{} sudah dikonfirmasi >> {} confirmed
+Sumber {} >> Source for {}
+Harga {} >> Price of {}
+plano >> full sheets
+Cari spanduk, nota, HVS >> Search banners, receipts, HVS
+Cari harga acuan >> Search reference prices
+Harga acuan hanya terlihat oleh pemilik dan editor CRM ini. >> Only the owner and editors of this CRM can see reference prices.
+Plafon adalah batas belanja Pemprov Sulsel 2026, bukan harga pasar. Satuan tiap baris berbeda, jadi jangan dirata-rata. >> Ceilings are the South Sulawesi government's 2026 spending limits, not market prices. Units differ per row, so do not average them.
+Tidak ada harga yang cocok. >> No matching prices.
+satuan tidak disebut >> unit not stated
+Data lama >> Old data
+Plafon Sulsel >> Sulsel ceiling
+Plafon pemerintah >> Government ceiling
+Harga kertas >> Paper price
+Harga pasar >> Market price
+Tambah jenis kertas >> Add paper type
+Nama, misalnya Ivory 250 gsm >> Name, for example Ivory 250 gsm
+Harga per plano (Rp) >> Price per full sheet (Rp)
+Lebar (cm) >> Width (cm)
+Panjang (cm) >> Length (cm)
+Simpan kertas >> Save paper
+Isi nilainya dulu sebelum dikonfirmasi >> Enter the value before confirming it
+Isi harganya dulu sebelum dikonfirmasi >> Enter the price before confirming it
+Hanya Anda, sebagai pemilik, yang melihat menu ini. >> Only you, as the owner, can see this menu.
+Bisa memakai seluruh CRM, sejak {} >> Can use the whole CRM, since {}
+Aksesnya dicabut, sejak {} >> Access removed, since {}
+Menunggu izin, sejak {} >> Waiting for approval, since {}
+Cabut akses >> Remove access
+Izinkan >> Allow
+{} sekarang bisa memakai CRM >> {} can now use the CRM
+Akses {} dicabut >> Access for {} removed
+Permintaan dihapus >> Request deleted
+Belum ada permintaan. Undang orangnya dulu dengan langkah di samping. >> No requests yet. Invite the person first with the steps alongside.
+Tekan Share di atas halaman ini, lalu undang emailnya sebagai Editor. >> Press Share at the top of this page and invite their email as an Editor.
+Ia membuka tautan CRM, menulis nama, dan menekan Minta akses. >> They open the CRM link, type their name, and press Request access.
+Anda menekan Izinkan di menu ini. >> You press Allow in this menu.
+Untuk memutus akses sepenuhnya, hapus juga orangnya dari Share. >> To cut access completely, also remove them from Share.
+Semua data CRM >> All CRM data
+Pesanan, stok, katalog, tarif, dan kontak dalam satu berkas. Unduh seminggu sekali dan simpan di tempat yang hanya Anda buka. >> Orders, stock, catalog, rates, and contacts in one file. Download it weekly and keep it somewhere only you can open.
+Unduh cadangan >> Download backup
+Berkas diunduh >> File downloaded
+Unduhan dibatalkan >> Download cancelled
+Unduhan tidak tersedia di sini. Coba dari browser komputer. >> Downloads are not available here. Try a computer browser.
+Toko untuk pembeli >> Shop for buyers
+Orang yang bukan pemilik atau editor hanya melihat toko di tautan mana pun dari halaman ini. Pesanan, pelanggan, dan tarif tidak bisa mereka buka. >> Anyone who is not the owner or an editor only sees the shop, whatever link they use. They cannot open orders, customers, or rates.
+Menunggu izin admin >> Waiting for admin approval
+Akses CRM perlu izin admin >> CRM access needs admin approval
+Permintaan atas nama {} sudah terkirim. Halaman ini terbuka sendiri setelah disetujui. >> The request for {} was sent. This page opens by itself once approved.
+Tulis nama Anda supaya admin tahu siapa yang meminta. >> Type your name so the admin knows who is asking.
+Minta akses >> Request access
+Buka toko >> Open shop
+# Penerbitan
+Perbarui toko >> Update shop
+Toko diperbarui >> Shop updated
+Toko belum diperbarui. Tekan Perbarui toko. >> The shop was not updated. Press Update shop.
+Toko belum diperbarui. Coba lagi. >> The shop was not updated. Try again.
+Halaman baru saja diperbarui orang lain dan dimuat ulang. >> Someone else just updated the page, so it is reloading.
+Akun ini tidak bisa memperbarui toko. >> This account cannot update the shop.
+Foto terlalu besar. Kurangi jumlah foto. >> The photos are too large. Use fewer photos.
+Tautan catat tidak terbaca. Tempel pesannya di sini. >> The record link could not be read. Paste the message here.
+Toko diperbarui otomatis sebentar lagi. Perubahan lain perlu tombol ini. >> The shop updates by itself shortly. Other changes need this button.
+Toko diperbarui otomatis sebentar lagi. Jangan tutup halaman ini dulu. >> The shop updates by itself shortly. Keep this page open.
+Toko yang dilihat pembeli belum sama dengan CRM. >> The shop buyers see does not match the CRM yet.
+Data belum bisa dimuat. Periksa koneksi; halaman akan lanjut sendiri setelah tersambung. >> Data cannot be loaded yet. Check your connection; the page continues once connected.
+Sambungan data terputus. Muat ulang halaman sebelum mengubah data. >> The data connection was lost. Reload the page before changing anything.
+# Satuan
+rim >> ream
+buku >> book
+1 rim >> 1 ream
+1 buku >> 1 book
+1 lembar >> 1 sheet
+{} rim >> {} reams
+{} buku >> {} books
+{} lembar >> {} sheets
+/ {} >> / {}
+per {} >> per {}
+{} / {} >> {} / {}
+{} per {} >> {} per {}
+{} ({}) >> {} ({})
+Semua {} >> All {}
+Jumlah {} >> Quantity of {}
+{} kurang {} >> {} short {}
+{} lebih {} >> {} over {}
+Kas kurang {} >> Cash short {}
+Kas lebih {} >> Cash over {}
