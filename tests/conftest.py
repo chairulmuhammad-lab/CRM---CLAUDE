@@ -1,0 +1,111 @@
+"""Peramban dan penyimpanan tiruan untuk semua tes. Data di sini buatan, bukan data pelanggan."""
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+AKAR = Path(__file__).parent.parent
+sys.path.insert(0, str(AKAR))
+import build  # noqa: E402
+
+# Meniru window.claude: db (dokumen dan koleksi), artifact.publish, dan user
+TIRUAN = """
+const D=__DOK__,Ls=[];window.__D=D;window.__terbit=[];
+const snap=(id,v)=>({id,exists:v!==undefined,data:()=>v,metadata:{fromCache:false}}),fire=()=>Ls.forEach(f=>f());
+const doc=p=>({set:async d=>{D[p]=d;fire()},delete:async()=>{delete D[p];fire()},onSnapshot:n=>{const f=()=>n(snap(p,D[p]));Ls.push(f);setTimeout(f)}});
+const collection=c=>({onSnapshot:n=>{const f=()=>n({docs:Object.keys(D).filter(k=>k.startsWith(c+'/')).map(k=>snap(k.slice(c.length+1),D[k])),metadata:{fromCache:false}});Ls.push(f);setTimeout(f)}});
+const user=__USER__;
+window.claude={use:async n=>n==='db'?{doc,collection}:n==='artifact'?{publish:async h=>{window.__terbit.push(h)}}:n==='user'&&user?{isOwner:async()=>user.pemilik,id:async()=>user.id}:null};
+"""
+
+
+def dokumen_awal():
+    awal = build.baca_json("awal.json")
+    dok = {"crm/config": awal["cfg"]}
+    dok |= {f"crm/data/papers/{k}": v for k, v in awal["paper"].items()}
+    for p in build.baca_json("produk-contoh.json"):
+        dok[f"crm/data/catalog/{p['id']}"] = {**{k: v for k, v in p.items() if k != "id"}, "contoh": True, "foto": ""}
+    return dok
+
+
+def data_terbit(html):
+    return json.loads(re.search(r'id="toko-data">(.*?)</script>', html, re.S)[1])
+
+
+@pytest.fixture(scope="session")
+def peramban():
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        yield b
+        b.close()
+
+
+@pytest.fixture
+def buka(peramban, tmp_path):
+    """buka(html=None, dok=None, user=None, hash='') mengembalikan halaman; galat JavaScript menggagalkan tes."""
+    galat, konteks = [], []
+
+    def _buka(html=None, dok=None, user=None, hash="", lebar=1440):
+        berkas = tmp_path / f"halaman{len(konteks)}.html"
+        berkas.write_text(html or build.rakit())
+        c = peramban.new_context(viewport={"width": lebar, "height": 900})
+        konteks.append(c)
+        q = c.new_page()
+        q.on("pageerror", lambda e: galat.append(str(e)))
+        if dok is not None:
+            q.add_init_script(TIRUAN.replace("__DOK__", json.dumps(dok)).replace("__USER__", json.dumps(user)))
+        q.goto(berkas.as_uri() + hash)
+        q.wait_for_timeout(400)
+        return q
+
+    yield _buka
+    for c in konteks:
+        c.close()
+    assert not galat, galat
+
+
+@pytest.fixture
+def foto(tmp_path):
+    """Gambar PNG 1x1 sebagai bukti transfer."""
+    import base64
+
+    f = tmp_path / "bukti.png"
+    f.write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="))
+    return str(f)
+
+
+@pytest.fixture
+def toko_html():
+    """Toko dengan pembayaran dan satu tarif ongkir; ubah lewat argumen."""
+    import time
+
+    def _html(**ubah):
+        data = build.data_toko()
+        data.update(bank="Bank Uji", norek="000-000", anrek="Uji", wa="081200000000")
+        data["kirim"]["tarif"] = [
+            {"id": "x", "kur": "jne", "lay": "REG", "kota": "Kabupaten Bone", "kec": "", "kg": 20000, "est": "2-3", "tgl": int(time.time() * 1000)}
+        ]
+        data.update(ubah)
+        return re.sub(r'(id="toko-data">).*?(</script>)', lambda m: m[1] + build.json_aman(data) + m[2], build.rakit(), count=1, flags=re.S)
+
+    return _html
+
+
+def isi_pembeli(q):
+    q.fill("#tk-nm", "Ani")
+    q.fill("#tk-tl", "081200001111")
+    q.click('[data-lanjut="2"]')
+
+
+def tambah(q, id):
+    q.click(f"article [data-tp={id}]")
+    q.click("#tk-msk .tt")
+
+
+def teks_wa(q):
+    from urllib.parse import parse_qs, urlparse
+
+    return parse_qs(urlparse(q.get_attribute("#co-wa", "href")).query)["text"][0]

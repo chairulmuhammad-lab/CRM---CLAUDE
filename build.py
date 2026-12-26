@@ -1,0 +1,85 @@
+"""Merakit src/ menjadi satu halaman: dist/index.html.
+
+Halaman ini berjalan sebagai artifact Claude, jadi gaya, huruf, data, dan kode
+harus berada di satu berkas. Jalankan: python3 build.py
+"""
+import base64
+import json
+from pathlib import Path
+
+AKAR = Path(__file__).parent
+SRC = AKAR / "src"
+WA_TOKO = "082190920601"
+JUDUL = "Percetakan dan Kertas"
+KETERANGAN = (
+    "Toko dan CRM usaha percetakan dan kertas. Pembeli melihat produk, spesifikasi, "
+    "harga, dan sisa stok, menentukan jumlah, lalu memesan lewat WhatsApp. Pemilik "
+    "mengelola katalog, stok, pesanan, invoice, kurang dan lebih bayar, tagihan hari "
+    "ke-15 dan ke-30, serta tarif dan kontak. Tampilan hitam putih dengan aksen kuning."
+)
+
+
+def gabung(folder, pola):
+    return "\n".join(f.read_text().rstrip("\n") for f in sorted((SRC / folder).glob(pola)))
+
+
+def baca_json(nama):
+    return json.loads((SRC / "data" / nama).read_text())
+
+
+def json_aman(data):
+    """JSON padat yang aman ditaruh di dalam <script>."""
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def huruf():
+    aturan = "@font-face{{font-family:Selawik;font-weight:{0};font-display:swap;src:url(data:font/woff2;base64,{1}) format('woff2')}}"
+    isi = "".join(
+        aturan.format(t, base64.b64encode((SRC / "font" / f"selawik-{t}.woff2").read_bytes()).decode())
+        for t in (400, 600)
+    )
+    return (
+        "/* Selawik, hak cipta 2015 Microsoft Corporation, SIL Open Font License 1.1. "
+        "Dipakai saat Segoe UI tidak terpasang */\n" + isi
+    )
+
+
+def data_toko():
+    """Data yang dilihat pembeli sebelum pemilik menekan Perbarui toko."""
+    kolom = ("id", "sku", "jenis", "n", "price", "u", "min", "step", "spek", "berat")
+    produk = [
+        {**{k: p[k] for k in kolom}, "contoh": True, "foto": "", "sisa": p["stok"] if p["tipe"] == "jadi" else 0}
+        for p in sorted(baca_json("produk-contoh.json"), key=lambda p: p["n"])
+    ]
+    kirim = {"asal": "", "kemas": 0, "tol": 0.3, "hari": 30, "tarif": []}
+    return {
+        "usaha": "", "wa": WA_TOKO, "ppn": 0, "bank": "", "norek": "", "anrek": "",
+        "qris": "", "kirim": kirim, "produk": produk,
+    }
+
+
+def rakit():
+    badan = gabung("html", "toko.html") + "\n" + gabung("html", "crm.html")
+    kode = "{\n" + gabung("js", "*.js").replace("DATA_AWAL", json_aman(baca_json("awal.json")), 1) + "\n}"
+    if "</script" in kode:
+        raise ValueError("Kode memuat </script, halaman akan terpotong")
+    return f"""<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>{JUDUL}</title>
+<meta name="claude:search" content="{KETERANGAN}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style id="css">{huruf()}
+{gabung("css", "*.css")}</style></head><body>
+{badan}
+<script type="text/plain" id="badan">{badan}</script>
+<script type="application/json" id="toko-data">{json_aman(data_toko())}</script>
+<script id="kode">{kode}</script>
+</body></html>
+"""
+
+
+if __name__ == "__main__":
+    tujuan = AKAR / "dist" / "index.html"
+    tujuan.parent.mkdir(exist_ok=True)
+    tujuan.write_text(rakit())
+    print(f"{tujuan.relative_to(AKAR)}: {tujuan.stat().st_size / 1024:.0f} KB")

@@ -1,0 +1,253 @@
+/* Hierarki tulisan: judul dan angka penting 600, isi 400, keterangan 14 abu */
+h1,
+h2,
+h3,
+#toko .sb h4 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h1 {
+  font-size: var(--f5);
+  line-height: 1.15;
+}
+h2 {
+  font-size: var(--f3);
+}
+h3,
+#toko .sb h4 {
+  font-size: var(--f2);
+}
+.steps strong,
+.wq strong,
+.kg strong,
+#toko .ci strong,
+.kon strong,
+.acu strong,
+.job strong,
+#toko .kf strong,
+#toko li strong {
+  font-weight: 600;
+  font-size: var(--f2);
+}
+.flow b,
+.tot,
+.sum .t,
+#toko .jm,
+#toko .hr,
+#toko .dj p,
+#toko .jt #td-s,
+#toko .br strong,
+#toko .ly strong {
+  font-weight: 600;
+}
+.flow b {
+  font-size: var(--f5);
+}
+th,
+.f label,
+.top p {
+  font-size: var(--f1);
+}
+.top p {
+  font-size: var(--f2);
+}
+#app nav a[aria-current],
+.tabs [aria-pressed="true"],
+#toko .kt2 [aria-pressed="true"],
+#toko summary,
+button,
+.bt,
+#toko .go {
+  font-weight: 600;
+}
+#toko .tx,
+#toko .rm button,
+#toko .jc button,
+#toko #tk-sar label,
+#toko .nm,
+.tabs button,
+#toko .kt2 button,
+.step button,
+#toko #kr-pil button,
+#toko #co-met button,
+#toko .ly {
+  font-weight: 400;
+}
+#toko #kr-pil span,
+#toko #co-met span,
+#toko .ly span {
+  font-weight: 600;
+}
+#toko #kr-pil small,
+#toko #co-met small,
+#toko .ly small {
+  font-weight: 400;
+}
+#toko .jc [aria-pressed="true"] {
+  font-weight: 600;
+}
+.lm {
+  height: 34px;
+  width: auto;
+  flex: none;
+}
+.logo {
+  font-size: var(--f2);
+  font-weight: 600;
+  gap: 12px;
+}
+.logo .lm {
+  width: auto;
+  height: 38px;
+}
+#toko .lg {
+  font-size: var(--f2);
+  font-weight: 600;
+  gap: 12px;
+}
+#toko .lg svg {
+  width: auto;
+  height: 36px;
+}
+#toko .fl {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#toko .hero h1 {
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+#toko #tk-judul {
+  font-size: var(--f5);
+  line-height: 1.15;
+}
+#toko .dj h1,
+#toko .ch h2 {
+  font-size: var(--f5);
+}
+#toko .cara h2,
+#toko .ln h2,
+#toko #tk-cart h2 {
+  font-size: var(--f4);
+}
+#toko .cg h3 {
+  font-size: var(--f3);
+}
+#toko .hr {
+  font-size: var(--f3);
+}
+#toko .jm,
+#toko #co-sum .jm {
+  font-size: var(--f4);
+}
+#toko .nm {
+  font-size: var(--f2);
+}
+#toko .hero p {
+  font-size: var(--f3);
+  line-height: 1.4;
+}
+#toko .go:not(.mati),
+#toko #td-m,
+#toko .ab [data-checkout],
+#toko #kr-pil [aria-pressed="true"],
+#toko .ly[aria-pressed="true"],
+#toko #co-met [aria-pressed="true"] {
+  background: var(--btn);
+  color: var(--btni);
+}
+#toko #kr-pil [aria-pressed="true"] small,
+#toko .ly[aria-pressed="true"] small,
+#toko #co-met [aria-pressed="true"] small {
+  color: inherit;
+  opacity: 0.75;
+}
+@media (max-width: 760px) {
+  h1,
+  #toko #tk-judul,
+  #toko .dj h1,
+  #toko .ch h2 {
+    font-size: 28px;
+  }
+  #toko .hr {
+    font-size: var(--f2);
+  }
+  #toko .dj p {
+    font-size: var(--f3);
+  }
+  #toko .hero p {
+    font-size: var(--f2);
+  }
+  #toko .cara h2,
+  #toko .ln h2 {
+    font-size: var(--f3);
+  }
+}
+small,
+h2 small,
+.hr small {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.kg .pic {
+  position: relative;
+  overflow: hidden;
+}
+.kg .pic svg,
+.kg .pic img {
+  position: absolute;
+  inset: 0;
+}
+#app .grid .g {
+  align-self: start;
+}
+@media (min-width: 761px) {
+  #app nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  #app nav a {
+    flex: none;
+  }
+  #app nav [data-mode] {
+    margin-top: auto;
+    flex: none;
+  }
+}
+#app nav [data-mode] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font-weight: 400;
+  text-align: left;
+}
+#toko #tk-mode {
+  width: 44px;
+  padding: 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-shadow: none;
+  background: var(--field);
+}
+@media (max-width: 760px) {
+  #app nav [data-mode] {
+    flex: 0 0 76px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 0;
+    font-size: 13px;
+    min-height: 54px;
+    text-align: center;
+    line-height: 1.1;
+  }
+}

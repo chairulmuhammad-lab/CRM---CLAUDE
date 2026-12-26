@@ -1,0 +1,165 @@
+{
+  "cfg": {
+    "usaha": "",
+    "pkp": "",
+    "ppn": 11,
+    "berlaku": 14,
+    "rates": {
+      "plat": {
+        "v": 150000,
+        "ok": false,
+        "src": "Uprint Surabaya, Sep 2026: Rp75.000–150.000 per warna. Dipakai batas atas"
+      },
+      "cmin": {
+        "v": null,
+        "ok": false,
+        "src": "Tarif Makassar tidak ditemukan. Minta ke percetakan"
+      },
+      "cinc": {
+        "v": 1000,
+        "ok": false,
+        "src": "Asumsi. Pastikan batas minimum ke percetakan"
+      },
+      "cdruk": {
+        "v": null,
+        "ok": false,
+        "src": "Tarif Makassar tidak ditemukan. Minta ke percetakan"
+      },
+      "lam": {
+        "v": 450,
+        "ok": false,
+        "src": "Uprint Surabaya, Sep 2026: Rp250–450 per A3+. Dipakai batas atas"
+      },
+      "wmin": {
+        "v": 100,
+        "ok": false,
+        "src": "Uprint: 100–300 plano per pesanan. Dipakai batas bawah"
+      },
+      "wpct": {
+        "v": 5,
+        "ok": false,
+        "src": "Asumsi"
+      },
+      "tepi": {
+        "v": 1,
+        "ok": false,
+        "src": "Asumsi tepi pegangan mesin. Ikuti mesin Anda"
+      },
+      "marg": {
+        "v": 30,
+        "ok": false,
+        "src": "Contoh. Tentukan sendiri"
+      }
+    }
+  },
+  "paper": {
+    "hvs80": {
+      "n": "HVS 80 gsm",
+      "gs": 80,
+      "w": 65,
+      "h": 100,
+      "p": 840,
+      "src": "Nyonyor, judul Juli 2026, kota tidak disebut, keyakinan rendah; dihitung dari harga rim, asumsi 500 lembar",
+      "ok": false,
+      "s": 0,
+      "min": 0,
+      "c": "#ffffff"
+    },
+    "hvs100": {
+      "n": "HVS 100 gsm",
+      "gs": 100,
+      "w": 65,
+      "h": 100,
+      "p": 1050,
+      "src": "Nyonyor, judul Juli 2026, kota tidak disebut, keyakinan rendah; dihitung dari harga rim, asumsi 500 lembar",
+      "ok": false,
+      "s": 0,
+      "min": 0,
+      "c": "#f4f4f4"
+    },
+    "ap120": {
+      "n": "Art paper 120 gsm",
+      "gs": 120,
+      "w": 65,
+      "h": 100,
+      "p": 1200,
+      "src": "Nyonyor, judul Juli 2026, kota tidak disebut, keyakinan rendah",
+      "ok": false,
+      "s": 0,
+      "min": 0,
+      "c": "#e6efe9"
+    },
+    "ap150": {
+      "n": "Art paper 150 gsm",
+      "gs": 150,
+      "w": 65,
+      "h": 100,
+      "p": 1500,
+      "src": "Nyonyor, judul Juli 2026, kota tidak disebut, keyakinan rendah",
+      "ok": false,
+      "s": 0,
+      "min": 0,
+      "c": "#dbe9e1"
+    },
+    "ac210": {
+      "n": "Art carton 210 gsm",
+      "gs": 210,
+      "w": 65,
+      "h": 100,
+      "p": 2300,
+      "src": "Nyonyor, judul Juli 2026, kota tidak disebut, keyakinan rendah",
+      "ok": false,
+      "s": 0,
+      "min": 0,
+      "c": "#cfe3d8"
+    },
+    "ac260": {
+      "n": "Art carton 260 gsm",
+      "gs": 260,
+      "w": 65,
+      "h": 100,
+      "p": 2800,
+      "src": "Nyonyor, judul Juli 2026, kota tidak disebut, keyakinan rendah",
+      "ok": false,
+      "s": 0,
+      "min": 0,
+      "c": "#bfd8cb"
+    },
+    "ac310": {
+      "n": "Art carton 310 gsm",
+      "gs": 310,
+      "w": 65,
+      "h": 100,
+      "p": 3400,
+      "src": "Nyonyor, judul Juli 2026, kota tidak disebut, keyakinan rendah",
+      "ok": false,
+      "s": 0,
+      "min": 0,
+      "c": "#aecdbd"
+    },
+    "dup250": {
+      "n": "Duplex coated 250 gsm",
+      "gs": 250,
+      "w": 79,
+      "h": 109,
+      "p": 2800,
+      "src": "Nyonyor, judul Juli 2026, kota tidak disebut, keyakinan rendah",
+      "ok": false,
+      "s": 0,
+      "min": 0,
+      "c": "#d9d3c0"
+    },
+    "iv230": {
+      "n": "Ivory 230 gsm",
+      "gs": 230,
+      "w": 79,
+      "h": 109,
+      "p": null,
+      "src": "Belum ada harga dari riset",
+      "ok": false,
+      "s": 0,
+      "min": 0,
+      "c": "#f6f1c4"
+    }
+  }
+}

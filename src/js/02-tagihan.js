@@ -1,0 +1,131 @@
+/* Pembayaran: bersih = diterima dikurangi pengembalian. Tagihan otomatis di hari 15 dan 30 sejak invoice */
+const TOL = [15, 30],
+  sum = (a) => (a || []).reduce((x, p) => x + p.n, 0),
+  paid = (i) => sum(i.pays) - sum(i.refund),
+  left = (i) => Math.max(0, i.total - paid(i)),
+  over = (i) => Math.max(0, paid(i) - i.total),
+  age = (i) => gap(i.made),
+  tunggu = (i) => !!i.klaim && !(i.pays || []).length,
+  status = (i) =>
+    tunggu(i)
+      ? "Cek pembayaran"
+      : over(i)
+        ? "Lebih bayar"
+        : !left(i)
+          ? "Lunas"
+          : age(i) >= TOL[1]
+            ? "Lewat 30 hari"
+            : paid(i) > 0
+              ? "Dibayar sebagian"
+              : "Belum dibayar";
+const plus = (t, n) => t + n * 864e5,
+  rinci = (i) =>
+    `Total invoice: ${rp(i.total)}${i.kode ? `, termasuk kode unik ${i.kode}` : ""}\n${(i.pays || []).map((p) => `Diterima ${tgl(p.t)}: ${rp(p.n)}`).join("\n")}${(i.refund || []).map((p) => `\nDikembalikan ${tgl(p.t)}: ${rp(p.n)}`).join("")}`;
+const rek = () =>
+  cfg().norek
+    ? `Transfer ke:\n${cfg().bank} ${cfg().norek}\nAtas nama ${cfg().anrek}`
+    : cfg().rek
+      ? `Transfer ke:\n${cfg().rek}`
+      : "Transfer ke: [isi rekening di menu Katalog]";
+/* Antrean pesan diturunkan dari keadaan pesanan. i.wa mencatat pesan yang sudah terkirim */
+function antre(i) {
+  const w = i.wa || {},
+    Q = [],
+    L = left(i),
+    O = over(i),
+    A = age(i),
+    n = (i.pays || []).length,
+    k = n - 1,
+    add = (k, ke, judul, teks, sejak) => {
+      if (!w[k])
+        Q.push({ id: i.id, k, ke, judul, teks, sejak, c: i.c, tel: ke === "admin" ? cfg().adm : i.tel });
+    },
+    buka = `Halo ${i.c},\n\n`,
+    tutup = `\n\nTerima kasih,\n${nama()}`;
+  if (tunggu(i)) return Q;
+  if (i.tolak && !n)
+    add(
+      "b" + i.tolak,
+      "pembeli",
+      "Bukti belum cocok",
+      buka +
+        `Terima kasih sudah mengirim bukti pembayaran untuk invoice ${i.no}. Setelah kami cek, dana ${rp(i.total)} belum masuk ke rekening kami.\n\n${rek()}\n\nMohon cek lagi status transfernya, lalu kirim bukti terbaru di chat ini.` +
+        tutup,
+      i.tolak,
+    );
+  else if (!n)
+    add(
+      "inv",
+      "pembeli",
+      "Invoice",
+      buka +
+        `Terima kasih, pesanan Anda sudah kami terima.\n\nInvoice ${i.no}\n${i.job}\nTotal: ${rp(i.total)}${i.kode ? `\nKode unik ${i.kode} sudah termasuk. Mohon transfer persis sampai angka terakhir.` : ""}\n\n${rek()}\n\nSetelah transfer, balas pesan ini dengan foto bukti transfer. Pembayaran kami cocokkan dulu, lalu hasilnya kami kabarkan di sini.` +
+        tutup,
+      i.made,
+    );
+  if (n && !O && !(i.refund || []).length) {
+    const p = i.pays[k];
+    add(
+      "p" + k,
+      "pembeli",
+      L ? "Laporan kurang bayar" : "Pembayaran lunas",
+      buka +
+        (L
+          ? `Pembayaran ${rp(p.n)} untuk invoice ${i.no} sudah kami terima. Masih ada kekurangan ${rp(L)}.\n\n${rinci(i)}\nKekurangan: ${rp(L)}\n\n${rek()}\n\nKekurangannya bisa dilunasi sampai ${tgl(plus(i.made, TOL[1]))}. Balas dengan bukti transfer setelah membayar.`
+          : `Pembayaran invoice ${i.no} sudah lunas.\n\n${rinci(i)}\n\nPesanan Anda: ${i.job}.`) +
+        tutup,
+      p.t,
+    );
+  }
+  if (L && A >= TOL[1])
+    add(
+      "t30",
+      "pembeli",
+      "Tagihan hari ke-30",
+      buka +
+        `Sisa ${rp(L)} untuk invoice ${i.no} belum kami terima, dan ${A === TOL[1] ? "hari ini batas toleransi 30 hari berakhir" : "batas toleransi 30 hari sudah lewat"}.\n\n${rinci(i)}\nKekurangan: ${rp(L)}\n\n${rek()}\n\nMohon dilunasi ${A === TOL[1] ? "hari ini" : "secepatnya"}. Kalau ada kendala, balas pesan ini supaya kami bisa membahas jalan keluarnya.` +
+        tutup,
+      plus(i.made, TOL[1]),
+    );
+  else if (L && A >= TOL[0])
+    add(
+      "t15",
+      "pembeli",
+      "Tagihan hari ke-15",
+      buka +
+        `Kami ingin mengingatkan sisa ${rp(L)} untuk invoice ${i.no}.\n\n${rinci(i)}\nKekurangan: ${rp(L)}\n\n${rek()}\n\nMohon dilunasi paling lambat ${tgl(plus(i.made, TOL[1]))}. Kalau sudah ditransfer, kirim buktinya di sini supaya bisa kami catat.` +
+        tutup,
+      plus(i.made, TOL[0]),
+    );
+  if (O)
+    add(
+      "l" + k,
+      "admin",
+      "Kelebihan pembayaran",
+      `Kelebihan pembayaran ${rp(O)}\n\n${i.c}, invoice ${i.no}\n${rinci(i)}\nKelebihan: ${rp(O)}\n\nKembalikan ke rekening pembeli, lalu catat pengembaliannya di CRM.`,
+      i.pays[k].t,
+    );
+  (i.refund || []).forEach((f, x) => {
+    if (x === i.refund.length - 1)
+      add(
+        "r" + x,
+        "pembeli",
+        "Bukti pengembalian",
+        buka +
+          `Kelebihan pembayaran invoice ${i.no} sebesar ${rp(f.n)} sudah kami kembalikan pada ${tgl(f.t)}${f.ref ? `, nomor referensi ${f.ref}` : ""}. Bukti transfernya kami lampirkan.\n\n${rinci(i)}${O ? `\nSisa yang belum dikembalikan: ${rp(O)}` : ""}` +
+          tutup,
+        f.t,
+      );
+  });
+  return Q;
+}
+const semua = () =>
+  orders()
+    .flatMap(antre)
+    .sort((a, b) => a.sejak - b.sejak);
+const barisWA = (q) =>
+  `<div class="wq"><span><strong>${esc(q.judul)}</strong><small>${q.ke === "admin" ? "Ke admin, tentang " : "Ke "}${esc(q.c)}${q.tel ? "" : q.ke === "admin" ? ". Nomor admin belum diisi" : ". Nomor WhatsApp belum ada"}</small></span><small>${tgl(q.sejak)}</small><button data-msg="${esc(q.id)}" data-k="${q.k}">Kirim</button></div>`;
+const view = () => {
+  const h = location.hash.slice(1);
+  return MENU.some((m) => m[0] === h) && (h !== "akses" || pemilik) ? h : "ringkasan";
+};

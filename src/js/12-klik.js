@@ -1,0 +1,301 @@
+document.addEventListener("click", (e) => {
+  const w = e.target.closest?.("#co-wa");
+  if (w && w.hasAttribute("href")) {
+    TP.kirim = true;
+    setTimeout(csum);
+  }
+  if (e.target.matches?.("#toko dialog")) {
+    const q = e.target.getBoundingClientRect();
+    if (e.clientX < q.left || e.clientX > q.right || e.clientY < q.top || e.clientY > q.bottom)
+      e.target.close();
+  }
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.go) location.hash = d.go;
+  if (d.f) {
+    U.flt = d.f;
+    draw();
+  }
+  if (d.kt) {
+    U.kt = d.kt;
+    U.kn = 20;
+    draw();
+  }
+  if ("x" in d) dlg.close();
+  if (d.more) {
+    U[d.more] += 20;
+    d.more === "kn" ? klist() : plist();
+  }
+  if (d.buat) {
+    const c = REF.contacts.find((c) => c.id === d.buat);
+    F.c = c.n;
+    F.tel = /^(\+?62|0)8/.test((c.t || "").replace(/[^\d+]/g, "")) ? c.t : "";
+    location.hash = "checkout";
+  }
+  if (d.next) {
+    const j = S.orders[d.next];
+    save(
+      [upd(d.next, (o) => o.st++)],
+      j.st < 3
+        ? `${j.c} pindah ke ${TAHAP[j.st + 1].toLowerCase()}`
+        : `${j.c} sudah ${dikirim(j) ? "dikirim" : "diambil"}`,
+    );
+  }
+  if (d.in) {
+    const p = clone(S.papers[d.in]);
+    p.s += 500;
+    save([["papers", d.in, p]], `${p.n} ditambah 1 rim`);
+  }
+  if (d.msg) {
+    const q = antre(ord(d.msg)).find((q) => q.k === d.k);
+    if (q)
+      pesDlg(
+        q.judul,
+        q.teks,
+        q.tel,
+        q.id,
+        q.k,
+        q.k[0] === "r" ? "Lampirkan foto bukti transfer pengembalian." : "",
+      );
+  }
+  if ("kat" in d) {
+    formKat(d.kat, S.catalog[d.kat] || {});
+    tipeStok();
+  }
+  if ("mode" in d) {
+    const m = gelap() ? "light" : "dark";
+    AKAR.dataset.mode = m;
+    try {
+      localStorage.setItem("mode-warna", m);
+    } catch {}
+  }
+  if ("terbit" in d) terbit(b);
+  if (d.ke) {
+    e.preventDefault();
+    const x = $("#" + d.ke);
+    x?.scrollIntoView({ block: "center" });
+    x?.focus();
+  }
+  if ("checkout" in d) keCO(true);
+  if ("balik" in d) keCO(false);
+  if (d.kr) {
+    TP.kr = d.kr;
+    TP.lay = "";
+    csum();
+    $(`[data-kr="${d.kr}"]`)?.focus();
+  }
+  if (d.ly) {
+    TP.lay = d.ly;
+    csum();
+  }
+  if (d.met) {
+    TP.m = d.met;
+    csum();
+    $(`[data-met="${d.met}"]`)?.focus();
+  }
+  if ("sf" in d) salinFoto();
+  if (d.sc)
+    navigator.clipboard?.writeText(d.sc === "total" ? String(hitung().t) : T.norek).then(
+      () => toast(d.sc === "total" ? "Nominal disalin" : "Nomor disalin"),
+      () => toast("Tidak bisa menyalin di browser ini"),
+    );
+  if ("baru" in d) {
+    TQ = {};
+    TP = { ref: "", kode: 0, m: "", bukti: "", btot: 0, kirim: false, kr: "", lay: "", ong: "", th: 1 };
+    TB.catatan = "";
+    $("#kr-ong").value = "";
+    $("#tk-ct").value = "";
+    keCO(false);
+    tdraw();
+  }
+  if (d.tp || d.tm) {
+    const p = T.produk.find((p) => p.id === (d.tp || d.tm)),
+      q = TQ[p.id] || 0,
+      v = d.tp ? (q ? q + stp(p) : mn(p)) : q - stp(p) < mn(p) ? 0 : q - stp(p);
+    tset(p, v);
+    if (d.tp && !q && !CO && !b.closest("dialog")) masuk(p.id);
+  }
+  if (d.lihat) {
+    mtutup();
+    location.hash = "#toko-" + encodeURIComponent(d.lihat);
+  }
+  if ("mtutup" in d) mtutup();
+  if (d.jc) {
+    TN = +d.jc;
+    tdet();
+  }
+  if (d.jk) {
+    const p = tp(TD);
+    tjml(Math.max(mn(p), TN + d.jk * stp(p)), true);
+  }
+  if ("masuk" in d || "beli" in d) {
+    tset(tp(TD), TN, true);
+    if ("beli" in d) keCO(true);
+    else masuk(TD);
+  }
+  if (d.lanjut) langkah(+d.lanjut);
+  if (d.ubah) {
+    TP.th = +d.ubah;
+    csum();
+    $("#ls" + d.ubah + " h3").focus();
+  }
+  if ("sb" in d) {
+    TF.b = !TF.b;
+    tlist();
+  }
+  if (d.bk) {
+    TF.f[d.bk] = pilihF(d.bk).filter((v) => v !== d.bv);
+    tlist();
+    $("#tk-sb").focus();
+  }
+  if ("bsemua" in d) {
+    TF.f = {};
+    tlist();
+    $("#tk-sb").focus();
+  }
+  if ("keranjang" in d) {
+    mtutup();
+    if (!$("#tk-cart").open) $("#tk-cart").showModal();
+    tsum();
+  }
+  if ("tutup" in d) b.closest("dialog").close();
+  if ("turun" in d)
+    $("#tk-produk").scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth",
+    });
+  if ("tj" in d) {
+    TF.j = d.tj;
+    if (!d.tj) {
+      TF.q = "";
+      TF.f = {};
+      $("#tk-cari").value = "";
+    }
+    if (TD) {
+      TD = "";
+      if (idHash()) location.hash = "#toko";
+    }
+    tdraw();
+    const p = $("#tk-produk").getBoundingClientRect().top;
+    if (p < 0 || p > innerHeight * 0.6) $("#tk-produk").scrollIntoView();
+  }
+  if (d.tolak) {
+    dlg.close();
+    save(
+      [
+        upd(d.tolak, (o) => {
+          o.klaim = false;
+          o.tolak = Date.now();
+        }),
+      ],
+      "Pemberitahuan ke pembeli disiapkan",
+    );
+  }
+  if ("taut" in d)
+    navigator.clipboard?.writeText(TAUTAN).then(
+      () => toast("Tautan toko disalin"),
+      () => toast(TAUTAN),
+    );
+  if (pemilik && (d.izin || d.cabut)) {
+    const id = d.izin || d.cabut,
+      a = clone(S.akses[id]);
+    a.ok = !!d.izin;
+    a.cabut = !d.izin;
+    save([["akses", id, a]], d.izin ? `${a.n} sekarang bisa memakai CRM` : `Akses ${a.n} dicabut`);
+  }
+  if (pemilik && d.hizin) save([["akses", d.hizin, null]], "Permintaan dihapus");
+  if ("ok2" in d) {
+    const o = S.ongkir[d.ok2] || {};
+    show(
+      `<form id="fong" data-id="${esc(d.ok2)}"><h2 id="dT">${d.ok2 ? "Cek ulang tarif" : "Tambah tarif"}</h2><datalist id="dk2">${SULSEL.map((x) => `<option value="${x}">`).join("")}</datalist><div class="f"><label>Kurir<select id="ok-k">${opt(Object.entries(KURIR), o.kur || "jne")}</select></label><label>Layanan<input id="ok-l" required maxlength="20" placeholder="REG" value="${esc(o.lay)}"></label><label>Kota atau kabupaten tujuan<input id="ok-t" list="dk2" required maxlength="60" value="${esc(o.kota)}"></label><label>Kecamatan (kosong = semua)<input id="ok-c" maxlength="60" value="${esc(o.kec)}"></label><label>Harga per kg (Rp)<input id="ok-h" type="number" min="1" required value="${esc(o.kg)}"></label><label>Perkiraan hari<input id="ok-e" maxlength="12" placeholder="2-3" value="${esc(o.est)}"></label></div><label class="ck cw"><input type="checkbox" required>Harga ini sudah saya cek hari ini di situs atau agen resmi kurir</label><div class="act"><button>Simpan tarif</button><button type="button" class="o" data-x>Tutup</button>${d.ok2 ? `<button type="button" class="o" data-ho="${esc(d.ok2)}">Hapus</button>` : ""}</div></form>`,
+    );
+  }
+  if (d.ho) {
+    dlg.close();
+    save([["ongkir", d.ho, null]], "Tarif dihapus");
+  }
+  if ("hq" in d) {
+    const c = clone(cfg());
+    c.qris = "";
+    save([["config", "", c]], "QRIS dihapus");
+  }
+  if (d.hkat) {
+    dlg.close();
+    save([["catalog", d.hkat, null]], "Produk dihapus");
+  }
+  if ("pesan" in d)
+    show(
+      `<form id="fwa"><h2 id="dT">Catat pesanan WhatsApp</h2><label style="display:block;margin-top:12px">Tempel pesan pembeli dari katalog<textarea id="wp" style="min-height:110px;margin:6px 0 0"></textarea></label><small id="wi">Nama, produk, dan jumlahnya terisi sendiri.</small><div class="f"><label>Nama pembeli<input id="wc" required maxlength="100"></label><label>Nomor WhatsApp<input id="wt" required inputmode="tel" maxlength="20"></label></div><div style="margin-top:14px">${kat()
+        .map(
+          (k) =>
+            `<label class="wq"><span><strong>${esc(k.n)}</strong><small>${rp(k.price)}${k.u ? ` per ${esc(k.u)}` : ""}, ${esc(teksSisa({ ...k, sisa: sisa(k) }).toLowerCase())}</small></span><input class="sm" type="number" min="0" max="10000000" data-q="${esc(k.id)}" value="0" aria-label="Jumlah ${esc(k.n)}"></label>`,
+        )
+        .join(
+          "",
+        )}</div><div class="f"><label>Kode unik<input id="wk" type="number" min="0" max="999" value="${kodeBaru()}"></label><label>Metode bayar<select id="wm">${opt(
+        [
+          ["", "Belum bayar"],
+          ["Transfer bank", "Transfer bank"],
+          ["QRIS", "QRIS"],
+        ],
+        "",
+      )}</select></label></div><div class="f"><label>Pengiriman<input id="wv" maxlength="40" placeholder="Ambil di toko" value=""></label><label>Ongkir (Rp)<input id="wo" type="number" min="0" value="0"></label><label class="w">Alamat kirim<input id="wa-al" maxlength="400"></label></div><input type="hidden" id="wpt"><input type="hidden" id="wkg"><input type="hidden" id="wr"><p class="tot" id="wtot">Total Rp 0</p><div class="act"><button>Buat invoice</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
+    );
+  if (d.ref) {
+    const i = ord(d.ref);
+    show(
+      `<form id="fref" data-id="${esc(i.id)}"><h2 id="dT">Catat pengembalian</h2><p style="margin:8px 0 14px">${esc(i.c)}, kelebihan ${rp(over(i))}. Transfer dulu lewat bank Anda, lalu catat di sini.</p><div class="f"><label>Jumlah dikembalikan (Rp)<input id="rn" type="number" min="1" max="${over(i)}" required value="${over(i)}"></label><label>Nomor referensi (boleh kosong)<input id="rr" maxlength="60"></label></div><div class="act"><button>Simpan pengembalian</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
+    );
+  }
+  if ("quote" in d) pesDlg("Penawaran", tawar(), F.tel);
+  if ("copy" in d) {
+    const t = $("#tx");
+    navigator.clipboard?.writeText(t.value).then(
+      () => (b.textContent = "Tersalin"),
+      () => {
+        t.select();
+        b.textContent = "Tekan Ctrl+C";
+      },
+    );
+  }
+  if (d.sent) {
+    dlg.close();
+    save([upd(d.sent, (o) => ((o.wa = o.wa || {})[d.k] = Date.now()))], "Pesan ditandai terkirim");
+  }
+  if (d.pay) {
+    const i = ord(d.pay);
+    show(
+      `<form id="fpay" data-id="${esc(i.id)}"><h2 id="dT">Catat pembayaran</h2><p style="margin:8px 0 14px">${esc(i.c)}, sisa ${rp(left(i))}${i.ref ? `<br><small>${esc(i.ref)}, ${esc(i.metode || "")}, kode unik ${i.kode}</small>` : ""}</p><label>Jumlah yang masuk ke rekening (Rp)<input id="amt" type="number" min="1" required value="${left(i)}" data-sisa="${left(i)}"></label><p class="tot" id="hit">Pembayaran pas</p><label class="ck cw"><input type="checkbox" required>Bukti transfer sudah saya cocokkan dengan mutasi rekening</label><div class="act"><button>Simpan pembayaran</button>${tunggu(i) ? `<button type="button" class="o" data-tolak="${esc(i.id)}">Dana belum masuk</button>` : ""}<button type="button" class="o" data-x>Tutup</button></div></form>`,
+    );
+  }
+  if ("addp" in d)
+    show(
+      `<form id="fpap"><h2 id="dT">Tambah jenis kertas</h2><div class="f"><label class="w">Nama, misalnya Ivory 250 gsm<input id="np" required maxlength="60"></label><label>Gramatur<input id="ng" type="number" min="1" max="2000" required></label><label>Harga per plano (Rp)<input id="nh" type="number" min="0"></label><label>Lebar (cm)<input id="nw" type="number" min="10" max="300" step="any" value="65" required></label><label>Panjang (cm)<input id="nl" type="number" min="10" max="300" step="any" value="100" required></label></div><div class="act"><button>Simpan kertas</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
+    );
+  if (d.inv) {
+    const i = ord(d.inv);
+    show(
+      `<h2 id="dT">Invoice ${esc(i.no)}</h2><p style="margin-top:8px">${esc(nama())}</p><small>Untuk ${esc(i.c)}, terbit ${tgl(i.made)}, batas pelunasan ${tgl(plus(i.made, TOL[1]))}</small><table><tbody><tr><td>${esc(i.job)}</td><td class="num">${rp(i.price ?? i.total)}</td></tr>${i.ppn ? `<tr><td>PPN</td><td class="num">${rp(i.ppn)}</td></tr>` : ""}${i.kirim?.ongkir ? `<tr><td>Ongkir ${esc(i.kirim.via)}</td><td class="num">${rp(i.kirim.ongkir)}</td></tr>` : ""}${i.kode ? `<tr><td>Kode unik</td><td class="num">${rp(i.kode)}</td></tr>` : ""}${(i.pays || []).map((p) => `<tr><td>Pembayaran ${tgl(p.t)}</td><td class="num">−${rp(p.n)}</td></tr>`).join("")}${(i.refund || []).map((p) => `<tr><td>Pengembalian ${tgl(p.t)}</td><td class="num">${rp(p.n)}</td></tr>`).join("")}<tr><td><strong>${over(i) ? "Kelebihan" : "Sisa tagihan"}</strong></td><td class="num"><strong>${rp(over(i) || left(i))}</strong></td></tr></tbody></table><div class="act"><button data-x>Tutup</button><button class="o" data-del="${esc(i.id)}">Hapus pesanan</button></div>`,
+    );
+  }
+  if (d.del) {
+    const o = S.orders[d.del],
+      w = [["orders", d.del, null]],
+      p = S.papers[o.pap];
+    if (p && o.ambil) {
+      const n = clone(p);
+      n.s += o.ambil;
+      w.push(["papers", o.pap, n]);
+    }
+    const m = new Map();
+    for (const [k, id, n] of o.stok || []) {
+      if (!S[k]?.[id]) continue;
+      const x = m.get(k + id)?.[2] || clone(S[k][id]);
+      x[k === "papers" ? "s" : "stok"] = (+x[k === "papers" ? "s" : "stok"] || 0) + n;
+      m.set(k + id, [k, id, x]);
+    }
+    w.push(...m.values());
+    dlg.close();
+    save(w, `${o.no} dihapus, stoknya dikembalikan`);
+  }
+});

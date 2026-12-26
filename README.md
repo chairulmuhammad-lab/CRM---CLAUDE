@@ -1,0 +1,42 @@
+# CRM dan toko percetakan
+
+Toko untuk pembeli dan CRM untuk pemilik usaha percetakan dan kertas, dalam satu halaman. Pembeli memilih produk, checkout, membayar lewat transfer atau QRIS, lalu mengirim pesanan ke WhatsApp. Pemilik mencatat pesan itu di CRM; stok, invoice, dan tagihan mengikuti.
+
+Halaman ini berjalan sebagai artifact Claude. Penyimpanan, izin akses, dan penerbitan ulang memakai `window.claude`. Tanpa itu, halaman hanya menampilkan toko.
+
+## Merakit dan menguji
+
+```sh
+python3 build.py                      # hasil: dist/index.html
+pip install pytest playwright && playwright install chromium
+python3 -m pytest tests
+```
+
+## Isi `src/js`
+
+Berkas digabung menurut nomor urut ke dalam satu blok kode, jadi fungsi di satu berkas bisa dipakai berkas lain tanpa `import`.
+
+| Berkas | Isi |
+|---|---|
+| `01-dasar` | Format angka dan tanggal, menu, daftar kurir, keadaan aplikasi |
+| `02-tagihan` | Kurang dan lebih bayar, antrean pesan WhatsApp, tagihan hari ke-15 dan ke-30 |
+| `03-penyimpanan` | Simpan, urungkan, sinkron antarperangkat |
+| `04-halaman-crm` | Isi setiap menu CRM |
+| `05-tabel-dan-hitungan` | Tabel tagihan dan kontak, hitungan plano dan harga |
+| `06-gambar-produk` | Ilustrasi produk yang bergerak |
+| `07-stok` | Sisa stok dan pengurangan stok per pesanan |
+| `08-toko` | Daftar, filter, halaman produk, keranjang |
+| `09-checkout` | Ongkir, kode unik, bukti bayar, pesan WhatsApp |
+| `10-terbit` | Penerbitan toko, termasuk stok otomatis |
+| `11-dialog` sampai `13-formulir` | Dialog, tombol, dan isian |
+| `14-tampilan`, `15-mulai` | Mode terang dan gelap, gambar ulang, izin akses, mulai |
+
+## Batasan
+
+- Stok berkurang setelah pesanan dicatat di CRM, bukan saat pembeli checkout.
+- Ongkir memakai tarif yang dimasukkan admin, bukan data langsung dari kurir.
+- Pesan WhatsApp dan foto bukti dikirim oleh orang, bukan otomatis.
+
+Kontak, pesanan, dan data pelanggan tidak disimpan di repositori ini. Produk di `src/data` adalah contoh, dan tarif di sana hasil riset yang belum dikonfirmasi.
+
+Huruf Selawik berlisensi SIL Open Font License 1.1, lihat `src/font/LICENSE`.

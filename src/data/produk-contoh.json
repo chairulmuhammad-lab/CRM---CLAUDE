@@ -1,0 +1,112 @@
+[
+  {
+    "id": "kn",
+    "sku": "KN-01",
+    "jenis": "kartu",
+    "n": "Kartu nama 2 sisi",
+    "price": 45000,
+    "u": "box",
+    "min": 1,
+    "step": 1,
+    "contoh": true,
+    "spek": [
+      ["Ukuran", "9 × 5,5 cm"],
+      ["Kertas", "Art carton 260 gsm"],
+      ["Cetak", "Full color, 2 sisi"],
+      ["Isi", "100 lembar per box"]
+    ],
+    "tipe": "kertas",
+    "stok": 0,
+    "pap": "ac260",
+    "pk": 1,
+    "berat": 129
+  },
+  {
+    "id": "br",
+    "sku": "BR-A5",
+    "jenis": "brosur",
+    "n": "Brosur A5",
+    "price": 900,
+    "u": "lembar",
+    "min": 500,
+    "step": 100,
+    "contoh": true,
+    "spek": [
+      ["Ukuran", "14,8 × 21 cm"],
+      ["Kertas", "Art paper 150 gsm"],
+      ["Cetak", "Full color, 2 sisi"],
+      ["Minimum", "500 lembar"]
+    ],
+    "tipe": "kertas",
+    "stok": 0,
+    "pap": "ap150",
+    "pk": 0.0625,
+    "berat": 4.7
+  },
+  {
+    "id": "nt",
+    "sku": "NT-02",
+    "jenis": "nota",
+    "n": "Nota NCR 2 rangkap",
+    "price": 18000,
+    "u": "buku",
+    "min": 10,
+    "step": 1,
+    "contoh": true,
+    "spek": [
+      ["Ukuran", "10,5 × 16 cm"],
+      ["Kertas", "NCR, putih dan merah muda"],
+      ["Cetak", "1 warna, bernomor"],
+      ["Isi", "50 set per buku"]
+    ],
+    "tipe": "jadi",
+    "stok": 40,
+    "pap": "",
+    "pk": 1,
+    "berat": 100
+  },
+  {
+    "id": "sp",
+    "sku": "SP-280",
+    "jenis": "spanduk",
+    "n": "Spanduk flexi",
+    "price": 25000,
+    "u": "m²",
+    "min": 1,
+    "step": 1,
+    "contoh": true,
+    "spek": [
+      ["Bahan", "Flexi 280 gsm"],
+      ["Cetak", "Full color, 1 sisi"],
+      ["Finishing", "Mata ayam di tiap sudut"],
+      ["Hitungan", "Panjang × lebar dalam meter"]
+    ],
+    "tipe": "jadi",
+    "stok": 100,
+    "pap": "",
+    "pk": 1,
+    "berat": 280
+  },
+  {
+    "id": "hv",
+    "sku": "HV-A480",
+    "jenis": "kertas",
+    "n": "Kertas HVS A4",
+    "price": 72000,
+    "u": "rim",
+    "min": 1,
+    "step": 1,
+    "contoh": true,
+    "spek": [
+      ["Ukuran", "21 × 29,7 cm"],
+      ["Gramatur", "80 gsm"],
+      ["Warna", "Putih"],
+      ["Isi", "500 lembar per rim"]
+    ],
+    "tipe": "jadi",
+    "stok": 25,
+    "pap": "",
+    "pk": 1,
+    "berat": 2495
+  }
+]
