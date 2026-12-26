@@ -160,7 +160,7 @@ const tautCatat = (h) =>
     h.k,
     h.t,
     TP.m,
-    TB.catatan.trim(),
+    catatanTk(),
   ]);
 /* Stok baru berkurang saat admin mencatat, jadi barang yang hampir habis ditanyakan dulu */
 const tipis = () => tpilih().filter((p) => p.sisa != null && p.sisa - TQ[p.id] < mn(p));
@@ -195,7 +195,7 @@ function teksCatat() {
 const tpesan = () => {
   const h = hitung(),
     L = tpilih();
-  return `Halo${T.usaha ? " " + T.usaha : ""}, saya sudah membayar pesanan ini.\n\nKode pesanan: ${TP.ref}\nNama: ${TB.nama.trim()}\nWhatsApp: ${TB.tel.trim()}\n\n${L.map((p) => `${p.n} [${p.sku}]\nJumlah: ${nf(TQ[p.id])} ${p.u} × ${rp(p.price)} = ${rp(p.price * TQ[p.id])}`).join("\n\n")}\n\nPengiriman: ${h.r.via}${teksKirim(h.r)}\n\nTotal item: ${L.length} produk\nSubtotal: ${rp(h.s)}${h.ppn ? `\nPPN ${T.ppn}%: ${rp(h.ppn)}` : ""}${TP.kr === "ambil" ? "" : `\nOngkir: ${rp(h.r.o)}${h.r.man ? " (dari admin)" : ""}`}\nKode unik: ${h.k}\nTotal bayar: ${rp(h.t)}\nMetode: ${METODE[TP.m]}\nBukti pembayaran: fotonya saya kirim di chat ini${TB.catatan.trim() ? `\n\nCatatan: ${TB.catatan.trim()}` : ""}\n\nUntuk admin, catat di CRM:\n${tautCatat(h)}`;
+  return `Halo${T.usaha ? " " + T.usaha : ""}, saya sudah membayar pesanan ini.\n\nKode pesanan: ${TP.ref}\nNama: ${TB.nama.trim()}\nWhatsApp: ${TB.tel.trim()}\n\n${L.map((p) => `${p.n} [${p.sku}]\nJumlah: ${nf(TQ[p.id])} ${p.u} × ${rp(p.price)} = ${rp(p.price * TQ[p.id])}`).join("\n\n")}\n\nPengiriman: ${h.r.via}${teksKirim(h.r)}\n\nTotal item: ${L.length} produk\nSubtotal: ${rp(h.s)}${h.ppn ? `\nPPN ${T.ppn}%: ${rp(h.ppn)}` : ""}${TP.kr === "ambil" ? "" : `\nOngkir: ${rp(h.r.o)}${h.r.man ? " (dari admin)" : ""}`}\nKode unik: ${h.k}\nTotal bayar: ${rp(h.t)}\nMetode: ${METODE[TP.m]}\nBukti pembayaran: fotonya saya kirim di chat ini${catatanTk() ? `\n\nCatatan: ${catatanTk()}` : ""}\n\nUntuk admin, catat di CRM:\n${tautCatat(h)}`;
 };
 const ingat = () => {
   clearTimeout(ingat.t);
@@ -225,6 +225,7 @@ const kurang = (n) =>
     ? [
         !TB.nama.trim() && "nama",
         !telOk(TB.tel) && "nomor WhatsApp yang benar, misalnya 081234567890",
+        tanpaUkuran() && `ukuran ${tanpaUkuran().n}`,
       ].filter(Boolean)
     : n === 2
       ? [
@@ -335,6 +336,7 @@ function csum() {
     kur = [
       !TB.nama.trim() && "nama",
       !telOk(TB.tel) && "nomor WhatsApp yang benar, misalnya 081234567890",
+      tanpaUkuran() && `ukuran ${tanpaUkuran().n}`,
       !TP.kr && "pilihan pengiriman",
       TP.kr && !alamatOk() && kurangAlamat(),
       TP.kr && alamatOk() && !h.r.ok && "ongkir",

@@ -47,16 +47,19 @@ document.addEventListener("submit", (e) => {
     const id = t.dataset.id,
       n = Math.min(over(S.orders[id]), Math.round(+$("#rn").value));
     if (n > 0) {
-      const ref = $("#rr").value.trim();
+      const ref = $("#rr").value.trim(),
+        m = $("#rm").value;
       dlg.close();
       save(
         [
           upd(id, (o) => {
-            (o.refund = o.refund || []).push({ t: day(0), n, ref });
+            (o.refund = o.refund || []).push({ t: day(0), n, ref, m });
             (o.wa = o.wa || {})["l" + (o.pays.length - 1)] = o.wa?.["l" + (o.pays.length - 1)] || Date.now();
           }),
         ],
-        "Pengembalian dicatat. Kirim buktinya ke pembeli",
+        m === "Cash"
+          ? "Pengembalian tunai dicatat dan mengurangi isi laci"
+          : "Pengembalian dicatat. Kirim buktinya ke pembeli",
       );
     }
   }
@@ -382,6 +385,13 @@ document.addEventListener("input", (e) => {
     tlist();
   }
   if (t.id == "td-q") tjml(t.value);
+  if (/^uk-[plnt]$/.test(t.id)) {
+    const p = tp(TD);
+    UK[t.id.slice(3)] = t.value;
+    $("#uk-h").textContent = ketUkuran(p);
+    $("#uk-h").classList.toggle("bad", luasTagih(p, UK) > maks(p));
+    $("#td-s").textContent = rp(p.price * luasTagih(p, UK));
+  }
   if (t.dataset.tq)
     tset(
       T.produk.find((p) => p.id === t.dataset.tq),

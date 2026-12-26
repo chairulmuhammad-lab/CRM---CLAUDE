@@ -124,7 +124,7 @@ function antre(i) {
         "pembeli",
         "Refund receipt",
         buka +
-          `Kelebihan pembayaran invoice ${i.no} sebesar ${rp(f.n)} sudah kami kembalikan pada ${tgl(f.t)}${f.ref ? `, nomor referensi ${f.ref}` : ""}. Bukti transfernya kami lampirkan.\n\n${rinci(i)}${O ? `\nSisa yang belum dikembalikan: ${rp(O)}` : ""}` +
+          `Kelebihan pembayaran invoice ${i.no} sebesar ${rp(f.n)} sudah kami kembalikan${f.m === "Cash" ? " tunai" : ""} pada ${tgl(f.t)}${f.ref ? `, nomor referensi ${f.ref}` : ""}.${f.m === "Cash" ? "" : " Bukti transfernya kami lampirkan."}\n\n${rinci(i)}${O ? `\nSisa yang belum dikembalikan: ${rp(O)}` : ""}` +
           tutup,
         f.t,
       );

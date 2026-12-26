@@ -450,3 +450,45 @@ dialog {
     display: inline-flex;
   }
 }
+/* Ukuran spanduk */
+#toko .uk {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+#toko .uk label {
+  min-width: 0;
+}
+#toko .uk .w {
+  grid-column: 1 / -1;
+}
+#toko .uk input {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 5px;
+}
+#toko .jt .uh {
+  font-size: var(--f1);
+  text-align: left;
+}
+#toko .um {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  width: max-content;
+  max-width: 60vw;
+}
+#toko .um small {
+  flex-basis: 100%;
+}
+#toko .um .tx {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+#toko .gw .um {
+  background: var(--card);
+  padding: 8px 12px 0;
+  border-radius: 6px;
+}

@@ -110,3 +110,58 @@ def test_pesan_galat_menyebut_isian_yang_kosong(buka, toko_html):
     q.fill("#kr-det", "Jl. Uji 1")
     q.click('[data-lanjut="3"]')
     assert q.inner_text("#er2") == "Lengkapi dulu: kecamatan."
+
+
+def test_spanduk_memakai_ukuran_sampai_ke_crm(buka, toko_html, foto):
+    q = buka(toko_html(), lebar=375)
+    q.click("article [data-w=sp] [data-lihat]")
+    q.click("#td-m")
+    assert "Isi panjang" in q.inner_text("#uk-h") and q.is_hidden("#tk-msk")
+    q.fill("#uk-p", "2.5")
+    q.fill("#uk-l", "1")
+    assert q.inner_text("#uk-h") == "Luas 2,5 m², dihitung 3 m²" and q.inner_text("#td-s") == "Rp 75.000"
+    q.fill("#uk-n", "100")
+    assert "Stok bahan tinggal 100 m²" in q.inner_text("#uk-h")
+    q.fill("#uk-n", "2")
+    q.fill("#uk-t", "DISKON 20%")
+    q.click("#td-b")
+    assert "2,5 × 1 m, 2 lembar" in q.evaluate("document.querySelector('#co-item').textContent")
+    isi_pembeli(q)
+    q.click("[data-kr=ambil]")
+    q.click('[data-lanjut="3"]')
+    q.click("[data-met=transfer]")
+    q.set_input_files("#co-file", foto)
+    q.wait_for_selector("#co-bk img")
+    teks = teks_wa(q)
+    assert "Jumlah: 5 m² × Rp 25.000 = Rp 125.000" in teks and "Catatan: Spanduk flexi: 2,5 × 1 m, 2 lembar. Tulisan: DISKON 20%" in teks
+    q.wait_for_timeout(400)
+    q.reload()
+    q.wait_for_selector("#co-bk img")
+    assert "Tulisan: DISKON 20%" in teks_wa(q)
+    from test_tautan_catat import ADMIN, tautan
+
+    a = buka(dok=dokumen_awal(), user=ADMIN, hash=tautan(q))
+    a.click("#fwa .act button >> nth=0")
+    a.wait_for_timeout(400)
+    a.evaluate("location.hash='pesanan'")
+    a.wait_for_timeout(200)
+    assert "2,5 × 1 m, 2 lembar" in a.inner_text(".job") and "DISKON 20%" in a.inner_text(".job")
+
+
+def test_ukuran_bisa_diubah_dan_dihapus(buka, toko_html):
+    q = buka(toko_html())
+    q.click("article [data-w=sp] [data-lihat]")
+    q.fill("#uk-p", "3")
+    q.fill("#uk-l", "1")
+    q.click("#td-m")
+    q.click("#tk-msk [data-mtutup] >> nth=0")
+    q.click("[data-keranjang] >> nth=0")
+    q.click("#tk-isi [data-w=sp] [data-lihat]")
+    assert q.input_value("#uk-p") == "3" and not q.is_visible("#tk-cart")
+    q.fill("#uk-l", "2")
+    q.click("#td-m")
+    assert "6 m²" in q.inner_text("#tk-msk")
+    q.click("#tk-msk [data-mtutup] >> nth=0")
+    q.click("[data-keranjang] >> nth=0")
+    q.click("#tk-isi [data-buang=sp]")
+    assert "Keranjang masih kosong" in q.inner_text("#tk-isi")

@@ -81,7 +81,6 @@ Harga tertinggi >> Highest price
 Kembali belanja >> Back to shop
 Kode pesanan >> Order code
 Data pembeli >> Your details
-Catatan, misalnya ukuran spanduk (boleh kosong) >> Note, such as banner size (optional)
 Lanjut ke pengiriman >> Continue to delivery
 Kota atau kabupaten >> City or regency
 Kecamatan >> District
@@ -424,9 +423,9 @@ Buat pesanan >> New order
 Saran {} >> Suggested {}
 Isi harga jual >> Enter selling price
 Dijual utuh, {} × {} cm. >> Sold whole, {} × {} cm.
-{} potong per plano >> {} pieces per full sheet
-{} potong pada satu plano >> {} pieces on one full sheet
-{} lembar cetak ukuran {} × {} cm, masing-masing {} potong. Lebihan potong 3 mm di tiap sisi. >> {} press sheets of {} × {} cm, {} pieces each. 3 mm bleed on every side.
+{} potong per plano >> {} pcs per full sheet
+{} potong pada satu plano >> {} pcs on one full sheet
+{} lembar cetak ukuran {} × {} cm, masing-masing {} potong. Lebihan potong 3 mm di tiap sisi. >> {} press sheets of {} × {} cm, {} pcs each. 3 mm bleed on every side.
 {} tidak muat di lembar cetak ini. Kurangi pembagian plano. >> {} does not fit this press sheet. Divide the full sheet into fewer parts.
 Kertas terpakai >> Paper used
 Cadangan >> Spares
@@ -532,7 +531,7 @@ Uangnya sudah saya terima atau cocokkan dengan mutasi rekening >> I have receive
 Simpan pembayaran >> Save payment
 Dana belum masuk >> Money not received
 Pemberitahuan ke pembeli disiapkan >> Notice to the buyer prepared
-{}, kelebihan {}. Transfer dulu lewat bank Anda, lalu catat di sini. >> {}, overpaid {}. Transfer it from your bank first, then record it here.
+{}, kelebihan {}. Kembalikan uangnya dulu, lalu catat di sini. >> {}, overpaid {}. Return the money first, then record it here.
 Jumlah dikembalikan (Rp) >> Amount refunded (Rp)
 Nomor referensi (boleh kosong) >> Reference number (optional)
 Simpan pengembalian >> Save refund
@@ -797,3 +796,24 @@ Halaman diperbarui sebelum selesai menyimpan. Periksa, lalu tekan sekali lagi. >
 kota atau kabupaten >> city or regency
 kecamatan >> district
 Berat menjadi {} kg, ongkir disesuaikan. Cek lagi ke kurir. >> Weight is now {} kg, shipping fee adjusted. Check with the courier.
+Belum dibayar >> Not paid
+Belum ada uang masuk dari {} untuk invoice {}, totalnya {}. Bahan yang sudah dicetak tidak bisa dijual lagi. >> No payment received from {} for invoice {}, total {}. Printed material cannot be resold.
+Belum ada uang masuk dari {} untuk invoice {}, totalnya {}. Bahan yang sudah dicetak tidak bisa dijual lagi. Pembeli mengaku sudah membayar, tetapi uangnya belum dicek. >> No payment received from {} for invoice {}, total {}. Printed material cannot be resold. The buyer says it is paid, but the money has not been checked.
+Tetap cetak >> Print anyway
+Pengembalian tunai dicatat dan mengurangi isi laci >> Cash refund recorded and taken from the drawer
+Panjang (m) >> Length (m)
+Lebar (m) >> Width (m)
+Lembar >> Pieces
+Tulisan di spanduk (boleh kosong) >> Text on the banner (optional)
+Misalnya: Diskon 20% >> For example: 20% off
+Isi panjang dan lebarnya. >> Enter the length and width.
+Stok bahan tinggal {} m². >> Only {} m² of material left.
+Luas {} m², dihitung {} m² >> Area {} m², charged as {} m²
+Luas {} m² >> Area {} m²
+Pilih ukuran >> Choose size
+Pilih ukuran {} >> Choose size of {}
+Ubah ukuran >> Change size
+Ukuran belum diisi >> Size not set
+{} × {} m, {} lembar >> {} × {} m, {} pcs
+{} × {} m, {} lembar, {} >> {} × {} m, {} pcs, {}
+ukuran {} >> size of {}

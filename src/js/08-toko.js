@@ -8,14 +8,79 @@ const KATEGORI = {
 /* Tombol jumlah: dipakai di kartu, detail, dan keranjang; tsum() menyamakan semuanya */
 /* Setelah metode bayar dipilih, jumlah dikunci: pembeli mungkin sudah transfer */
 const kunci = () => CO && !!(TP.m || TP.bukti);
+/* Barang yang dijual per m²: pembeli mengisi panjang, lebar, dan lembar; luasnya dihitung dan dibulatkan ke atas */
+const meter = (p) => /^m(²|2)$/i.test(p?.u || ""),
+  desimal = (n) => (+n || 0).toLocaleString("id-ID", { maximumFractionDigits: 2 }),
+  luasM = (u) => (+u?.p || 0) * (+u?.l || 0) * Math.floor(+u?.n || 0),
+  luasTagih = (p, u) => (luasM(u) > 0 ? Math.max(mn(p), Math.ceil(luasM(u) - 1e-6)) : 0),
+  ukuran = (id) => TB.uk?.[id],
+  teksUkuran = (u) => `${desimal(u.p)} × ${desimal(u.l)} m, ${nf(u.n)} lembar`,
+  tanpaUkuran = () => tpilih().find((p) => meter(p) && !ukuran(p.id)),
+  /* Ukuran dan tulisan ikut di Catatan, jadi sampai ke kartu pesanan di CRM */
+  catatanTk = () =>
+    [
+      ...tpilih()
+        .filter((p) => ukuran(p.id))
+        .map((p) => {
+          const u = ukuran(p.id);
+          return `${p.n}: ${teksUkuran(u)}${u.t ? `. Tulisan: ${u.t}` : ""}`;
+        }),
+      TB.catatan.trim(),
+    ]
+      .filter(Boolean)
+      .join("\n");
+let UK = null;
+const formUkuran = (p) => {
+  if (UK?.id !== p.id) UK = { id: p.id, p: "", l: "", n: 1, t: "", ...ukuran(p.id) };
+  const n = luasTagih(p, UK);
+  return `<div class="jl"><h2>Ukuran</h2></div><div class="uk"><label>Panjang (m)<input id="uk-p" type="number" inputmode="decimal" min="0.1" max="100" step="any" placeholder="3" value="${esc(UK.p)}"></label><label>Lebar (m)<input id="uk-l" type="number" inputmode="decimal" min="0.1" max="100" step="any" placeholder="1" value="${esc(UK.l)}"></label><label>Lembar<input id="uk-n" type="number" inputmode="numeric" min="1" step="1" value="${esc(UK.n)}"></label><label class="w">Tulisan di spanduk (boleh kosong)<input id="uk-t" maxlength="160" placeholder="Misalnya: Diskon 20%" value="${esc(UK.t)}"></label></div>
+ <div class="jt"><p class="uh" id="uk-h" role="status">${ketUkuran(p)}</p><p class="num" aria-live="polite"><small>Subtotal</small><span id="td-s">${rp(p.price * n)}</span></p></div>`;
+};
+const ketUkuran = (p) => {
+  const a = luasM(UK),
+    n = luasTagih(p, UK);
+  return !a
+    ? "Isi panjang dan lebarnya."
+    : n > maks(p)
+      ? `Stok bahan tinggal ${nf(maks(p))} ${esc(p.u)}.`
+      : Math.abs(n - a) > 1e-6
+        ? `Luas ${desimal(a)} m², dihitung ${nf(n)} m²`
+        : `Luas ${desimal(a)} m²`;
+};
+/* true bila ukuran sudah masuk keranjang */
+function pakaiUkuran() {
+  const p = tp(TD),
+    n = luasTagih(p, UK);
+  if (!n || n > maks(p)) {
+    $("#uk-h").textContent = ketUkuran(p);
+    $("#uk-h").classList.add("bad");
+    $(+UK.p > 0 && +UK.l > 0 ? "#uk-n" : +UK.p > 0 ? "#uk-l" : "#uk-p").focus();
+    return false;
+  }
+  TB.uk = {
+    ...TB.uk,
+    [p.id]: { p: +UK.p, l: +UK.l, n: Math.floor(+UK.n), t: UK.t.replace(/\s+/g, " ").trim() },
+  };
+  tset(p, n);
+  return true;
+}
+const qisiMeter = (p) => {
+  const id = esc(p.id),
+    u = ukuran(p.id);
+  return !TQ[p.id]
+    ? `<button data-lihat="${id}" aria-label="Pilih ukuran ${esc(p.n)}">Pilih ukuran</button>`
+    : `<span class="um"><small>${u ? teksUkuran(u) : "Ukuran belum diisi"}</small><button type="button" class="tx" data-lihat="${id}">Ubah ukuran</button><button type="button" class="tx" data-buang="${id}" aria-label="Hapus ${esc(p.n)}">Hapus</button></span>`;
+};
 const qisi = (p) => {
   const q = TQ[p.id] || 0,
     id = esc(p.id);
   return !ada(p) && !(kunci() && q)
     ? "<button disabled>Stok habis</button>"
-    : !q
-      ? `<button data-tp="${id}" aria-label="Tambah ${esc(p.n)} ke keranjang">Tambah</button>`
-      : `<span class="step"><button data-tm="${id}" aria-label="Kurangi ${esc(p.n)}">−</button><input data-tq="${id}" type="number" inputmode="numeric" min="0" step="1" value="${q}" aria-label="Jumlah ${esc(p.n)} dalam ${esc(p.u)}"><button data-tp="${id}" aria-label="Tambah ${esc(p.n)}">+</button></span>`;
+    : meter(p)
+      ? qisiMeter(p)
+      : !q
+        ? `<button data-tp="${id}" aria-label="Tambah ${esc(p.n)} ke keranjang">Tambah</button>`
+        : `<span class="step"><button data-tm="${id}" aria-label="Kurangi ${esc(p.n)}">−</button><input data-tq="${id}" type="number" inputmode="numeric" min="0" step="1" value="${q}" aria-label="Jumlah ${esc(p.n)} dalam ${esc(p.u)}"><button data-tp="${id}" aria-label="Tambah ${esc(p.n)}">+</button></span>`;
 };
 const qw = (p) => `<div class="qw" data-w="${esc(p.id)}">${qisi(p)}</div>`;
 /* Filter diambil dari spesifikasi produk, jadi produk baru dari CRM langsung ikut */
@@ -97,7 +162,7 @@ function tdraw() {
     const kr = [];
     for (const p of T.produk) {
       const q = TQ[p.id] || 0;
-      TQ[p.id] = ada(p) ? Math.min(q, maks(p)) : 0;
+      TQ[p.id] = ada(p) && !(meter(p) && q > maks(p)) ? Math.min(q, maks(p)) : 0;
       if (TQ[p.id] < q) kr.push(p);
     }
     if (kr.length)
@@ -165,16 +230,18 @@ function tdet() {
  <div class="dj"><h1>${esc(p.n)}</h1><p class="num">${rp(p.price)}<small>per ${esc(p.u)}</small></p></div><p class="ss ${ada(p) ? "" : "x"}">${esc(teksSisa(p))}</p>
  ${
    ada(p)
-     ? `<div class="jl"><h2>Jumlah</h2>${mn(p) > 1 ? `<small>Minimum ${nf(mn(p))} ${esc(p.u)}</small>` : ""}</div><div class="jc" role="group" aria-label="Pilihan jumlah">${jumlahCepat(
-         p,
-       )
-         .map(
-           (n) =>
-             `<button id="jc-${n}" data-jc="${n}" aria-pressed="${n === TN}"><span class="num">${nf(n)} ${esc(p.u)}</span></button>`,
-         )
-         .join("")}</div>
- <div class="jt"><span class="step"><button id="jk-" data-jk="-1" aria-label="Kurangi jumlah">−</button><input id="td-q" type="number" inputmode="numeric" min="${mn(p)}" max="${maks(p)}" value="${TN}" aria-label="Jumlah dalam ${esc(p.u)}"><button id="jk+" data-jk="1" aria-label="Tambah jumlah">+</button></span><p class="num" aria-live="polite"><small>Subtotal</small><span id="td-s">${rp(p.price * TN)}</span></p></div>
- <div class="ab"><button id="td-m" data-masuk>${TQ[p.id] ? "Perbarui keranjang" : "Masukkan ke keranjang"}</button><button id="td-b" class="o" data-beli>Beli sekarang</button></div>`
+     ? (meter(p)
+         ? formUkuran(p)
+         : `<div class="jl"><h2>Jumlah</h2>${mn(p) > 1 ? `<small>Minimum ${nf(mn(p))} ${esc(p.u)}</small>` : ""}</div><div class="jc" role="group" aria-label="Pilihan jumlah">${jumlahCepat(
+             p,
+           )
+             .map(
+               (n) =>
+                 `<button id="jc-${n}" data-jc="${n}" aria-pressed="${n === TN}"><span class="num">${nf(n)} ${esc(p.u)}</span></button>`,
+             )
+             .join("")}</div>
+ <div class="jt"><span class="step"><button id="jk-" data-jk="-1" aria-label="Kurangi jumlah">−</button><input id="td-q" type="number" inputmode="numeric" min="${mn(p)}" max="${maks(p)}" value="${TN}" aria-label="Jumlah dalam ${esc(p.u)}"><button id="jk+" data-jk="1" aria-label="Tambah jumlah">+</button></span><p class="num" aria-live="polite"><small>Subtotal</small><span id="td-s">${rp(p.price * TN)}</span></p></div>`) +
+       `<div class="ab"><button id="td-m" data-masuk>${TQ[p.id] ? "Perbarui keranjang" : "Masukkan ke keranjang"}</button><button id="td-b" class="o" data-beli>Beli sekarang</button></div>`
      : `<div class="ab"><button disabled>Stok habis</button></div>`
  }
  ${ac(0, "Spesifikasi", `<dl>${p.spek.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}<dt>Kode</dt><dd>${esc(p.sku)}</dd>${p.berat ? `<dt>Berat</dt><dd>${p.berat >= 1000 ? (p.berat / 1000).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " kg" : nf(p.berat) + " gram"} per ${esc(p.u)}</dd>` : ""}</dl>`)}
@@ -220,7 +287,7 @@ function masuk(id) {
     M = $("#tk-msk");
   if (!q) return;
   const lain = T.produk.filter((x) => x.id !== id && !TQ[x.id] && ada(x)).slice(0, 2);
-  M.innerHTML = `<div class="mh"><h2>Masuk keranjang</h2><button class="tt" data-mtutup aria-label="Tutup">×</button></div><div class="ci">${pic(p)}<div><strong>${esc(p.n)}</strong><small>${nf(q)} ${esc(p.u)}</small></div><span class="num">${rp(p.price * q)}</span></div><div class="ab"><button data-checkout>Checkout</button><button class="o" data-mtutup>Lanjut belanja</button></div>${lain.length ? `<h3>Mungkin perlu juga</h3><div class="ml">${lain.map((x) => `<button data-lihat="${esc(x.id)}">${pic(x)}<span>${esc(x.n)}<small class="num">${rp(x.price)} / ${esc(x.u)}</small></span></button>`).join("")}</div>` : ""}`;
+  M.innerHTML = `<div class="mh"><h2>Masuk keranjang</h2><button class="tt" data-mtutup aria-label="Tutup">×</button></div><div class="ci">${pic(p)}<div><strong>${esc(p.n)}</strong><small>${meter(p) && ukuran(id) ? teksUkuran(ukuran(id)) + ", " : ""}${nf(q)} ${esc(p.u)}</small></div><span class="num">${rp(p.price * q)}</span></div><div class="ab"><button data-checkout>Checkout</button><button class="o" data-mtutup>Lanjut belanja</button></div>${lain.length ? `<h3>Mungkin perlu juga</h3><div class="ml">${lain.map((x) => `<button data-lihat="${esc(x.id)}">${pic(x)}<span>${esc(x.n)}<small class="num">${rp(x.price)} / ${esc(x.u)}</small></span></button>`).join("")}</div>` : ""}`;
   M.hidden = false;
 }
 const mtutup = () => {

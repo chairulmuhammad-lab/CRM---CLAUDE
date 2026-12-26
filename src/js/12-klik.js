@@ -35,7 +35,7 @@ document.addEventListener("click", (e) => {
   }
   if (d.next) {
     const j = S.orders[d.next];
-    if (j.st === 3 && left(j) && !("paksa" in d)) serahDlg(d.next);
+    if (!("paksa" in d) && left(j) && (j.st === 3 || (j.st === 0 && !paid(j)))) serahDlg(d.next);
     else {
       if (dlg.open) dlg.close();
       save(
@@ -71,7 +71,9 @@ document.addEventListener("click", (e) => {
         q.tel,
         q.id,
         q.k,
-        q.k[0] === "r" ? "Lampirkan foto bukti transfer pengembalian." : "",
+        q.k[0] === "r" && ord(d.msg).refund.at(-1)?.m !== "Cash"
+          ? "Lampirkan foto bukti transfer pengembalian."
+          : "",
       );
   }
   if ("kat" in d) {
@@ -119,6 +121,8 @@ document.addEventListener("click", (e) => {
     TQ = {};
     TP = { ref: "", kode: 0, m: "", bukti: "", btot: 0, kirim: false, kr: "", lay: "", ong: "", th: 1 };
     TB.catatan = "";
+    TB.uk = {};
+    UK = null;
     $("#kr-ong").value = "";
     $("#tk-ct").value = "";
     keCO(false);
@@ -131,8 +135,15 @@ document.addEventListener("click", (e) => {
     tset(p, v);
     if (d.tp && !q && !CO && !b.closest("dialog")) masuk(p.id);
   }
+  if (d.buang) {
+    tset(tp(d.buang), 0);
+    delete TB.uk?.[d.buang];
+    UK = null;
+  }
   if (d.lihat) {
     mtutup();
+    if ($("#tk-cart").open) $("#tk-cart").close();
+    if (CO) keCO(false);
     location.hash = "#toko-" + encodeURIComponent(d.lihat);
   }
   if ("mtutup" in d) mtutup();
@@ -145,9 +156,12 @@ document.addEventListener("click", (e) => {
     tjml(Math.max(mn(p), TN + d.jk * stp(p)), true);
   }
   if ("masuk" in d || "beli" in d) {
-    tset(tp(TD), TN, true);
-    if ("beli" in d) keCO(true);
-    else masuk(TD);
+    const m = meter(tp(TD));
+    if (!m) tset(tp(TD), TN, true);
+    if (!m || pakaiUkuran()) {
+      if ("beli" in d) keCO(true);
+      else masuk(TD);
+    }
   }
   if (d.lanjut) langkah(+d.lanjut);
   if (d.ubah) {
@@ -242,7 +256,10 @@ document.addEventListener("click", (e) => {
   if (d.ref) {
     const i = ord(d.ref);
     show(
-      `<form id="fref" data-id="${esc(i.id)}"><h2 id="dT">Catat pengembalian</h2><p style="margin:8px 0 14px">${esc(i.c)}, kelebihan ${rp(over(i))}. Transfer dulu lewat bank Anda, lalu catat di sini.</p><div class="f"><label>Jumlah dikembalikan (Rp)<input id="rn" type="number" min="1" max="${over(i)}" required value="${over(i)}"></label><label>Nomor referensi (boleh kosong)<input id="rr" maxlength="60"></label></div><div class="act"><button>Simpan pengembalian</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
+      `<form id="fref" data-id="${esc(i.id)}"><h2 id="dT">Catat pengembalian</h2><p style="margin:8px 0 14px">${esc(i.c)}, kelebihan ${rp(over(i))}. Kembalikan uangnya dulu, lalu catat di sini.</p><div class="f"><label>Jumlah dikembalikan (Rp)<input id="rn" type="number" min="1" max="${over(i)}" required value="${over(i)}"></label><label>Paid with<select id="rm">${opt(
+        ["Transfer", "Cash"].map((x) => [x, x]),
+        i.pays?.at(-1)?.m === "Cash" ? "Cash" : "Transfer",
+      )}</select></label><label>Nomor referensi (boleh kosong)<input id="rr" maxlength="60"></label></div><div class="act"><button>Simpan pengembalian</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
     );
   }
   if ("quote" in d) pesDlg("Penawaran", tawar(), F.tel);

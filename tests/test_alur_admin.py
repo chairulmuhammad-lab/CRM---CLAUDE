@@ -337,3 +337,19 @@ def test_ongkir_ikut_berat_saat_jumlah_diubah(buka):
     q.wait_for_timeout(400)
     o = dok_pesanan(q)[0]
     assert o["total"] == 4 * 72000 + 200000 + 200 and o["kirim"]["kg"] == 10
+
+
+def test_belum_bayar_ditahan_sebelum_print(buka):
+    q = crm(buka)
+    catat(q, PESAN.replace("[HV-A480]", "[KN-01]").replace("Rp 72.000", "Rp 45.000").replace("144.200", "90.200"))
+    q.evaluate("location.hash='pesanan'")
+    q.wait_for_timeout(200)
+    q.click(".job [data-next]")
+    assert "Belum dibayar" in q.inner_text("#dlg") and dok_pesanan(q)[0]["st"] == 0
+    q.click("#dlg [data-x]")
+    bayar(q, 50000)
+    q.evaluate("location.hash='pesanan'")
+    q.wait_for_timeout(200)
+    q.click(".job [data-next]")
+    q.wait_for_timeout(300)
+    assert dok_pesanan(q)[0]["st"] == 1

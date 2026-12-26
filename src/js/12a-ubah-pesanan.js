@@ -80,9 +80,10 @@ function kembali(o) {
   return [...m.values()];
 }
 const serahDlg = (id) => {
-  const i = ord(id);
+  const i = ord(id),
+    cetak = i.st === 0;
   show(
-    `<h2 id="dT">Belum lunas</h2><p style="margin:10px 0">${esc(i.c)} masih punya sisa ${rp(left(i))} untuk invoice ${esc(i.no)}.${tunggu(i) ? " Pembeli mengaku sudah membayar, tetapi uangnya belum dicek." : ""}</p><div class="act"><button data-pay="${esc(id)}">Catat bayar</button><button class="o" data-next="${esc(id)}" data-paksa>Tetap serahkan</button><button class="o" data-x>Tutup</button></div>`,
+    `<h2 id="dT">${cetak ? "Belum dibayar" : "Belum lunas"}</h2><p style="margin:10px 0">${cetak ? `Belum ada uang masuk dari ${esc(i.c)} untuk invoice ${esc(i.no)}, totalnya ${rp(i.total)}. Bahan yang sudah dicetak tidak bisa dijual lagi.` : `${esc(i.c)} masih punya sisa ${rp(left(i))} untuk invoice ${esc(i.no)}.`}${tunggu(i) ? " Pembeli mengaku sudah membayar, tetapi uangnya belum dicek." : ""}</p><div class="act"><button data-pay="${esc(id)}">Catat bayar</button><button class="o" data-next="${esc(id)}" data-paksa>${cetak ? "Tetap cetak" : "Tetap serahkan"}</button><button class="o" data-x>Tutup</button></div>`,
   );
 };
 const batalDlg = (id) => {

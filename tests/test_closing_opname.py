@@ -135,3 +135,26 @@ def test_dp_tunai_masuk_laci(buka):
     ke(q, "kasir")
     q.click("[data-tutup2]")
     assert q.inner_text("#tu-e").startswith("Rp 50.")
+
+
+def test_refund_tunai_mengurangi_laci(buka):
+    from test_alur_admin import PESAN, antrean, bayar, catat
+
+    q = buka_crm(buka, "#wa")
+    catat(q, PESAN)
+    bayar(q, 200000)
+    jual(q, "Cash", 1) if ke(q, "kasir") is None else None
+    ke(q, "tagihan")
+    q.click("[data-ref]")
+    assert q.input_value("#rm") == "Transfer"
+    q.select_option("#rm", "Cash")
+    q.click("#fref button >> nth=0")
+    q.wait_for_timeout(300)
+    assert "mengurangi isi laci" in q.inner_text("#toast")
+    ke(q, "buku")
+    q.click("[data-tutup2]")
+    assert q.inner_text("#tu-e") == "Rp 16.200"
+    q.click("#dlg [data-x]")
+    assert "Refund receipt" in antrean(q)
+    q.click("[data-k=r0]")
+    assert "tunai pada" in q.input_value("#tx") and "Bukti transfernya" not in q.input_value("#tx")
