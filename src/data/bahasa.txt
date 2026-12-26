@@ -783,6 +783,9 @@ buku >> book
 / {} >> / {}
 per {} >> per {}
 {} / {} >> {} / {}
+{} / lembar >> {} / sheet
+{} / rim >> {} / ream
+{} / buku >> {} / book
 {} per {} >> {} per {}
 {} ({}) >> {} ({})
 Semua {} >> All {}
@@ -865,3 +868,50 @@ Kecamatan {} tidak ada di {}. Pilih dari daftar atau peta. >> District {} is not
 {} tidak ada di Kecamatan {}. Pilih dari daftar atau peta. >> {} is not in {} district. Choose from the list or map.
 Kode pos {} tidak cocok. {} memakai {}. >> Postal code {} does not match. {} uses {}.
 Kode pos {} tidak cocok. Cek lagi kode pos {}. >> Postal code {} does not match. Check the postal code of {}.
+# Slide dan asisten
+Produk pilihan >> Featured products
+Tampilkan {} >> Show {}
+Tanya >> Ask
+Asisten Pallontara >> Pallontara assistant
+Jawaban otomatis dari data toko >> Automatic answers from shop data
+Tulis pertanyaan >> Type a question
+Tulis pertanyaan Anda >> Type your question
+Halo, saya asisten otomatis Pallontara. >> Hello, I am Pallontara's automatic assistant.
+Tanya harga, ukuran, stok, atau cara pesan. >> Ask about prices, sizes, stock, or how to order.
+Harga spanduk 3 x 1 meter >> Price of a 3 x 1 metre banner
+Kartu nama berapa? >> How much are business cards?
+Isi ukuran >> Enter size
+Lihat produk >> View product
+Tanya admin di WhatsApp >> Ask the shop on WhatsApp
+Dihitung {} m² dengan harga {} per m². >> Charged as {} m² at {} per m².
+Pesanan bisa diambil di toko tanpa ongkir, atau dikirim lewat JNE, J&T, dan TIKI. >> Pick up at the shop for free, or have it shipped with JNE, J&T, or TIKI.
+Ongkirnya muncul di checkout setelah alamat diisi. >> The shipping fee appears at checkout after you enter your address.
+Ongkirnya dikonfirmasi admin lewat WhatsApp sebelum Anda membayar. >> The shop confirms the shipping fee on WhatsApp before you pay.
+Ongkir {} ke {}: {} per kg, perkiraan {} hari. >> Shipping by {} to {}: {} per kg, about {} days.
+Ongkir {} ke {}: {} per kg. >> Shipping by {} to {}: {} per kg.
+Total ongkir dihitung dari berat pesanan di checkout. >> The total fee is worked out from the order weight at checkout.
+Untuk status pesanan, tanyakan ke admin dan sertakan kode pesanan yang diawali TK. >> For order status, ask the shop and include your order code starting with TK.
+Lama pengerjaan tergantung antrean dan jumlahnya, jadi admin yang bisa memastikannya. >> Lead time depends on the queue and quantity, so the shop will confirm it.
+Alamat dan jam buka toko belum tercantum di sini. Admin akan memberi tahu Anda. >> The shop address and hours are not listed here yet. The shop will tell you.
+Kirim desain atau contoh yang Anda punya ke admin lewat WhatsApp, nanti dibantu dari sana. >> Send your design or an example to the shop on WhatsApp and they will help from there.
+{} minimum {}. Untuk jumlah itu harganya {}. >> {} minimum {}. That quantity costs {}.
+Belum termasuk ongkir dan kode unik. >> Shipping and the unique code are not included.
+Masukkan {} ke keranjang >> Add {} to cart
+{}: {} per {}, minimum {}. {}. >> {}: {} per {}, minimum {}. {}.
+{}: {} per {}. {}. >> {}: {} per {}. {}.
+{}: {}. >> {}: {}.
+Sebutkan ukurannya, misalnya 3 x 1 meter, nanti saya hitung harganya. >> Tell me the size, for example 3 x 1 metres, and I will work out the price.
+Pembayaran lewat {}. >> Payment by {}.
+Pembayaran online belum dipasang. Tanyakan ke admin dulu. >> Online payment is not set up yet. Please ask the shop first.
+Tiap pesanan punya kode unik. Bayar persis sampai angka terakhir, lalu unggah buktinya di checkout. >> Every order has a unique code. Pay the exact amount, then upload the proof at checkout.
+1. Pilih produk dan jumlahnya. >> 1. Choose products and quantities.
+2. Checkout, pilih pengiriman, lalu bayar sesuai total. >> 2. Check out, choose delivery, then pay the exact total.
+3. Kirim pesanannya lewat WhatsApp bersama foto bukti. >> 3. Send the order on WhatsApp with the proof photo.
+4. Admin mengecek pembayaran, lalu mengabari Anda. >> 4. The shop checks the payment, then contacts you.
+Ini yang kami jual: >> This is what we sell:
+Sama-sama. Senang bisa membantu. >> You are welcome. Glad to help.
+Halo, ada yang bisa saya bantu? Sebutkan barang atau ukuran yang Anda cari. >> Hello, how can I help? Tell me the item or size you need.
+Saya belum tahu jawabannya. Pertanyaan Anda bisa saya teruskan ke admin. >> I do not know the answer yet. I can pass your question to the shop.
+Sudah masuk keranjang. >> Added to your cart.
+Kirim pertanyaan saya tadi >> Send the question I just asked
+{} minimum {}. Lanjutkan hanya kalau memang disepakati. >> {} minimum {}. Continue only if this was agreed.

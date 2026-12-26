@@ -53,7 +53,16 @@ const simpanLayar = () => {
   try {
     sessionStorage.setItem(
       "crm-layar",
-      JSON.stringify({ t: Date.now(), h: location.hash, F, U, KS, KE, sibuk }),
+      JSON.stringify({
+        t: Date.now(),
+        h: location.hash,
+        F,
+        U,
+        KS,
+        KE,
+        sibuk,
+        pk: sibuk || aJalan ? PEMEGANG : 0,
+      }),
     );
   } catch {}
 };
@@ -64,6 +73,8 @@ function pulihkan() {
   const x = LAYAR;
   LAYAR = null;
   if (!x) return;
+  /* Kunci milik halaman lama diteruskan, supaya kasir tidak menunggu kuncinya sendiri lepas */
+  if (x.pk) PEMEGANG = x.pk;
   if (x.KE && $("#fkel")) {
     ISIAN.forEach((id, i) => ($("#" + id).value = x.KE[i]));
     beliTampil();
@@ -109,6 +120,7 @@ async function stokTerbit() {
       usaha = cfg().usaha || TERBIT.usaha;
     simpanLayar();
     await a.publish(halaman({ ...TERBIT, usaha, produk, t: Date.now() }));
+    pegangKunci(1500).catch(() => {});
     Object.assign(TERBIT, { usaha, produk });
     if (!bedaStok() && !at) tunda(0);
     TERBIT.t = Date.now();

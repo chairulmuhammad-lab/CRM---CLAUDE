@@ -231,3 +231,285 @@ input[data-dl] {
 #toko #tk-peta .go {
   margin: 0;
 }
+/* Slide produk di kepala toko */
+#toko .seni .hs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  box-shadow: none;
+  display: block;
+  opacity: 0;
+  transform: translateX(28px);
+  visibility: hidden;
+  transition:
+    opacity 0.5s ease,
+    transform 0.7s cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s 0.7s;
+}
+#toko .seni .hs.lewat {
+  transform: translateX(-28px);
+}
+#toko .seni .hs.on {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition-delay: 0.12s, 0.12s, 0s;
+}
+#toko .seni .hs:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+}
+#toko .seni .pic {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+#toko .seni .pic svg,
+#toko .seni .pic img {
+  position: static;
+  width: min(66%, 460px);
+  height: 74%;
+  inset: auto;
+  object-fit: contain;
+}
+#toko .hk {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  display: grid;
+  gap: 1px;
+  text-align: left;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--f1);
+  font-weight: 400;
+}
+#toko .hk strong {
+  font-size: var(--f2);
+}
+#toko .hd2 {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 14px;
+  display: flex;
+}
+#toko .hero .hd2 button {
+  min-width: 0;
+  min-height: 44px;
+  width: 26px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+}
+#toko .hd2 i {
+  width: 8px;
+  height: 8px;
+  border-radius: 9px;
+  background: var(--mut);
+  opacity: 0.55;
+  transition: width 0.3s ease;
+}
+#toko .hd2 [aria-current="true"] i {
+  width: 22px;
+  background: var(--ink);
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  #toko .seni {
+    min-height: 250px;
+  }
+  #toko .seni .pic svg,
+  #toko .seni .pic img {
+    height: 66%;
+    margin-bottom: 44px;
+  }
+  #toko .hk {
+    left: 16px;
+    bottom: 12px;
+    padding: 7px 12px;
+  }
+  #toko .hd2 {
+    bottom: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #toko .seni .hs,
+  #toko .hd2 i {
+    transition: none;
+  }
+}
+/* Asisten toko: tombol selalu terlihat saat halaman digulir */
+#toko #tk-asb {
+  position: fixed;
+  z-index: 30;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px 0 16px;
+  border-radius: 999px;
+  background: var(--y);
+  color: #000;
+  font-weight: 600;
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.22);
+}
+#tk-asb svg {
+  width: 24px;
+  height: 24px;
+}
+#toko #tk-as {
+  position: fixed;
+  z-index: 40;
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: min(390px, calc(100vw - 24px));
+  height: min(580px, calc(100dvh - 90px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 18px 50px rgb(0 0 0 / 0.28);
+}
+#toko #tk-as[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #toko #tk-as {
+    animation: as-buka 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+@keyframes as-buka {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+#tk-as .ah {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 10px 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+#toko #tk-as h2 {
+  font-size: var(--f2);
+  margin: 0;
+}
+#toko #tk-as .tt {
+  position: static;
+}
+#as-isi {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+#as-isi .am {
+  max-width: 92%;
+  padding: 10px 14px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--field);
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+#as-isi .am p {
+  margin: 0;
+  line-height: 1.4;
+}
+#as-isi .saya {
+  align-self: flex-end;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--g);
+  color: #fff;
+}
+#toko #as-isi button {
+  min-height: 44px;
+  padding: 8px 14px;
+  line-height: 1.25;
+  text-align: left;
+  background: var(--card);
+}
+#as-isi .ac {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#toko #as-f {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+#toko #as-f input {
+  min-height: 46px;
+  font-size: 16px;
+}
+#toko #as-f button {
+  min-height: 46px;
+  background: var(--g);
+  color: #fff;
+}
+@media (max-width: 760px) {
+  #toko.isi:not(.tkd):not(.tkc) #tk-asb {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  #toko #tk-asb {
+    right: 12px;
+    min-height: 48px;
+  }
+  #toko #tk-as {
+    right: 12px;
+    bottom: 12px;
+  }
+  #toko .kf {
+    padding-bottom: 76px;
+  }
+}
+/* Ikon kontak di kaki toko */
+#toko .kf .ik {
+  border-radius: 50%;
+}
+#toko .kf .ik.wa {
+  background: #1fa855;
+  color: #fff;
+}
+#toko .kf .ik.wa:hover {
+  background: #178a45;
+}
+#toko .ik svg {
+  width: 26px;
+  height: 26px;
+}
+@media (min-width: 761px) {
+  #toko .kf > div {
+    padding-right: 150px;
+  }
+}

@@ -49,7 +49,7 @@ const TANYA = [
   ],
   ["Pertanyaan lain", "Saya mau bertanya:"],
 ];
-function bukaTanya() {
+function bukaTanya(q = "") {
   const p = TD && tp(TD),
     n = noWA(T.wa),
     L = tpilih(),
@@ -60,8 +60,13 @@ function bukaTanya() {
         : "";
   $("#tk-topik").innerHTML = TANYA.map(
     ([a, b]) =>
-      `<a href="https://wa.me/${n}?text=${encodeURIComponent(`Halo${T.usaha ? " " + T.usaha : ""}.${asal}\n\n${b} `)}" target="_blank" rel="noopener">${a}<span aria-hidden="true">›</span></a>`,
+      `<a href="https://wa.me/${n}?text=${encodeURIComponent(`Halo${T.usaha ? " " + T.usaha : ""}.${asal}\n\n${b} ${q}`)}" target="_blank" rel="noopener">${a}<span aria-hidden="true">›</span></a>`,
   ).join("");
+  if (q)
+    $("#tk-topik").insertAdjacentHTML(
+      "afterbegin",
+      `<a href="https://wa.me/${n}?text=${encodeURIComponent(`Halo${T.usaha ? " " + T.usaha : ""}.${asal}\n\nSaya mau bertanya: ${q}`)}" target="_blank" rel="noopener">Kirim pertanyaan saya tadi<span aria-hidden="true">›</span></a>`,
+    );
   $("#tk-tny").showModal();
 }
 /* Di HP menu bawah berisi empat langkah transaksi. Sisanya dibuka lewat More */
@@ -84,7 +89,7 @@ document.addEventListener("click", (e) => {
     } catch {}
     gambarGerak();
   }
-  if (L && "tanya" in L) bukaTanya();
+  if (L && "tanya" in L) bukaAsisten(true);
   if (L && "lipat" in L) {
     const v = $("#co-ring").classList.toggle("buka");
     b.setAttribute("aria-expanded", String(v));

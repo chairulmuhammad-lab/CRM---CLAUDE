@@ -42,15 +42,19 @@ def test_crm_memenuhi_layar_lebar(buka):
     assert kanan <= 60
 
 
-def test_ikon_wa_dan_konsultasi(buka):
+def test_ikon_wa_dan_asisten_ke_whatsapp(buka):
     q = buka(lebar=375)
     assert q.inner_text("#tk-hub").strip() == ""
     assert q.get_attribute("#tk-hub a", "href") == "https://wa.me/6281200000000"
     q.evaluate("location.hash='toko-nt'")
     q.wait_for_timeout(300)
-    q.click("[data-tanya]")
+    q.click("#tk-asb")
+    q.fill("#as-q", "bisa cetak mug?")
+    q.press("#as-q", "Enter")
+    assert "Saya belum tahu" in q.inner_text("#as-isi")
+    q.click("[data-aswa]")
     tautan = q.eval_on_selector_all("#tk-topik a", "e=>e.map(x=>decodeURIComponent(x.href))")
-    assert len(tautan) == 5
+    assert len(tautan) == 6 and "Saya mau bertanya: bisa cetak mug?" in tautan[0]
     assert all(x.startswith("https://wa.me/6281200000000?text=Halo Pallontara.") and "Nota NCR 2 rangkap" in x for x in tautan)
     q.click("#tk-tny [data-tutup]")
     assert not q.is_visible("#tk-tny")

@@ -147,7 +147,9 @@ document.addEventListener("submit", (e) => {
         metode = $("#wm").value,
         no = noBaru(),
         c = $("#wc").value.trim(),
-        tel = $("#wt").value.trim(),
+        tel = $("#wt")
+          .value.replace(/[^\d+ -]/g, "")
+          .trim(),
         pk = pakai(it);
       dlg.close();
       save(
@@ -289,8 +291,9 @@ const totWA = () => {
 function hitWA() {
   const it = isi(),
     k = pakai(it).kurang;
+  const dibawah = it.filter((x) => x.q < mn(S.catalog[x.id]));
   $("#wtot").innerHTML =
-    `Total ${rp(totWA().t)}${k.length ? `<small class="bad" style="display:block">Stok kurang ${esc(k.join(", "))}</small>` : ""}`;
+    `Total ${rp(totWA().t)}${dibawah.length ? `<small class="bad" style="display:block">${dibawah.map((x) => `${esc(x.n)} minimum ${nf(mn(S.catalog[x.id]))} ${esc(x.u)}`).join(", ")}. Lanjutkan hanya kalau memang disepakati.</small>` : ""}${k.length ? `<small class="bad" style="display:block">Stok kurang ${esc(k.join(", "))}</small>` : ""}`;
 }
 function baca(x) {
   const m = x.match(/^\s*Nama:\s*(.+)$/m);

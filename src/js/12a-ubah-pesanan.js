@@ -1,6 +1,6 @@
 /* Perubahan yang menyentuh nomor invoice, stok, atau uang dikerjakan satu per satu.
    Urutannya: pegang kunci, ambil data terbaru, hitung, simpan, lepas kunci. Dua admin tidak saling menimpa */
-const PEMEGANG = "p" + Math.random().toString(36).slice(2, 12);
+let PEMEGANG = "p" + Math.random().toString(36).slice(2, 12);
 let sibuk = false,
   tombolKini = null;
 const pegangKunci = (ttlMs) => db.doc("crm/kunci").acquire({ holder: PEMEGANG, ttlMs });
@@ -21,6 +21,7 @@ async function aman(kerja, tombol, kol = ["orders", "papers", "catalog"]) {
   if (demo || !db) return kerja();
   sibuk = true;
   tombolKini = tombol;
+  $("#toast").hidden = true; // Pesan lama seperti "tekan sekali lagi" tidak berlaku lagi
   const teks = tombol?.textContent;
   const lambat = setTimeout(() => {
     if (tombol) {
