@@ -240,7 +240,7 @@ const riwayat = () => {
         .join("")}</section>`
     : "";
 };
-/* Unduhan: tabel tagihan untuk Excel, atau seluruh data sebagai cadangan */
+/* Unduhan: pembukuan untuk Excel, atau seluruh data sebagai cadangan */
 const sel = (x) => {
   const s = String(x ?? "");
   return `"${(/^[=+\-@\t\r]/.test(s) && typeof x !== "number" ? "'" + s : s).replace(/"/g, '""')}"`;
@@ -249,43 +249,7 @@ async function unduh(jenis) {
   const hari = tglIsi(Date.now());
   let filename, data;
   if (jenis === "buku") [data, filename] = bukuCsv();
-  else if (jenis === "csv") {
-    filename = `Invoices Pallontara ${hari}.csv`;
-    data =
-      "\ufeff" +
-      [
-        [
-          "Nomor",
-          "Terbit",
-          "Pelanggan",
-          "WhatsApp",
-          "Pekerjaan",
-          "Total",
-          "Diterima",
-          "Kurang",
-          "Lebih",
-          "Status",
-          "Catatan",
-        ],
-        ...orders()
-          .sort((a, b) => a.made - b.made)
-          .map((i) => [
-            i.no,
-            tglIsi(i.made),
-            i.c,
-            i.tel,
-            i.job,
-            i.total,
-            paid(i),
-            left(i),
-            over(i),
-            status(i),
-            i.catatan,
-          ]),
-      ]
-        .map((r) => r.map(sel).join(";"))
-        .join("\r\n");
-  } else {
+  else {
     filename = `Cadangan CRM Pallontara ${hari}.json`;
     data = JSON.stringify({
       dibuat: new Date().toISOString(),

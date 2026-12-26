@@ -1,0 +1,86 @@
+#toast a {
+  color: #fff;
+  font-weight: 600;
+  text-underline-offset: 3px;
+  padding: 10px 14px 10px 6px;
+  white-space: nowrap;
+}
+/* Pilihan bahasa: satu bidang aktif yang bergeser di antara IN dan EN */
+#toko .bh,
+#app .bh {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+#toko .bh::before,
+#app .bh::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: 6px;
+  background: light-dark(#000, #555);
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+#toko .bh:has([data-bhs="en"][aria-pressed="true"])::before,
+#app .bh:has([data-bhs="en"][aria-pressed="true"])::before {
+  transform: translateX(100%);
+}
+#toko .bh button,
+#app .bh button {
+  min-width: 40px;
+  transition: color 0.2s ease-out;
+}
+#toko .bh button[aria-pressed="true"],
+#app .bh button[aria-pressed="true"] {
+  background: none;
+}
+@media (hover: hover) {
+  #toko .bh button[aria-pressed="false"]:hover,
+  #app .bh button[aria-pressed="false"]:hover {
+    color: var(--ink);
+  }
+}
+:root[data-ganti="bahasa"] .bh {
+  view-transition-name: pilih-bahasa;
+}
+:root[data-ganti="bahasa"]::view-transition-old(root),
+:root[data-ganti="bahasa"]::view-transition-new(root) {
+  animation-duration: 0.22s;
+  animation-timing-function: ease-in-out;
+}
+/* Tombol bahasa tetap hidup selama isi halaman memudar, supaya geserannya utuh */
+:root[data-ganti="bahasa"]::view-transition-old(pilih-bahasa) {
+  display: none;
+}
+:root[data-ganti="bahasa"]::view-transition-new(pilih-bahasa) {
+  animation: none;
+}
+/* Lebar yang sama untuk dua bahasa, supaya susunannya tidak bergeser saat berganti */
+#toko .hero button,
+#app [data-drive] {
+  min-width: 190px;
+}
+#toko #tk-kat button:first-child {
+  min-width: 53px;
+  text-align: left;
+}
+#app .tabs [data-f="Semua"] {
+  min-width: 4.8em;
+  text-align: left;
+}
+#toko .ds [data-gerak] {
+  min-width: 132px;
+}
+@media (min-width: 761px) {
+  #toko .kb {
+    min-width: 148px;
+    justify-content: center;
+  }
+  #toko #tk-sb {
+    min-width: 188px;
+  }
+}

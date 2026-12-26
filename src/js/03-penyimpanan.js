@@ -49,6 +49,7 @@ function toast(m, prev) {
   undo = prev || null;
   const t = $("#toast");
   t.firstElementChild.textContent = m;
+  t.querySelector("a")?.remove();
   t.lastElementChild.hidden = !prev;
   t.hidden = false;
   clearTimeout(tm);

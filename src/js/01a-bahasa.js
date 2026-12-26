@@ -141,10 +141,28 @@ function setBahasa(k) {
   gambarBahasa();
   gantiSemua(document.body);
 }
+/* Tulisan lama memudar ke tulisan baru sekaligus, bukan berganti mendadak. Tanpa dukungan browser, langsung berganti */
 document.addEventListener("click", (e) => {
-  const b = e.target.closest?.("[data-bhs]");
-  if (b) setBahasa(b.dataset.bhs);
+  const b = e.target.closest?.("[data-bhs]"),
+    k = b?.dataset.bhs;
+  if (!k || k === BHS) return;
+  if (
+    !document.startViewTransition ||
+    document.querySelector("dialog[open]") ||
+    matchMedia("(prefers-reduced-motion:reduce)").matches
+  )
+    return setBahasa(k);
+  AKAR.dataset.ganti = "bahasa";
+  const t = document.startViewTransition(() => setBahasa(k));
+  gantiKe = t;
+  t.ready.catch(() => {});
+  t.finished
+    .catch(() => {})
+    .then(() => {
+      if (gantiKe === t) delete AKAR.dataset.ganti;
+    });
 });
+let gantiKe = null;
 intip.observe(document.body, {
   childList: true,
   subtree: true,

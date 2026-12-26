@@ -456,7 +456,6 @@ Siapkan penawaran >> Prepare quotation
 Riset belum menemukan harga untuk produk ini. >> Research has not found a price for this product.
 Harga acuan {} >> Reference prices for {}
 # Invoices dan WhatsApp
-Kurang bayar ditagih di hari ke-15 dan ke-30 sejak invoice terbit. >> Underpayments are chased on day 15 and day 30 after the invoice date.
 Cari nama, nomor, nominal >> Search name, number, amount
 Cari tagihan >> Search invoices
 hari ke-{} >> day {}
@@ -829,3 +828,12 @@ Pakai semua produk ini? >> Use all these products?
 {} produk akan dijual dengan harga dan stok yang tertulis sekarang. Setelah itu tekan Perbarui toko supaya tanda contoh hilang. >> {} products will be sold at the prices and stock shown now. Then press Update shop to remove the sample notice.
 Pakai semua >> Use all
 Semua produk disetujui. Tekan Perbarui toko >> All products approved. Press Update shop
+Ekspor ke Spreadsheet >> Export to Spreadsheet
+Menyimpan ke Drive… >> Saving to Drive…
+Tersimpan di Google Drive >> Saved to Google Drive
+Buka spreadsheet >> Open spreadsheet
+Google Drive belum tersambung. Sambungkan di Settings, Connectors di claude.ai, lalu coba lagi. >> Google Drive is not connected. Connect it in Settings, Connectors on claude.ai, then try again.
+Akses Google Drive belum diizinkan. Buka halaman ini di claude.ai, lalu pilih izinkan. >> Google Drive access is not allowed yet. Open this page on claude.ai, then choose allow.
+Belum ada kepastian dari Google Drive. Periksa foldernya sebelum mengekspor lagi. >> Google Drive has not confirmed the save. Check the folder before exporting again.
+Belum tersimpan ke Google Drive. Coba lagi. >> Not saved to Google Drive yet. Try again.
+Kurang bayar ditagih di hari ke-15 dan ke-30 sejak invoice terbit. >> Underpayments are chased on days 15 and 30 after issue.
