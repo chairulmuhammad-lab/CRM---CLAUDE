@@ -839,3 +839,29 @@ Belum tersimpan ke Google Drive. Coba lagi. >> Not saved to Google Drive yet. Tr
 Kurang bayar ditagih di hari ke-15 dan ke-30 sejak invoice terbit. >> Underpayments are chased on days 15 and 30 after issue.
 Tunggu kabar kami >> Wait for our message
 Pembayaran kami cek dulu, lalu pesanan disiapkan untuk diambil atau dikirim. >> We check the payment first, then prepare your order for pickup or delivery.
+Pilih lokasi di peta >> Choose location on the map
+Atau cari desa, kelurahan, atau kode pos >> Or search for a village, ward, or postal code
+Misalnya: Paropo >> For example: Paropo
+Pilih lokasi Anda >> Choose your location
+Wilayah terpilih >> Selected area
+Peta Sulawesi Selatan >> Map of South Sulawesi
+Pilih wilayah dari daftar >> Choose an area from the list
+Pakai lokasi ini >> Use this location
+Memuat peta… >> Loading map…
+Peta tidak bisa dibuka di browser ini. Pakai pencarian atau isi sendiri. >> The map cannot open in this browser. Use the search or type the address.
+Ketuk kabupaten atau kota Anda. >> Tap your regency or city.
+Ketuk kecamatan Anda. >> Tap your district.
+Ketuk desa atau kelurahan Anda. >> Tap your village or ward.
+Atau pilih dari daftar >> Or choose from the list
+Atau pilih kecamatan >> Or choose a district
+Atau pilih desa >> Or choose a village
+Terisi otomatis: {}. Tambahkan jalan dan nomor rumahnya. >> Filled in: {}. Add the street and house number.
+Terisi otomatis dari peta: {}. Tambahkan jalan dan nomor rumahnya. >> Filled in from the map: {}. Add the street and house number.
+Terisi otomatis dari alamat: {}. Tambahkan jalan dan nomor rumahnya. >> Filled in from the address: {}. Add the street and house number.
+Terisi otomatis dari Google Maps: {}. Tambahkan jalan dan nomor rumahnya. >> Filled in from Google Maps: {}. Add the street and house number.
+Nama ini ada di beberapa tempat. Pilih yang benar: >> This name exists in several places. Choose the right one:
+Nama ini ada di beberapa kecamatan. Pilih yang benar: >> This name exists in several districts. Choose the right one:
+Kecamatan {} tidak ada di {}. Pilih dari daftar atau peta. >> District {} is not in {}. Choose from the list or map.
+{} tidak ada di Kecamatan {}. Pilih dari daftar atau peta. >> {} is not in {} district. Choose from the list or map.
+Kode pos {} tidak cocok. {} memakai {}. >> Postal code {} does not match. {} uses {}.
+Kode pos {} tidak cocok. Cek lagi kode pos {}. >> Postal code {} does not match. Check the postal code of {}.

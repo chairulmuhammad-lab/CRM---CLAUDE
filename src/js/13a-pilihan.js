@@ -1,7 +1,11 @@
 /* Daftar pilihan untuk isian yang juga boleh diketik sendiri: <input data-dl="id datalist">.
    Dibuat sendiri karena daftar bawaan browser warnanya tidak ikut mode, terlalu panjang, dan menyaring pilihan yang sudah terisi */
 let PD = null; // { e: isian, k: kotak, i: baris aktif }
-const pdPilihan = (e) => [...($("#" + e.dataset.dl)?.options || [])].map((o) => o.value).filter(Boolean);
+/* Sumber khusus: pencarian wilayah memberi hasil sesuai ketikan */
+const PDCARI = { "cari-wilayah": (v) => cariWil(v).map(teksWil) };
+const pdPilihan = (e) =>
+  PDCARI[e.dataset.dl]?.(e.value) ||
+  [...($("#" + e.dataset.dl)?.options || [])].map((o) => o.value).filter(Boolean);
 function pdTutup() {
   if (!PD) return;
   PD.k.remove();
@@ -28,7 +32,7 @@ function pdLetak() {
 function pdIsi(saring) {
   const L = pdPilihan(PD.e),
     v = PD.e.value.trim().toLowerCase(),
-    M = saring && v ? L.filter((x) => x.toLowerCase().includes(v)) : L;
+    M = saring && v && !PDCARI[PD.e.dataset.dl] ? L.filter((x) => x.toLowerCase().includes(v)) : L;
   if (!M.length) return pdTutup();
   PD.i = -1;
   PD.k.innerHTML = M.map(
@@ -62,6 +66,11 @@ function pdBuka(e, saring) {
 function pdPakai(x) {
   const e = PD.e;
   pdTutup();
+  if (e.id === "kr-cw") {
+    const w = WIL.W.find((w) => teksWil(w) === x);
+    if (w) pakaiWil(w);
+    return;
+  }
   e.value = x;
   e.dispatchEvent(new Event("input", { bubbles: true }));
   e.dispatchEvent(new Event("change", { bubbles: true }));
