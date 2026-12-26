@@ -609,6 +609,8 @@ td.a button {
   .co {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+@media (max-width: 900px) {
   .stack thead {
     display: none;
   }
@@ -1591,7 +1593,7 @@ label.wq {
   flex-wrap: wrap;
   margin-bottom: 22px;
 }
-#toko .ch h2 {
+#toko .ch h1 {
   font-size: var(--f5);
 }
 #toko .ch small {

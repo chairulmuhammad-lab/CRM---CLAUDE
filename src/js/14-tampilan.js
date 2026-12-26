@@ -23,6 +23,81 @@ new MutationObserver(gambarMode).observe(AKAR, {
   attributeFilter: ["data-theme", "data-mode"],
 });
 gambarMode();
+/* Gerak produk bisa dihentikan. Pilihannya diingat di browser masing-masing */
+try {
+  if (localStorage.getItem("gerak-toko") === "henti") AKAR.dataset.gerak = "henti";
+} catch {}
+const tGerak = () => (AKAR.dataset.gerak ? "Jalankan gerak" : "Hentikan gerak"),
+  gambarGerak = () =>
+    document.querySelectorAll("[data-gerak]:not(html)").forEach((b) => (b.textContent = tGerak()));
+gambarGerak();
+/* Konsultasi: pembeli memilih topik, lalu WhatsApp terbuka dengan pembuka pesan yang sesuai */
+const TANYA = [
+  ["Bantu pilih produk atau bahan", "Saya butuh saran produk atau bahan yang cocok.\n\nKebutuhan saya:"],
+  [
+    "Ukuran, desain, atau pesanan khusus",
+    "Saya mau bertanya tentang ukuran, desain, atau pesanan khusus.\n\nRinciannya:",
+  ],
+  [
+    "Harga dan lama pengerjaan",
+    "Saya mau bertanya tentang harga dan lama pengerjaan.\n\nProduk dan jumlahnya:",
+  ],
+  [
+    "Pengiriman atau pesanan saya",
+    "Saya mau bertanya tentang pengiriman atau pesanan saya.\n\nPertanyaan saya:",
+  ],
+  ["Pertanyaan lain", "Saya mau bertanya:"],
+];
+function bukaTanya() {
+  const p = TD && tp(TD),
+    n = noWA(T.wa),
+    L = tpilih(),
+    asal = p
+      ? `\n\nSaya sedang melihat ${p.n}.`
+      : L.length
+        ? `\n\n${CO && TP.ref ? `Kode pesanan: ${TP.ref}\n` : ""}Isi keranjang: ${L.map((x) => `${x.n}, ${nf(TQ[x.id])} ${x.u}`).join("; ")}.`
+        : "";
+  $("#tk-topik").innerHTML = TANYA.map(
+    ([a, b]) =>
+      `<a href="https://wa.me/${n}?text=${encodeURIComponent(`Halo${T.usaha ? " " + T.usaha : ""}.${asal}\n\n${b} `)}" target="_blank" rel="noopener">${a}<span aria-hidden="true">›</span></a>`,
+  ).join("");
+  $("#tk-tny").showModal();
+}
+/* Di HP menu bawah berisi empat menu harian. Sisanya dibuka lewat Lainnya */
+const UTAMA = ["ringkasan", "pesanan", "wa", "tagihan"];
+let luas = false;
+const bukaMenu = (v) => {
+  luas = v;
+  $("#nav").classList.toggle("luas", v);
+  $("#nav [data-lain]")?.setAttribute("aria-expanded", String(v));
+};
+document.addEventListener("click", (e) => {
+  const t = e.target,
+    b = t.closest?.("button"),
+    L = b && b.dataset;
+  if (L && "gerak" in L) {
+    if (AKAR.dataset.gerak) delete AKAR.dataset.gerak;
+    else AKAR.dataset.gerak = "henti";
+    try {
+      localStorage.setItem("gerak-toko", AKAR.dataset.gerak || "jalan");
+    } catch {}
+    gambarGerak();
+  }
+  if (L && "tanya" in L) bukaTanya();
+  if (L && "lipat" in L) {
+    const v = $("#co-ring").classList.toggle("buka");
+    b.setAttribute("aria-expanded", String(v));
+    b.textContent = v ? "Tutup rincian" : "Lihat rincian";
+  }
+  if (L && "lain" in L) bukaMenu(!luas);
+  else if (luas && !(L && "mode" in L)) bukaMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && luas) {
+    bukaMenu(false);
+    $("#nav [data-lain]")?.focus();
+  }
+});
 function nav() {
   $("#crm-nama").textContent = cfg().usaha || "Pallontara";
   if (!izin) {
@@ -39,7 +114,7 @@ function nav() {
   $("#nav").innerHTML = MENU.filter((m) => m[0] !== "akses" || pemilik)
     .map(
       ([k, t]) =>
-        `${KEPALA[k] ? `<span class="gl">${KEPALA[k]}</span>` : ""}<a href="#${k}"${k == v ? ' aria-current="page"' : ""}>${ico(k)}${t}${n[k] ? `<b>${n[k]}</b>` : ""}</a>`,
+        `${KEPALA[k] ? `<span class="gl">${KEPALA[k]}</span>` : ""}<a href="#${k}"${UTAMA.includes(k) ? ' class="ut"' : ""}${k == v ? ' aria-current="page"' : ""}>${ico(k)}${t}${n[k] ? `<b>${n[k]}</b>` : ""}</a>`,
     )
     .join("");
   {
@@ -47,9 +122,10 @@ function nav() {
       x = $('#nav a[href="#akses"]');
     x ? x.insertAdjacentHTML("beforebegin", h) : $("#nav").insertAdjacentHTML("beforeend", h);
   }
-  const N = $("#nav"),
-    a = N.querySelector("[aria-current]");
-  if (a && N.scrollWidth > N.clientWidth) N.scrollLeft = a.offsetLeft - N.clientWidth / 2 + 38;
+  $("#nav").insertAdjacentHTML(
+    "beforeend",
+    `<button type="button" class="ut${UTAMA.includes(v) ? "" : " kini"}" data-lain aria-expanded="${luas}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Lainnya${n.akses && pemilik ? `<b>${n.akses}</b>` : ""}</button>`,
+  );
 }
 /* Lapis kedua: editor selain pemilik harus disetujui di menu Akses. Lapis pertama adalah status Editor di menu Share */
 function pagar() {
@@ -72,6 +148,11 @@ function draw() {
   if (!izin) {
     if (!$("#fakses") || S.akses[saya]) pagar();
     return;
+  }
+  const ct = teksCatat();
+  if (/^#catat-/.test(location.hash)) {
+    history.replaceState(null, "", "#wa");
+    setTimeout(() => (ct ? formPesan(ct) : toast("Tautan catat tidak terbaca. Tempel pesannya di sini.")));
   }
   const v = view();
   nav();

@@ -29,13 +29,14 @@ Berkas digabung menurut nomor urut ke dalam satu blok kode, jadi fungsi di satu 
 | `09-checkout` | Ongkir, kode unik, bukti bayar, pesan WhatsApp |
 | `10-terbit` | Penerbitan toko, termasuk stok dan nama toko otomatis |
 | `11-dialog` sampai `13-formulir` | Dialog, tombol, dan isian |
+| `12a-ubah-pesanan` | Penyimpanan bergiliran antaradmin, ubah dan batalkan pesanan, riwayat, unduhan |
 | `14-tampilan`, `15-mulai` | Mode terang dan gelap, gambar ulang, izin akses, mulai |
 
 ## Batasan
 
 - Stok berkurang setelah pesanan dicatat di CRM, bukan saat pembeli checkout.
 - Ongkir memakai tarif yang dimasukkan admin, bukan data langsung dari kurir.
-- Pesan WhatsApp dan foto bukti dikirim oleh orang, bukan otomatis.
+- Pesan WhatsApp dan foto bukti dikirim oleh orang, bukan otomatis. Pesan pesanan memuat tautan catat yang mengisi formulir di CRM.
 
 Kontak, pesanan, dan data pelanggan tidak disimpan di repositori ini. Produk di `src/data` adalah contoh, dan tarif di sana hasil riset yang belum dikonfirmasi.
 

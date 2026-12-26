@@ -9,7 +9,7 @@ from pathlib import Path
 
 AKAR = Path(__file__).parent
 SRC = AKAR / "src"
-WA_TOKO = "082190920601"
+WA_TOKO = "081200000000"
 JUDUL = "Percetakan dan Kertas"
 KETERANGAN = (
     "Toko dan CRM usaha percetakan dan kertas. Pembeli melihat produk, spesifikasi, "

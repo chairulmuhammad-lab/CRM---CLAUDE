@@ -19,11 +19,17 @@ document.addEventListener("submit", (e) => {
     save([["akses", saya, { n: $("#an").value.trim(), t: Date.now(), ok: false }]], "");
     document.activeElement?.blur();
   }
-  if (t.id == "fpay") {
-    const id = t.dataset.id,
-      i = S.orders[id],
-      n = Math.round(+$("#amt").value);
-    if (n > 0) {
+  if (t.id == "fpay")
+    aman(() => {
+      const id = t.dataset.id,
+        i = S.orders[id],
+        n = Math.round(+$("#amt").value);
+      if (!i || (i.pays || []).length !== +$("#amt").dataset.ada) {
+        dlg.close();
+        toast("Pembayaran pesanan ini baru saja dicatat orang lain. Periksa lagi di Tagihan.");
+        return;
+      }
+      if (!(n > 0)) return;
       dlg.close();
       const w = upd(id, (o) => (o.pays = o.pays || []).push({ t: day(0), n })),
         x = w[2];
@@ -35,8 +41,8 @@ document.addEventListener("submit", (e) => {
             ? `Kurang ${rp(left(x))}. Laporan ke pembeli disiapkan`
             : "Lunas. Konfirmasi ke pembeli disiapkan",
       );
-    }
-  }
+    }, e.submitter);
+  if (t.id == "fub") aman(() => simpanUbah(t.dataset.id), e.submitter);
   if (t.id == "fref") {
     const id = t.dataset.id,
       n = Math.min(over(S.orders[id]), Math.round(+$("#rn").value));
@@ -75,6 +81,15 @@ document.addEventListener("submit", (e) => {
         contoh: false,
         berat: Math.max(0, +$("#kg-b").value || 0),
         tipe,
+        siap: !!$("#kw").value,
+        riwayat: S.catalog[id]
+          ? [
+              ...(S.catalog[id].riwayat || []),
+              ...(S.catalog[id].price !== Math.round(+$("#kp").value)
+                ? [{ p: S.catalog[id].price, t: Date.now() }]
+                : []),
+            ].slice(-10)
+          : [],
         stok: tipe === "jadi" ? Math.floor(+$("#kq").value || 0) : 0,
         pap: tipe === "kertas" ? $("#ka").value : "",
         pk: tipe === "kertas" ? Math.max(0.0001, +$("#kb").value || 1) : 1,
@@ -103,71 +118,79 @@ document.addEventListener("submit", (e) => {
       );
     else beres();
   }
-  if (t.id == "fwa") {
-    const it = isi();
-    if (!it.length) {
-      $("#wtot").textContent = "Isi jumlah minimal satu produk";
-      return;
-    }
-    const ref = $("#wr").value,
-      ganda = ref && orders().find((o) => o.ref === ref);
-    if (ganda) {
-      $("#wi").textContent = `Pesanan ini sudah dicatat sebagai ${ganda.no}.`;
-      $("#wi").scrollIntoView({ block: "center" });
-      return;
-    }
-    const h = totWA(),
-      price = h.s,
-      ppn = h.ppn,
-      metode = $("#wm").value,
-      no = noBaru(),
-      c = $("#wc").value.trim(),
-      tel = $("#wt").value.trim(),
-      pk = pakai(it);
-    dlg.close();
-    save(
-      [
+  if (t.id == "fwa")
+    aman(() => {
+      const it = isi();
+      if (!it.length) {
+        $("#wtot").textContent = "Isi jumlah minimal satu produk";
+        return;
+      }
+      if (!telOk($("#wt").value)) {
+        $("#wt").setCustomValidity("Tulis nomor yang benar, misalnya 081234567890");
+        $("#wt").reportValidity();
+        return;
+      }
+      const ref = $("#wr").value,
+        ganda = ref && orders().find((o) => o.ref === ref);
+      if (ganda) {
+        $("#wi").textContent = `Pesanan ini sudah dicatat sebagai ${ganda.no}.`;
+        $("#wi").scrollIntoView({ block: "center" });
+        return;
+      }
+      const siap = it.every((x) => siapJual(S.catalog[x.id])),
+        h = totWA(),
+        price = h.s,
+        ppn = h.ppn,
+        metode = $("#wm").value,
+        no = noBaru(),
+        c = $("#wc").value.trim(),
+        tel = $("#wt").value.trim(),
+        pk = pakai(it);
+      dlg.close();
+      save(
         [
-          "orders",
-          idBaru(),
-          {
-            no,
-            c,
-            tel,
-            dari: "wa",
-            items: it,
-            job: it.map((x) => `${nf(x.q)} ${x.u || "×"} ${x.n}`).join(", "),
-            st: 0,
-            by: day(5),
-            price,
-            ppn,
-            kode: h.kode,
-            total: h.t,
-            kirim: {
-              via: $("#wv").value.trim() || "Ambil di toko",
-              ongkir: h.ong,
-              alamat: $("#wa-al").value.trim(),
-              peta: $("#wpt").value,
-              kg: +$("#wkg").value || 0,
+          [
+            "orders",
+            idBaru(),
+            {
+              no,
+              c,
+              tel,
+              dari: "wa",
+              items: it,
+              job: it.map((x) => `${nf(x.q)} ${x.u || "×"} ${x.n}`).join(", "),
+              st: siap ? 3 : 0,
+              by: day(siap ? 1 : 5),
+              catatan: $("#wn").value.trim(),
+              price,
+              ppn,
+              kode: h.kode,
+              total: h.t,
+              kirim: {
+                via: $("#wv").value.trim() || "Ambil di toko",
+                ongkir: h.ong,
+                alamat: $("#wa-al").value.trim(),
+                peta: $("#wpt").value,
+                kg: +$("#wkg").value || 0,
+              },
+              ref,
+              metode,
+              klaim: !!metode,
+              made: day(0),
+              pays: [],
+              refund: [],
+              wa: {},
+              stok: pk.log,
+              habis: pk.kurang.join(", "),
             },
-            ref,
-            metode,
-            klaim: !!metode,
-            made: day(0),
-            pays: [],
-            refund: [],
-            wa: {},
-            stok: pk.log,
-            habis: pk.kurang.join(", "),
-          },
+          ],
+          ...pk.w,
         ],
-        ...pk.w,
-      ],
-      pk.kurang.length
-        ? `Invoice ${no} dibuat. Stok kurang ${pk.kurang.join(", ")}`
-        : `Invoice ${no} dibuat, stok dikurangi${metode ? ". Cek pembayarannya di Tagihan" : ""}`,
-    );
-  }
+        pk.kurang.length
+          ? `Invoice ${no} dibuat. Stok kurang ${pk.kurang.join(", ")}`
+          : `Invoice ${no} dibuat, stok dikurangi${metode ? ". Cek pembayarannya di Tagihan" : ""}`,
+      );
+    }, e.submitter);
   if (t.id == "fpap") {
     const id = "k" + Date.now().toString(36);
     dlg.close();
@@ -193,60 +216,66 @@ document.addEventListener("submit", (e) => {
       "Kertas ditambahkan",
     );
   }
-  if (t.id == "fo") {
-    const r = calc(),
-      f = F;
-    if (!r.price || !r.q || !r.up || !f.c.trim()) return;
-    const no = noBaru(),
-      id = idBaru(),
-      kode = kodeBaru(),
-      dp = Math.round(((r.tot + kode) * f.dp) / 100),
-      pid = S.papers[f.pap] ? f.pap : papers()[0].id,
-      p = clone(S.papers[pid]),
-      ambil = Math.min(p.s, r.sh);
-    p.s -= ambil;
-    save(
-      [
+  if (t.id == "fo")
+    aman(() => {
+      const r = calc(),
+        f = F;
+      if (!r.price || !r.q || !r.up || !f.c.trim()) return;
+      const no = noBaru(),
+        id = idBaru(),
+        kode = kodeBaru(),
+        dp = Math.round(((r.tot + kode) * f.dp) / 100),
+        pid = S.papers[f.pap] ? f.pap : papers()[0].id,
+        p = clone(S.papers[pid]),
+        ambil = Math.min(p.s, r.sh);
+      p.s -= ambil;
+      save(
         [
-          "orders",
-          id,
-          {
-            no,
-            c: f.c.trim(),
-            tel: f.tel.trim(),
-            job: jobText(r),
-            st: r.plain ? 3 : 0,
-            by: day(+f.by || 0),
-            price: r.price,
-            ppn: r.ppn,
-            kode,
-            total: r.tot + kode,
-            biaya: r.miss.length ? null : Math.round(r.cost),
-            made: day(0),
-            pays: dp ? [{ t: day(0), n: dp }] : [],
-            refund: [],
-            wa: {},
-            pap: pid,
-            sh: r.sh,
-            ambil,
-            kurang: r.sh - ambil,
-          },
+          [
+            "orders",
+            id,
+            {
+              no,
+              c: f.c.trim(),
+              tel: f.tel.trim(),
+              job: jobText(r),
+              st: r.plain ? 3 : 0,
+              by: day(+f.by || 0),
+              price: r.price,
+              ppn: r.ppn,
+              kode,
+              total: r.tot + kode,
+              biaya: r.miss.length ? null : Math.round(r.cost),
+              made: day(0),
+              pays: dp ? [{ t: day(0), n: dp }] : [],
+              refund: [],
+              wa: {},
+              pap: pid,
+              sh: r.sh,
+              ambil,
+              kurang: r.sh - ambil,
+            },
+          ],
+          ...(ambil ? [["papers", pid, p]] : []),
         ],
-        ...(ambil ? [["papers", pid, p]] : []),
-      ],
-      `Invoice ${no} masuk antrean WhatsApp`,
-    );
-    F.c = "";
-    F.tel = "";
-    F.price = "";
-    location.hash = "pesanan";
-  }
+        `Invoice ${no} masuk antrean WhatsApp`,
+      );
+      F.c = "";
+      F.tel = "";
+      F.price = "";
+      location.hash = "pesanan";
+    }, e.submitter);
 });
 const isi = () =>
   [...document.querySelectorAll("#fwa [data-q]")]
-    .map((e) => ({ id: e.dataset.q, k: S.catalog[e.dataset.q], q: Math.floor(+e.value) || 0 }))
+    .map((e) => ({
+      id: e.dataset.q,
+      k: S.catalog[e.dataset.q],
+      q: Math.floor(+e.value) || 0,
+      hp: +e.dataset.hp || 0,
+    }))
     .filter((x) => x.k && x.q > 0)
-    .map((x) => ({ id: x.id, sku: x.k.sku, n: x.k.n, u: x.k.u || "", p: x.k.price, q: x.q }));
+    .map((x) => ({ id: x.id, sku: x.k.sku, n: x.k.n, u: x.k.u || "", p: x.hp || x.k.price, q: x.q }));
 const totWA = () => {
   const s = isi().reduce((a, x) => a + x.q * x.p, 0),
     ppn = cfg().pkp === "ya" ? Math.round((s * cfg().ppn) / 100) : 0,
@@ -274,11 +303,18 @@ function baca(x) {
   const pt = g(/^\s*Peta:\s*(\S+)$/m);
   $("#wpt").value = petaOk(pt) ? pt : "";
   $("#wkg").value = g(/^\s*Berat:\s*(\d+) kg$/m);
+  $("#wn").value = (x.match(/^\s*Catatan:\s*([\s\S]*?)(?:\n\s*\n\s*Untuk admin|(?![\s\S]))/m)?.[1] || "")
+    .trim()
+    .slice(0, 500);
   const K = kat(),
+    lama = [],
     salah = [];
   let n = 0,
     beda = false;
-  document.querySelectorAll("#fwa [data-q]").forEach((e) => (e.value = 0));
+  document.querySelectorAll("#fwa [data-q]").forEach((e) => {
+    e.value = 0;
+    delete e.dataset.hp;
+  });
   for (const z of x.matchAll(/\[([\w.\-]+)\]\s*\n?\s*Jumlah:\s*([\d.]+)[^\n×]*(?:×\s*Rp\s*([\d.]+))?/g)) {
     const k = K.find((k) => k.sku.toLowerCase() === z[1].toLowerCase()),
       q = +z[2].replace(/\./g, "");
@@ -286,9 +322,16 @@ function baca(x) {
       salah.push(z[1]);
       continue;
     }
-    document.querySelector(`#fwa [data-q="${CSS.escape(k.id)}"]`).value = q;
+    const kotak = document.querySelector(`#fwa [data-q="${CSS.escape(k.id)}"]`),
+      hp = z[3] ? +z[3].replace(/\./g, "") : k.price;
+    kotak.value = q;
     n++;
-    if (z[3] && +z[3].replace(/\./g, "") !== k.price) beda = true;
+    if (hp !== k.price) {
+      if (hargaSah(k, hp)) {
+        kotak.dataset.hp = hp;
+        lama.push(`${k.n} ${rp(hp)}`);
+      } else beda = true;
+    }
   }
   hitWA();
   $("#wi").textContent = !x.trim()
@@ -297,7 +340,10 @@ function baca(x) {
         ? `${n} produk terbaca.${$("#wt").value ? "" : " Isi nomor WhatsApp pembeli."}`
         : "Tidak ada produk yang terbaca. Isi jumlahnya sendiri.") +
       (salah.length ? ` Kode tidak dikenal: ${salah.join(", ")}.` : "") +
-      (beda ? " Harga di pesan berbeda dari katalog CRM; yang dipakai harga CRM." : "") +
+      (lama.length ? ` Memakai harga saat pembeli memesan: ${lama.join(", ")}.` : "") +
+      (beda
+        ? " Harga di pesan tidak pernah tayang di toko 30 hari terakhir; yang dipakai harga CRM. Cek dulu ke pembeli."
+        : "") +
       (() => {
         const b = +g(/^\s*Total bayar:\s*Rp\s*([\d.]+)/m).replace(/\./g, ""),
           t = totWA().t,
@@ -361,7 +407,7 @@ document.addEventListener("input", (e) => {
     TP.ong = t.value;
     csum();
   }
-  if (t.id == "ks") t.setCustomValidity("");
+  if (t.id == "ks" || t.id == "wt" || t.id == "ub-t") t.setCustomValidity("");
   if (t.id == "amt") {
     const x = Math.round(+t.value || 0) - t.dataset.sisa;
     $("#hit").textContent =

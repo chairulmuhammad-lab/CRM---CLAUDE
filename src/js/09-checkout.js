@@ -123,10 +123,70 @@ function ksum(k) {
   if (n) a.href = `https://wa.me/${n}?text=${encodeURIComponent(ttanya())}`;
   else a.removeAttribute("href");
 }
+/* Tautan catat: ringkasan pesanan di belakang tanda #, jadi tidak terkirim ke server mana pun.
+   Isinya bisa diubah orang, maka CRM hanya mengisikan formulir; harga tetap dari katalog dan admin yang menyimpan */
+const kode64 = (x) =>
+    btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(x))))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, ""),
+  buka64 = (s) =>
+    JSON.parse(
+      new TextDecoder().decode(
+        Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)),
+      ),
+    );
+const tautCatat = (h) =>
+  TAUTAN.replace("#toko", "#catat-") +
+  kode64([
+    TP.ref,
+    TB.nama.trim(),
+    TB.tel.trim(),
+    tpilih().map((p) => [p.sku, TQ[p.id], p.price]),
+    h.r.via,
+    TP.kr === "ambil" ? 0 : h.r.kg || 0,
+    TP.kr === "ambil" ? "" : alamat(),
+    TP.kr !== "ambil" && petaOk(TB.peta || "") ? TB.peta : "",
+    TP.kr === "ambil" ? 0 : h.r.o,
+    h.k,
+    h.t,
+    TP.m,
+    TB.catatan.trim(),
+  ]);
+/* Stok baru berkurang saat admin mencatat, jadi barang yang hampir habis ditanyakan dulu */
+const tipis = () => tpilih().filter((p) => p.sisa != null && p.sisa - TQ[p.id] < mn(p));
+const infoTipis = () => {
+  const L = tipis(),
+    n = noWA(T.wa);
+  if (!L.length || TP.bukti) return "";
+  const q = L.map((p) => `${p.n}, ${nf(TQ[p.id])} ${p.u}`).join("\n");
+  return `<p class="aw">${esc(L.map((p) => p.n).join(" dan "))} hampir habis. Pastikan stoknya ke admin sebelum membayar.${n ? ` <a href="https://wa.me/${n}?text=${encodeURIComponent(`Halo${T.usaha ? " " + T.usaha : ""}, apakah stok ini masih ada?\n\n${q}`)}" target="_blank" rel="noopener">Tanya stok</a>` : ""}</p>`;
+};
+function teksCatat() {
+  const m = location.hash.match(/^#catat-([\w-]{20,6000})$/);
+  if (!m) return "";
+  try {
+    const s = (x) =>
+        String(x ?? "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 500),
+      n = (x) => nf(Math.max(0, +x || 0)),
+      [ref, nm, tel, it, via, kg, al, peta, ong, kode, tot, met, cat] = buka64(m[1]);
+    return `Kode pesanan: ${s(ref)}\nNama: ${s(nm)}\nWhatsApp: ${s(tel)}\n\n${it
+      .slice(0, 50)
+      .map(([k, q, p]) => `[${s(k)}]\nJumlah: ${n(q)} × Rp ${n(p)}`)
+      .join(
+        "\n",
+      )}\n\nPengiriman: ${s(via)}\n${+kg ? `Berat: ${n(kg)} kg\n` : ""}${al ? `Alamat: ${s(al)}\n` : ""}${peta ? `Peta: ${s(peta)}\n` : ""}Ongkir: Rp ${n(ong)}\nKode unik: ${n(kode)}\nTotal bayar: Rp ${n(tot)}\nMetode: ${METODE[met] || ""}${cat ? `\n\nCatatan: ${s(cat)}` : ""}`;
+  } catch {
+    return "";
+  }
+}
 const tpesan = () => {
   const h = hitung(),
     L = tpilih();
-  return `Halo${T.usaha ? " " + T.usaha : ""}, saya sudah membayar pesanan ini.\n\nKode pesanan: ${TP.ref}\nNama: ${TB.nama.trim()}\nWhatsApp: ${TB.tel.trim()}\n\n${L.map((p) => `${p.n} [${p.sku}]\nJumlah: ${nf(TQ[p.id])} ${p.u} × ${rp(p.price)} = ${rp(p.price * TQ[p.id])}`).join("\n\n")}\n\nPengiriman: ${h.r.via}${teksKirim(h.r)}\n\nTotal item: ${L.length} produk\nSubtotal: ${rp(h.s)}${h.ppn ? `\nPPN ${T.ppn}%: ${rp(h.ppn)}` : ""}${TP.kr === "ambil" ? "" : `\nOngkir: ${rp(h.r.o)}${h.r.man ? " (dari admin)" : ""}`}\nKode unik: ${h.k}\nTotal bayar: ${rp(h.t)}\nMetode: ${METODE[TP.m]}\nBukti pembayaran: fotonya saya kirim di chat ini${TB.catatan.trim() ? `\n\nCatatan: ${TB.catatan.trim()}` : ""}`;
+  return `Halo${T.usaha ? " " + T.usaha : ""}, saya sudah membayar pesanan ini.\n\nKode pesanan: ${TP.ref}\nNama: ${TB.nama.trim()}\nWhatsApp: ${TB.tel.trim()}\n\n${L.map((p) => `${p.n} [${p.sku}]\nJumlah: ${nf(TQ[p.id])} ${p.u} × ${rp(p.price)} = ${rp(p.price * TQ[p.id])}`).join("\n\n")}\n\nPengiriman: ${h.r.via}${teksKirim(h.r)}\n\nTotal item: ${L.length} produk\nSubtotal: ${rp(h.s)}${h.ppn ? `\nPPN ${T.ppn}%: ${rp(h.ppn)}` : ""}${TP.kr === "ambil" ? "" : `\nOngkir: ${rp(h.r.o)}${h.r.man ? " (dari admin)" : ""}`}\nKode unik: ${h.k}\nTotal bayar: ${rp(h.t)}\nMetode: ${METODE[TP.m]}\nBukti pembayaran: fotonya saya kirim di chat ini${TB.catatan.trim() ? `\n\nCatatan: ${TB.catatan.trim()}` : ""}\n\nUntuk admin, catat di CRM:\n${tautCatat(h)}`;
 };
 const ingat = () => {
   clearTimeout(ingat.t);
@@ -153,7 +213,10 @@ function keCO(v) {
 /* Tiga langkah: data, pengiriman, pembayaran. Langkah berikutnya terbuka setelah yang sebelumnya lengkap */
 const kurang = (n) =>
   n === 1
-    ? [!TB.nama.trim() && "nama", TB.tel.replace(/\D/g, "").length < 9 && "nomor WhatsApp"].filter(Boolean)
+    ? [
+        !TB.nama.trim() && "nama",
+        !telOk(TB.tel) && "nomor WhatsApp yang benar, misalnya 081234567890",
+      ].filter(Boolean)
     : n === 2
       ? [
           !TP.kr && "pilihan pengiriman",
@@ -231,6 +294,7 @@ function csum() {
   document
     .querySelectorAll("#co-item [data-jml]")
     .forEach((e) => (e.textContent = rp(tp(e.dataset.jml).price * (TQ[e.dataset.jml] || 0))));
+  $("#co-tot").textContent = `${L.length} produk, ${rp(h.t)}`;
   $("#co-sum").innerHTML =
     `<p><span>Subtotal</span><span class="num">${rp(h.s)}</span></p>${h.ppn ? `<p><span>PPN ${esc(T.ppn)}%</span><span class="num">${rp(h.ppn)}</span></p>` : ""}<p><span>Ongkir${h.r.via && TP.kr !== "ambil" ? " " + esc(h.r.via) : ""}</span><span class="num">${h.r.ok ? (h.r.o ? rp(h.r.o) : "Gratis") : "Belum pasti"}</span></p><p><span>Kode unik</span><span class="num">${rp(h.k)}</span></p><p class="jm"><span>${h.r.ok ? "Total bayar" : "Sementara"}</span><span class="num">${rp(h.t)}</span></p>`;
   const kosong = !T.norek && !T.qris;
@@ -246,7 +310,8 @@ function csum() {
     ? ""
     : !h.r.ok
       ? '<p class="aw">Nominal muncul setelah pengiriman dan ongkirnya pasti.</p>'
-      : (!punya(TP.m)
+      : infoTipis() +
+        (!punya(TP.m)
           ? `<p class="aw">${TP.m === "qris" ? "QRIS" : "Rekening"} toko belum dipasang. Jangan membayar dulu.</p>`
           : TP.m === "transfer"
             ? `<div class="br"><span><small>${esc(T.bank)}, atas nama ${esc(T.anrek)}</small><strong class="num">${esc(T.norek)}</strong></span>${salin("norek", "Salin nomor")}</div>`
@@ -260,11 +325,12 @@ function csum() {
   const n = noWA(T.wa),
     kur = [
       !TB.nama.trim() && "nama",
-      TB.tel.replace(/\D/g, "").length < 9 && "nomor WhatsApp",
+      !telOk(TB.tel) && "nomor WhatsApp yang benar, misalnya 081234567890",
       !TP.kr && "pilihan pengiriman",
       TP.kr && !alamatOk() && "alamat lengkap",
       TP.kr && alamatOk() && !h.r.ok && "ongkir",
       !TP.m && "metode pembayaran",
+      TP.m && !punya(TP.m) && "pembayaran toko, karena rekeningnya belum dipasang",
       !TP.bukti && "foto bukti",
     ].filter(Boolean),
     a = $("#co-wa"),

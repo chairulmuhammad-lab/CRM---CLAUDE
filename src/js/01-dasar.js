@@ -41,7 +41,7 @@ let pemilik = true,
 const MENU = [
     ["ringkasan", "Ringkasan"],
     ["pesanan", "Pesanan"],
-    ["checkout", "Checkout"],
+    ["checkout", "Pesanan khusus"],
     ["wa", "WhatsApp"],
     ["tagihan", "Tagihan"],
     ["katalog", "Katalog"],

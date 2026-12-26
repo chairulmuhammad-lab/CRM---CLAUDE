@@ -35,18 +35,33 @@ document.addEventListener("click", (e) => {
   }
   if (d.next) {
     const j = S.orders[d.next];
-    save(
-      [upd(d.next, (o) => o.st++)],
-      j.st < 3
-        ? `${j.c} pindah ke ${TAHAP[j.st + 1].toLowerCase()}`
-        : `${j.c} sudah ${dikirim(j) ? "dikirim" : "diambil"}`,
-    );
+    if (j.st === 3 && left(j) && !("paksa" in d)) serahDlg(d.next);
+    else {
+      if (dlg.open) dlg.close();
+      save(
+        [
+          upd(d.next, (o) => {
+            o.st++;
+            if (o.st === 4) o.selesai = Date.now();
+          }),
+        ],
+        j.st < 3
+          ? `${j.c} pindah ke ${TAHAP[j.st + 1].toLowerCase()}`
+          : `${j.c} sudah ${dikirim(j) ? "dikirim" : "diambil"}`,
+      );
+    }
   }
-  if (d.in) {
-    const p = clone(S.papers[d.in]);
-    p.s += 500;
-    save([["papers", d.in, p]], `${p.n} ditambah 1 rim`);
-  }
+  if (d.mundur) save([upd(d.mundur, (o) => (o.st = 3))], "Dikembalikan ke tahap Siap");
+  if (d.ubahp) formUbah(d.ubahp);
+  if (d.batal) batalDlg(d.batal);
+  if (d.batalya) aman(() => batalkan(d.batalya), b);
+  if (d.unduh) unduh(d.unduh);
+  if (d.in)
+    aman(() => {
+      const p = clone(S.papers[d.in]);
+      p.s += 500;
+      save([["papers", d.in, p]], `${p.n} ditambah 1 rim`);
+    }, b);
   if (d.msg) {
     const q = antre(ord(d.msg)).find((q) => q.k === d.k);
     if (q)
@@ -223,24 +238,7 @@ document.addEventListener("click", (e) => {
     dlg.close();
     save([["catalog", d.hkat, null]], "Produk dihapus");
   }
-  if ("pesan" in d)
-    show(
-      `<form id="fwa"><h2 id="dT">Catat pesanan WhatsApp</h2><label style="display:block;margin-top:12px">Tempel pesan pembeli dari katalog<textarea id="wp" style="min-height:110px;margin:6px 0 0"></textarea></label><small id="wi">Nama, produk, dan jumlahnya terisi sendiri.</small><div class="f"><label>Nama pembeli<input id="wc" required maxlength="100"></label><label>Nomor WhatsApp<input id="wt" required inputmode="tel" maxlength="20"></label></div><div style="margin-top:14px">${kat()
-        .map(
-          (k) =>
-            `<label class="wq"><span><strong>${esc(k.n)}</strong><small>${rp(k.price)}${k.u ? ` per ${esc(k.u)}` : ""}, ${esc(teksSisa({ ...k, sisa: sisa(k) }).toLowerCase())}</small></span><input class="sm" type="number" min="0" max="10000000" data-q="${esc(k.id)}" value="0" aria-label="Jumlah ${esc(k.n)}"></label>`,
-        )
-        .join(
-          "",
-        )}</div><div class="f"><label>Kode unik<input id="wk" type="number" min="0" max="999" value="${kodeBaru()}"></label><label>Metode bayar<select id="wm">${opt(
-        [
-          ["", "Belum bayar"],
-          ["Transfer bank", "Transfer bank"],
-          ["QRIS", "QRIS"],
-        ],
-        "",
-      )}</select></label></div><div class="f"><label>Pengiriman<input id="wv" maxlength="40" placeholder="Ambil di toko" value=""></label><label>Ongkir (Rp)<input id="wo" type="number" min="0" value="0"></label><label class="w">Alamat kirim<input id="wa-al" maxlength="400"></label></div><input type="hidden" id="wpt"><input type="hidden" id="wkg"><input type="hidden" id="wr"><p class="tot" id="wtot">Total Rp 0</p><div class="act"><button>Buat invoice</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
-    );
+  if ("pesan" in d) formPesan();
   if (d.ref) {
     const i = ord(d.ref);
     show(
@@ -265,7 +263,7 @@ document.addEventListener("click", (e) => {
   if (d.pay) {
     const i = ord(d.pay);
     show(
-      `<form id="fpay" data-id="${esc(i.id)}"><h2 id="dT">Catat pembayaran</h2><p style="margin:8px 0 14px">${esc(i.c)}, sisa ${rp(left(i))}${i.ref ? `<br><small>${esc(i.ref)}, ${esc(i.metode || "")}, kode unik ${i.kode}</small>` : ""}</p><label>Jumlah yang masuk ke rekening (Rp)<input id="amt" type="number" min="1" required value="${left(i)}" data-sisa="${left(i)}"></label><p class="tot" id="hit">Pembayaran pas</p><label class="ck cw"><input type="checkbox" required>Bukti transfer sudah saya cocokkan dengan mutasi rekening</label><div class="act"><button>Simpan pembayaran</button>${tunggu(i) ? `<button type="button" class="o" data-tolak="${esc(i.id)}">Dana belum masuk</button>` : ""}<button type="button" class="o" data-x>Tutup</button></div></form>`,
+      `<form id="fpay" data-id="${esc(i.id)}"><h2 id="dT">Catat pembayaran</h2><p style="margin:8px 0 14px">${esc(i.c)}, sisa ${rp(left(i))}${i.ref ? `<br><small>${esc(i.ref)}, ${esc(i.metode || "")}, kode unik ${i.kode}</small>` : ""}</p><label>Jumlah yang masuk ke rekening (Rp)<input id="amt" type="number" min="1" required value="${left(i)}" data-sisa="${left(i)}" data-ada="${(i.pays || []).length}"></label><p class="tot" id="hit">Pembayaran pas</p><label class="ck cw"><input type="checkbox" required>Bukti transfer sudah saya cocokkan dengan mutasi rekening</label><div class="act"><button>Simpan pembayaran</button>${tunggu(i) ? `<button type="button" class="o" data-tolak="${esc(i.id)}">Dana belum masuk</button>` : ""}<button type="button" class="o" data-x>Tutup</button></div></form>`,
     );
   }
   if ("addp" in d)
@@ -275,27 +273,32 @@ document.addEventListener("click", (e) => {
   if (d.inv) {
     const i = ord(d.inv);
     show(
-      `<h2 id="dT">Invoice ${esc(i.no)}</h2><p style="margin-top:8px">${esc(nama())}</p><small>Untuk ${esc(i.c)}, terbit ${tgl(i.made)}, batas pelunasan ${tgl(plus(i.made, TOL[1]))}</small><table><tbody><tr><td>${esc(i.job)}</td><td class="num">${rp(i.price ?? i.total)}</td></tr>${i.ppn ? `<tr><td>PPN</td><td class="num">${rp(i.ppn)}</td></tr>` : ""}${i.kirim?.ongkir ? `<tr><td>Ongkir ${esc(i.kirim.via)}</td><td class="num">${rp(i.kirim.ongkir)}</td></tr>` : ""}${i.kode ? `<tr><td>Kode unik</td><td class="num">${rp(i.kode)}</td></tr>` : ""}${(i.pays || []).map((p) => `<tr><td>Pembayaran ${tgl(p.t)}</td><td class="num">−${rp(p.n)}</td></tr>`).join("")}${(i.refund || []).map((p) => `<tr><td>Pengembalian ${tgl(p.t)}</td><td class="num">${rp(p.n)}</td></tr>`).join("")}<tr><td><strong>${over(i) ? "Kelebihan" : "Sisa tagihan"}</strong></td><td class="num"><strong>${rp(over(i) || left(i))}</strong></td></tr></tbody></table><div class="act"><button data-x>Tutup</button><button class="o" data-del="${esc(i.id)}">Hapus pesanan</button></div>`,
+      `<h2 id="dT">Invoice ${esc(i.no)}</h2><p style="margin-top:8px">${esc(nama())}</p><small>Untuk ${esc(i.c)}, terbit ${tgl(i.made)}, ${i.batal ? `dibatalkan ${tgl(i.batal)}` : `batas pelunasan ${tgl(plus(i.made, TOL[1]))}`}</small>${i.catatan ? `<p style="margin-top:10px">Catatan pembeli: ${esc(i.catatan)}</p>` : ""}<table><tbody><tr><td>${esc(i.job)}</td><td class="num">${rp(i.price ?? i.total)}</td></tr>${i.ppn ? `<tr><td>PPN</td><td class="num">${rp(i.ppn)}</td></tr>` : ""}${i.kirim?.ongkir ? `<tr><td>Ongkir ${esc(i.kirim.via)}</td><td class="num">${rp(i.kirim.ongkir)}</td></tr>` : ""}${i.kode ? `<tr><td>Kode unik</td><td class="num">${rp(i.kode)}</td></tr>` : ""}${(i.pays || []).map((p) => `<tr><td>Pembayaran ${tgl(p.t)}</td><td class="num">−${rp(p.n)}</td></tr>`).join("")}${(i.refund || []).map((p) => `<tr><td>Pengembalian ${tgl(p.t)}</td><td class="num">${rp(p.n)}</td></tr>`).join("")}<tr><td><strong>${over(i) ? "Kelebihan" : "Sisa tagihan"}</strong></td><td class="num"><strong>${rp(over(i) || left(i))}</strong></td></tr></tbody></table><div class="act"><button data-x>Tutup</button>${i.batal ? "" : `<button class="o" data-ubahp="${esc(i.id)}">Ubah pesanan</button><button class="o" data-batal="${esc(i.id)}">Batalkan pesanan</button>`}</div>`,
     );
   }
-  if (d.del) {
-    const o = S.orders[d.del],
-      w = [["orders", d.del, null]],
-      p = S.papers[o.pap];
-    if (p && o.ambil) {
-      const n = clone(p);
-      n.s += o.ambil;
-      w.push(["papers", o.pap, n]);
-    }
-    const m = new Map();
-    for (const [k, id, n] of o.stok || []) {
-      if (!S[k]?.[id]) continue;
-      const x = m.get(k + id)?.[2] || clone(S[k][id]);
-      x[k === "papers" ? "s" : "stok"] = (+x[k === "papers" ? "s" : "stok"] || 0) + n;
-      m.set(k + id, [k, id, x]);
-    }
-    w.push(...m.values());
-    dlg.close();
-    save(w, `${o.no} dihapus, stoknya dikembalikan`);
-  }
 });
+
+/* Formulir catat pesanan. Isinya bisa datang dari tempelan pesan atau dari tautan catat di WhatsApp */
+function formPesan(teks) {
+  show(
+    `<form id="fwa"><h2 id="dT">Catat pesanan WhatsApp</h2><label style="display:block;margin-top:12px">Tempel pesan pembeli dari katalog<textarea id="wp" style="min-height:110px;margin:6px 0 0"></textarea></label><small id="wi">Nama, produk, dan jumlahnya terisi sendiri.</small><div class="f"><label>Nama pembeli<input id="wc" required maxlength="100"></label><label>Nomor WhatsApp<input id="wt" required inputmode="tel" maxlength="20"></label></div><div style="margin-top:14px">${kat()
+      .map(
+        (k) =>
+          `<label class="wq"><span><strong>${esc(k.n)}</strong><small>${rp(k.price)}${k.u ? ` per ${esc(k.u)}` : ""}, ${esc(teksSisa({ ...k, sisa: sisa(k) }).toLowerCase())}</small></span><input class="sm" type="number" min="0" max="10000000" data-q="${esc(k.id)}" value="0" aria-label="Jumlah ${esc(k.n)}"></label>`,
+      )
+      .join(
+        "",
+      )}</div><div class="f"><label>Kode unik<input id="wk" type="number" min="0" max="999" value="${kodeBaru()}"></label><label>Metode bayar<select id="wm">${opt(
+      [
+        ["", "Belum bayar"],
+        ["Transfer bank", "Transfer bank"],
+        ["QRIS", "QRIS"],
+      ],
+      "",
+    )}</select></label></div><div class="f"><label>Pengiriman<input id="wv" maxlength="40" placeholder="Ambil di toko" value=""></label><label>Ongkir (Rp)<input id="wo" type="number" min="0" value="0"></label><label class="w">Alamat kirim<input id="wa-al" maxlength="400"></label><label class="w">Catatan pembeli<textarea id="wn" maxlength="500" style="min-height:70px;margin:5px 0 0"></textarea></label></div><input type="hidden" id="wpt"><input type="hidden" id="wkg"><input type="hidden" id="wr"><p class="tot" id="wtot">Total Rp 0</p><div class="act"><button>Buat invoice</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
+  );
+  if (teks) {
+    $("#wp").value = teks;
+    baca(teks);
+  }
+}

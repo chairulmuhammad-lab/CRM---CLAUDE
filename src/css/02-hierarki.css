@@ -124,7 +124,7 @@ button,
   line-height: 1.15;
 }
 #toko .dj h1,
-#toko .ch h2 {
+#toko .ch h1 {
   font-size: var(--f5);
 }
 #toko .cara h2,
@@ -168,7 +168,7 @@ button,
   h1,
   #toko #tk-judul,
   #toko .dj h1,
-  #toko .ch h2 {
+  #toko .ch h1 {
     font-size: 28px;
   }
   #toko .hr {

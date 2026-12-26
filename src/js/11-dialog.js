@@ -1,3 +1,11 @@
+/* Barang siap jual tidak lewat Desain, Cetak, dan Finishing. Bawaannya: hanya kertas */
+const siapJual = (k) => k?.siap ?? k?.jenis === "kertas";
+/* Harga yang pernah tayang dalam 30 hari terakhir tetap dihormati untuk pembeli yang sudah memesan */
+const hargaSah = (k, p) =>
+  p > 0 &&
+  (p === k.price ||
+    TERBIT.produk.some((x) => x.id === k.id && x.price === p) ||
+    (k.riwayat || []).some((r) => r.p === p && gap(r.t) <= 30));
 const formKat = (id, k) =>
   show(`<form id="fkat" data-id="${esc(id)}"><h2 id="dT">${id ? "Ubah produk" : "Tambah produk"}</h2><div class="f"><label class="w">Nama produk<input id="kn" required maxlength="80" value="${esc(k.n)}"></label><label>Kode<input id="ks" required maxlength="30" pattern="[A-Za-z0-9._\\-]+" title="Huruf, angka, titik, atau tanda hubung" value="${esc(k.sku)}"></label><label>Gambar<select id="kj">${opt(
     Object.entries(JENIS).map(([a, b]) => [a, b[0]]),
@@ -14,7 +22,13 @@ const formKat = (id, k) =>
    papers().map((p) => [p.id, p.n]),
    k.pap,
  )}</select></label><label data-st="kertas">Plano terpakai per satuan<input id="kb" type="number" min="0" step="any" value="${esc(k.pk || 1)}"></label>
- <label class="w">Spesifikasi, satu baris satu spek<textarea id="kd" style="min-height:120px;margin:5px 0 0" placeholder="Ukuran: 9 × 5,5 cm">${esc((k.spek || []).map((x) => x.join(": ")).join("\n"))}</textarea></label><label class="w">Foto produk (boleh kosong)<input id="kf-f" type="file" accept="image/*"></label></div><div class="act"><button>Simpan produk</button><button type="button" class="o" data-x>Tutup</button>${id ? `<button type="button" class="o" data-hkat="${esc(id)}">Hapus produk</button>` : ""}</div></form>`);
+ <label class="w">Setelah dipesan<select id="kw">${opt(
+   [
+     ["", "Dikerjakan dulu, mulai dari Desain"],
+     ["1", "Langsung siap diambil atau dikirim"],
+   ],
+   siapJual(k) ? "1" : "",
+ )}</select></label><label class="w">Spesifikasi, satu baris satu spek<textarea id="kd" style="min-height:120px;margin:5px 0 0" placeholder="Ukuran: 9 × 5,5 cm">${esc((k.spek || []).map((x) => x.join(": ")).join("\n"))}</textarea></label><label class="w">Foto produk (boleh kosong)<input id="kf-f" type="file" accept="image/*"></label></div><div class="act"><button>Simpan produk</button><button type="button" class="o" data-x>Tutup</button>${id ? `<button type="button" class="o" data-hkat="${esc(id)}">Hapus produk</button>` : ""}</div></form>`);
 const tipeStok = () =>
   document.querySelectorAll("[data-st]").forEach((e) => (e.hidden = e.dataset.st !== $("#kt").value));
 const dlg = $("#dlg"),

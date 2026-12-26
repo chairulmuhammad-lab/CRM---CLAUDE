@@ -1,0 +1,56 @@
+"""Tampilan HP dan tablet: menu, papan pesanan, ringkasan checkout, dan tombol gerak."""
+from conftest import dokumen_awal, tambah
+
+
+def test_menu_hp_lima_tombol_dan_sisanya_di_lainnya(buka):
+    q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#ringkasan", lebar=375)
+    terlihat = lambda: q.evaluate("[...document.querySelectorAll('#nav a,#nav button')].filter(e=>e.checkVisibility()).length")
+    assert terlihat() == 5
+    q.click("[data-lain]")
+    assert terlihat() == 13
+    q.click('#nav a[href="#stok"]')
+    q.wait_for_timeout(200)
+    assert terlihat() == 5
+    assert q.inner_text("#main h1") == "Stok kertas"
+
+
+def test_ringkasan_checkout_dilipat_di_hp(buka):
+    q = buka(lebar=375)
+    tambah(q, "hv")
+    q.evaluate("document.querySelector('#tk-go').click()")
+    assert not q.is_visible("#co-sum")
+    assert q.is_visible("#co-tot")
+    q.click("[data-lipat]")
+    assert q.is_visible("#co-sum")
+
+
+def test_halaman_produk_tidak_tertutup_dan_gerak_bisa_berhenti(buka):
+    q = buka(lebar=375)
+    tambah(q, "hv")
+    q.evaluate("location.hash='toko-nt'")
+    q.wait_for_timeout(300)
+    assert not q.is_visible("#tk-bar")
+    jalur, gambar = q.locator("#tk-det .rm").bounding_box(), q.locator("#tk-det .dp").bounding_box()
+    assert gambar["y"] + gambar["height"] <= jalur["y"]
+    q.click(".dp [data-gerak]")
+    assert q.evaluate("getComputedStyle(document.querySelector('.dp .mv')).animationPlayState") == "paused"
+
+
+def test_crm_memenuhi_layar_lebar(buka):
+    q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#pesanan", lebar=1919)
+    kanan = q.evaluate("innerWidth-document.querySelector('#main .kan').getBoundingClientRect().right")
+    assert kanan <= 60
+
+
+def test_ikon_wa_dan_konsultasi(buka):
+    q = buka(lebar=375)
+    assert q.inner_text("#tk-hub").strip() == ""
+    assert q.get_attribute("#tk-hub a", "href") == "https://wa.me/6281200000000"
+    q.evaluate("location.hash='toko-nt'")
+    q.wait_for_timeout(300)
+    q.click("[data-tanya]")
+    tautan = q.eval_on_selector_all("#tk-topik a", "e=>e.map(x=>decodeURIComponent(x.href))")
+    assert len(tautan) == 5
+    assert all(x.startswith("https://wa.me/6281200000000?text=Halo Pallontara.") and "Nota NCR 2 rangkap" in x for x in tautan)
+    q.click("#tk-tny [data-tutup]")
+    assert not q.is_visible("#tk-tny")

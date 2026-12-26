@@ -7,20 +7,22 @@ const TOL = [15, 30],
   age = (i) => gap(i.made),
   tunggu = (i) => !!i.klaim && !(i.pays || []).length,
   status = (i) =>
-    tunggu(i)
-      ? "Cek pembayaran"
-      : over(i)
-        ? "Lebih bayar"
-        : !left(i)
-          ? "Lunas"
-          : age(i) >= TOL[1]
-            ? "Lewat 30 hari"
-            : paid(i) > 0
-              ? "Dibayar sebagian"
-              : "Belum dibayar";
+    i.batal && !over(i)
+      ? "Dibatalkan"
+      : tunggu(i)
+        ? "Cek pembayaran"
+        : over(i)
+          ? "Lebih bayar"
+          : !left(i)
+            ? "Lunas"
+            : age(i) >= TOL[1]
+              ? "Lewat 30 hari"
+              : paid(i) > 0
+                ? "Dibayar sebagian"
+                : "Belum dibayar";
 const plus = (t, n) => t + n * 864e5,
   rinci = (i) =>
-    `Total invoice: ${rp(i.total)}${i.kode ? `, termasuk kode unik ${i.kode}` : ""}\n${(i.pays || []).map((p) => `Diterima ${tgl(p.t)}: ${rp(p.n)}`).join("\n")}${(i.refund || []).map((p) => `\nDikembalikan ${tgl(p.t)}: ${rp(p.n)}`).join("")}`;
+    `${i.batal ? "Pesanan dibatalkan" : `Total invoice: ${rp(i.total)}`}${i.kode && !i.batal ? `, termasuk kode unik ${i.kode}` : ""}\n${(i.pays || []).map((p) => `Diterima ${tgl(p.t)}: ${rp(p.n)}`).join("\n")}${(i.refund || []).map((p) => `\nDikembalikan ${tgl(p.t)}: ${rp(p.n)}`).join("")}`;
 const rek = () =>
   cfg().norek
     ? `Transfer ke:\n${cfg().bank} ${cfg().norek}\nAtas nama ${cfg().anrek}`
@@ -43,7 +45,17 @@ function antre(i) {
     buka = `Halo ${i.c},\n\n`,
     tutup = `\n\nTerima kasih,\n${nama()}`;
   if (tunggu(i)) return Q;
-  if (i.tolak && !n)
+  if (i.batal)
+    add(
+      "x",
+      "pembeli",
+      "Pesanan dibatalkan",
+      buka +
+        `Pesanan Anda dengan invoice ${i.no} sudah dibatalkan.\n\n${i.job}${O ? `\n\nUang yang sudah kami terima, ${rp(O)}, akan kami kembalikan. Balas pesan ini dengan nomor rekening atau e-wallet Anda.` : ""}` +
+        tutup,
+      i.batal,
+    );
+  else if (i.tolak && !n)
     add(
       "b" + i.tolak,
       "pembeli",

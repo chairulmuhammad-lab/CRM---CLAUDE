@@ -8,6 +8,7 @@ function pembeli() {
   buka(idHash());
   mode("toko");
   tdraw();
+  if (teksCatat()) toast("Tautan ini untuk admin. Masuk dengan akun pemilik untuk mencatat pesanan.");
 }
 async function boot() {
   let api = null;

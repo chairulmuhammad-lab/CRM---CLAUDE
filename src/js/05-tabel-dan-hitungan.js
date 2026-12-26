@@ -8,7 +8,7 @@ function rows() {
       )
       .sort((a, b) => !(left(a) || over(a)) - !(left(b) || over(b)) || a.made - b.made);
   $("#rows").innerHTML = L.length
-    ? `<table class="stack"><thead><tr><th>Pelanggan</th><th>Invoice terbit</th><th>Selisih</th><th>Status</th><th></th></tr></thead><tbody>${L.map(
+    ? `<table class="stack"><thead><tr><th>Pelanggan</th><th>Invoice terbit</th><th>Selisih</th><th>Status</th><th><span class="sr">Tindakan</span></th></tr></thead><tbody>${L.map(
         (i) => {
           const s = status(i),
             id = esc(i.id);

@@ -54,9 +54,6 @@
   max-width: none;
   padding: 0 40px 72px;
 }
-#app main > * {
-  max-width: 1240px;
-}
 .top {
   align-items: center;
   padding: 24px 0 20px;

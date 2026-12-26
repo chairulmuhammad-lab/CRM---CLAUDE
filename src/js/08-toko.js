@@ -125,7 +125,7 @@ function tdraw() {
     .join("");
   const n = noWA(T.wa);
   $("#tk-hub").innerHTML = n
-    ? `<a href="https://wa.me/${n}" target="_blank" rel="noopener">WhatsApp ${esc(T.wa)}</a>`
+    ? `<a class="ik" href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(T.usaha || "toko")}" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8 18.700z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/><path d="M7.800 10l1 4 1.200-3.400 1.200 3.400 1-4M13.400 14l1.500-4 1.500 4M13.900 12.800h2" fill="none" stroke="currentColor" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button type="button" class="ik" data-tanya aria-label="Tanya dan konsultasi" title="Tanya dan konsultasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h12v9H8l-3 3v-3H3zM18 8h3v9h-2v3l-3-3h-6v-1.500" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"/></svg></button>`
     : "Nomor WhatsApp belum dipasang";
   tlist();
   tdet();
@@ -161,7 +161,7 @@ function tdet() {
       .sort((a, b) => ada(b) - ada(a) || (b.jenis === p.jenis) - (a.jenis === p.jenis))
       .slice(0, 4),
     ac = (i, h, t) => `<details ${(buk[i] ?? i === 0) ? "open" : ""}><summary>${h}</summary>${t}</details>`;
-  D.innerHTML = `<div class="dg"><div class="dp">${pic(p)}</div><div class="dn"><nav class="rm" aria-label="Lokasi"><button data-tj="">Semua produk</button><span aria-hidden="true">›</span><button data-tj="${esc(p.jenis)}">${KATEGORI[p.jenis] || "Kertas"}</button></nav>
+  D.innerHTML = `<div class="dg"><div class="dp">${pic(p)}${fotoOk(p.foto) ? "" : `<button class="o" type="button" data-gerak>${tGerak()}</button>`}</div><div class="dn"><nav class="rm" aria-label="Lokasi"><button data-tj="">Semua produk</button><span aria-hidden="true">›</span><button data-tj="${esc(p.jenis)}">${KATEGORI[p.jenis] || "Kertas"}</button></nav>
  <div class="dj"><h1>${esc(p.n)}</h1><p class="num">${rp(p.price)}<small>per ${esc(p.u)}</small></p></div><p class="ss ${ada(p) ? "" : "x"}">${esc(teksSisa(p))}</p>
  ${
    ada(p)
@@ -244,6 +244,7 @@ function tsum() {
   });
   $("#tk-n").textContent = L.length;
   $("#tk-n").hidden = !L.length;
+  $("#tk-kb").setAttribute("aria-label", L.length ? `Keranjang, ${L.length} produk` : "Keranjang, kosong");
   $("#tk-tot").textContent = $("#tk-btot").textContent = rp(ttotal());
   $("#tk-bar").hidden = !L.length;
   $("#tk-bn").textContent = L.length + " produk";

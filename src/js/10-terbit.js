@@ -19,7 +19,8 @@ const stokBaru = () => {
   });
 };
 const bedaStok = () =>
-  (cfg().usaha || TERBIT.usaha) !== TERBIT.usaha || stokBaru().some((p, i) => p.sisa !== TERBIT.produk[i].sisa);
+  (cfg().usaha || TERBIT.usaha) !== TERBIT.usaha ||
+  stokBaru().some((p, i) => p.sisa !== TERBIT.produk[i].sisa);
 const bedaLain = () => {
   const k = tokoKini(),
     n = stokBaru();

@@ -95,6 +95,8 @@ const noWA = (t) => {
   if (n.startsWith("0")) n = "62" + n.slice(1);
   return n.length > 9 ? n : "";
 };
+const telOk = (t) =>
+  /^((\+?62|0)8\d{8,11}|\+(?!62)[1-9]\d{8,14})$/.test(String(t || "").replace(/[\s().-]/g, ""));
 const teksSisa = (p) =>
   p.sisa == null
     ? "Dibuat sesuai pesanan"
