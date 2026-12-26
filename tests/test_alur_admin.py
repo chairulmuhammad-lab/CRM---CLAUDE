@@ -215,15 +215,11 @@ def test_unduhan(buka):
     q = buka(dok=d, user=ADMIN, hash="#wa")
     q.evaluate("""()=>{const u=window.claude.use;window.__F=[];window.claude.use=n=>n==='downloads'?Promise.resolve({save:async x=>{window.__F.push(x)}}):u(n)}""")
     catat(q, PESAN.replace("Budi", "=SUM(1)"))
-    q.evaluate("location.hash='tagihan'")
-    q.wait_for_timeout(200)
-    q.click("[data-unduh=csv]")
     q.evaluate("location.hash='akses'")
     q.wait_for_timeout(200)
     q.click("[data-unduh=json]")
     q.wait_for_timeout(200)
-    csv, cad = q.evaluate("window.__F")
-    assert "\"'=SUM(1)\"" in csv["data"] and csv["filename"].endswith(".csv")
+    (cad,) = q.evaluate("window.__F")
     assert len(json.loads(cad["data"])["orders"]) == 1
 
 

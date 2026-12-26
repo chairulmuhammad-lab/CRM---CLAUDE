@@ -71,8 +71,8 @@ Lihat rincian >> Show details
 Tutup rincian >> Hide details
 Produk, harga, dan stok di halaman ini masih contoh. >> Products, prices, and stock on this page are samples.
 Keranjang >> Cart
-Cetak dan kertas untuk usaha Anda >> Print and paper for your business
-Lihat harga dan stoknya, tentukan jumlah, lalu checkout. >> See prices and stock, choose a quantity, then check out.
+Mau cetak apa hari ini? >> What would you like to print today?
+Kartu nama, nota, spanduk, sampai kertas. Pilih barangnya, harganya langsung terlihat. >> Business cards, receipts, banners, and paper. Pick an item and see its price right away.
 Belanja sekarang >> Shop now
 Urutkan >> Sort
 Tersedia dulu >> In stock first
@@ -101,7 +101,7 @@ Selesai, kosongkan keranjang >> Done, empty the cart
 Pesanan Anda >> Your order
 Cara pesan >> How to order
 Pilih produk >> Choose products
-Tentukan jumlahnya, lalu masukkan ke keranjang. >> Set the quantity, then add to cart.
+Tentukan jumlahnya. Untuk spanduk, isi ukuran dan tulisannya. >> Set the quantity. For banners, enter the size and text.
 Checkout dan bayar >> Check out and pay
 Pilih pengiriman, bayar sesuai total, lalu unggah bukti. >> Choose delivery, pay the exact total, then upload your proof.
 Kirim lewat WhatsApp >> Send on WhatsApp
@@ -837,3 +837,5 @@ Akses Google Drive belum diizinkan. Buka halaman ini di claude.ai, lalu pilih iz
 Belum ada kepastian dari Google Drive. Periksa foldernya sebelum mengekspor lagi. >> Google Drive has not confirmed the save. Check the folder before exporting again.
 Belum tersimpan ke Google Drive. Coba lagi. >> Not saved to Google Drive yet. Try again.
 Kurang bayar ditagih di hari ke-15 dan ke-30 sejak invoice terbit. >> Underpayments are chased on days 15 and 30 after issue.
+Tunggu kabar kami >> Wait for our message
+Pembayaran kami cek dulu, lalu pesanan disiapkan untuk diambil atau dikirim. >> We check the payment first, then prepare your order for pickup or delivery.
