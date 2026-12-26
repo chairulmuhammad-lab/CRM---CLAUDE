@@ -135,9 +135,24 @@ function pagar() {
   $("#main").innerHTML =
     `<section class="card" style="max-width:520px"><h1>${a && !a.cabut ? "Menunggu izin admin" : "Akses CRM perlu izin admin"}</h1><p style="margin:12px 0 18px">${a && !a.cabut ? `Permintaan atas nama ${esc(a.n)} sudah terkirim. Halaman ini terbuka sendiri setelah disetujui.` : "Tulis nama Anda supaya admin tahu siapa yang meminta."}</p>${a && !a.cabut ? "" : '<form id="fakses"><label>Nama<input id="an" required maxlength="60"></label><div class="act" style="margin-top:14px"><button>Minta akses</button></div></form>'}<p style="margin-top:18px"><a href="#toko" style="color:inherit">Buka toko</a></p></section>`;
 }
+/* Halaman yang dibiarkan terbuka semalaman ikut pindah ke hari baru, kecuali sedang melihat hari lain */
+let HARI_INI = hariIsi(Date.now());
+function gantiHari() {
+  const h = hariIsi(Date.now());
+  if (h === HARI_INI) return false;
+  if (hariIsi(BK.t) === HARI_INI) BK.t = Date.now();
+  HARI_INI = h;
+  return true;
+}
+const cekHari = () => {
+  if (ready && gantiHari()) sched();
+};
+setInterval(cekHari, 60000);
+document.addEventListener("visibilitychange", cekHari);
 function draw() {
   dirty = false;
   if (!ready) return;
+  gantiHari();
   izin = pemilik || !saya || !!S.akses[saya]?.ok;
   if (diToko()) {
     T = tokoKini();

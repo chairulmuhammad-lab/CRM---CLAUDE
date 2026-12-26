@@ -793,3 +793,7 @@ Jumlah {} >> Quantity of {}
 {} lebih {} >> {} over {}
 Kas kurang {} >> Cash short {}
 Kas lebih {} >> Cash over {}
+Halaman diperbarui sebelum selesai menyimpan. Periksa, lalu tekan sekali lagi. >> The page was updated before saving finished. Check it, then press once more.
+kota atau kabupaten >> city or regency
+kecamatan >> district
+Berat menjadi {} kg, ongkir disesuaikan. Cek lagi ke kurir. >> Weight is now {} kg, shipping fee adjusted. Check with the courier.

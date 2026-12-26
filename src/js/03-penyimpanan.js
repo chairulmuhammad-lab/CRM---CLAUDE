@@ -61,9 +61,13 @@ $("#toast button").onclick = () => {
   if (p) save(p);
 };
 let pilih = null;
+/* Isian yang belum disimpan tidak boleh terhapus saat perubahan orang lain masuk */
+const adaIsian = () => ["#ke-n", "#ke-q", "#ke-c"].some((x) => $(x)?.value);
 const typing = () => {
   const a = document.activeElement;
   return (
+    sibuk ||
+    adaIsian() ||
     !!pilih?.isConnected ||
     (a && $("#main").contains(a) && a.type !== "file" && /INPUT|SELECT|TEXTAREA/.test(a.tagName))
   );

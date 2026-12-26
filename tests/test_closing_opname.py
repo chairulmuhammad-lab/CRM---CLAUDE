@@ -48,7 +48,7 @@ def test_kas_cocok_hanya_menghitung_tunai(buka):
     assert "QRIS Rp 72.000" in q.inner_text("#ftut")
     closing(q, 224000, s=150000)
     t = laporan(q)
-    assert "Kas cocok, Rp 224.000 di laci" in t and "Cash deposit: Rp 150.000" in t
+    assert "Kas cocok, Rp 224.000 di laci" in t and "Cash deposit: Rp 150.000\nSisa di laci: Rp 74.000" in t
 
 
 def test_selisih_wajib_dijelaskan_dan_transaksi_susulan_ketahuan(buka):

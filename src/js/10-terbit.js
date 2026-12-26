@@ -30,17 +30,62 @@ function stokAuto(ms = 9000) {
   if (aMati) return;
   clearTimeout(at);
   at = setTimeout(stokTerbit, ms);
+  tunda(Date.now() + ms);
   if (ready) sched();
 }
-const simpanLayar = () => {
+/* Jadwal terbit dicatat supaya tidak hilang ketika halaman dimuat ulang oleh versi baru */
+const tunda = (t) => {
   try {
-    sessionStorage.setItem("crm-layar", JSON.stringify({ t: Date.now(), h: location.hash, F, U, KS }));
+    t ? sessionStorage.setItem("stok-tunda", t) : sessionStorage.removeItem("stok-tunda");
   } catch {}
+};
+function lanjutTunda() {
+  let t = 0;
+  try {
+    t = +sessionStorage.getItem("stok-tunda") || 0;
+  } catch {}
+  if (t && Math.abs(Date.now() - t) < 36e5) stokAuto(Math.max(2000, t - Date.now()));
+  else tunda(0);
+}
+const ISIAN = ["ke-n", "ke-k", "ke-m", "ke-t", "ke-b", "ke-q", "ke-c"];
+const simpanLayar = () => {
+  const KE = adaIsian() ? ISIAN.map((x) => $("#" + x)?.value || "") : null;
+  try {
+    sessionStorage.setItem(
+      "crm-layar",
+      JSON.stringify({ t: Date.now(), h: location.hash, F, U, KS, KE, sibuk }),
+    );
+  } catch {}
+};
+/* Setiap kali toko terbit, semua halaman CRM dimuat ulang. Isian yang belum tersimpan dibawa ke halaman baru */
+addEventListener("pagehide", () => ready && !demo && simpanLayar());
+let LAYAR = null;
+function pulihkan() {
+  const x = LAYAR;
+  LAYAR = null;
+  if (!x) return;
+  if (x.KE && $("#fkel")) {
+    ISIAN.forEach((id, i) => ($("#" + id).value = x.KE[i]));
+    beliTampil();
+  }
+  if (x.sibuk) {
+    toast("Halaman diperbarui sebelum selesai menyimpan. Periksa, lalu tekan sekali lagi.");
+    clearTimeout(tm); // Tetap terlihat sampai ada penyimpanan berikutnya
+  }
+}
+/* Terbit memakai kunci yang sama dengan penyimpanan, jadi tidak pernah memotong orang yang sedang menyimpan */
+const kunciTerbit = async () => {
+  try {
+    return (await pegangKunci(8000)).acquired;
+  } catch {
+    return true;
+  }
 };
 async function stokTerbit() {
   at = 0;
   if (aJalan) return;
   if (!bedaStok()) {
+    tunda(0);
     sched();
     return;
   }
@@ -50,11 +95,22 @@ async function stokTerbit() {
     await Promise.all(Object.values(chain));
     const a = await window.claude.use("artifact");
     if (!a) throw { code: "not_granted" };
+    if (!(await kunciTerbit())) {
+      aJalan = false;
+      return stokAuto(2000);
+    }
+    /* Orang bisa saja mulai mengisi selama menunggu kunci */
+    if (dlg.open || down || typing()) {
+      pegangKunci(1).catch(() => {});
+      aJalan = false;
+      return stokAuto(3000);
+    }
     const produk = stokBaru(),
       usaha = cfg().usaha || TERBIT.usaha;
     simpanLayar();
     await a.publish(halaman({ ...TERBIT, usaha, produk, t: Date.now() }));
     Object.assign(TERBIT, { usaha, produk });
+    if (!bedaStok() && !at) tunda(0);
     TERBIT.t = Date.now();
     aGagal = 0;
     toast("Toko diperbarui");
@@ -78,6 +134,7 @@ async function terbit(b) {
   try {
     await Promise.all(Object.values(chain));
     const a = await window.claude.use("artifact");
+    for (let i = 0; i < 20 && !(await kunciTerbit()); i++) await new Promise((r) => setTimeout(r, 500));
     await a.publish(halaman({ ...tokoKini(), t: Date.now() }));
     toast("Toko diperbarui");
   } catch (e) {

@@ -1,7 +1,8 @@
 /* Perubahan yang menyentuh nomor invoice, stok, atau uang dikerjakan satu per satu.
    Urutannya: pegang kunci, ambil data terbaru, hitung, simpan, lepas kunci. Dua admin tidak saling menimpa */
 const PEMEGANG = "p" + Math.random().toString(36).slice(2, 12);
-let sibuk = false;
+let sibuk = false,
+  tombolKini = null;
 const pegangKunci = (ttlMs) => db.doc("crm/kunci").acquire({ holder: PEMEGANG, ttlMs });
 async function segarkan(kol) {
   await Promise.all(
@@ -13,9 +14,13 @@ async function segarkan(kol) {
   );
 }
 async function aman(kerja, tombol, kol = ["orders", "papers", "catalog"]) {
-  if (sibuk) return;
+  /* Ketukan ganda pada tombol yang sama diabaikan; perintah lain menunggu giliran */
+  if (sibuk && (!tombol || tombol === tombolKini)) return;
+  for (let i = 0; sibuk && i < 300; i++) await new Promise((r) => setTimeout(r, 100));
+  if (sibuk) return toast("Admin lain sedang menyimpan. Coba lagi sebentar.");
   if (demo || !db) return kerja();
   sibuk = true;
+  tombolKini = tombol;
   const teks = tombol?.textContent;
   const lambat = setTimeout(() => {
     if (tombol) {
@@ -57,6 +62,7 @@ async function aman(kerja, tombol, kol = ["orders", "papers", "catalog"]) {
       tombol.textContent = teks;
     }
     sibuk = false;
+    flush();
   }
 }
 /* Tulisan untuk mengembalikan stok yang pernah diambil pesanan ini */
@@ -107,11 +113,31 @@ function batalkan(id) {
     });
   save([w, ...stok], `${o.no} dibatalkan, stoknya dikembalikan`);
 }
+/* Ongkir mengikuti berat baru dengan tarif per kg yang sama. Admin tetap bisa mengubah angkanya */
+function kgUbah(o) {
+  const it = (o.items || []).map((x, n) => [
+    S.catalog[x.id]?.berat,
+    Math.max(0, Math.floor(+$(`[data-ubq="${n}"]`)?.value || 0)),
+  ]);
+  if (!(o.kirim?.kg > 0) || !(o.kirim.ongkir > 0) || !it.length || it.some((x) => !x[0])) return 0;
+  const k = tokoKini().kirim,
+    g = it.reduce((a, x) => a + x[0] * x[1], 0);
+  return g ? kgTagih(g + k.kemas, k.tol) : 0;
+}
+document.addEventListener("input", (e) => {
+  if (!("ubq" in e.target.dataset)) return;
+  const o = S.orders[$("#fub")?.dataset.id],
+    kg = o && kgUbah(o);
+  if (!kg) return;
+  $("#ub-o").value = Math.round((o.kirim.ongkir / o.kirim.kg) * kg);
+  $("#ub-kg").textContent =
+    kg === +o.kirim.kg ? "" : `Berat menjadi ${kg} kg, ongkir disesuaikan. Cek lagi ke kurir.`;
+});
 const tglIsi = (t) => new Date(t).toLocaleDateString("sv-SE");
 function formUbah(id) {
   const i = ord(id);
   show(
-    `<form id="fub" data-id="${esc(id)}"><h2 id="dT">Ubah pesanan ${esc(i.no)}</h2><div class="f"><label>Nama pembeli<input id="ub-c" required maxlength="100" value="${esc(i.c)}"></label><label>Nomor WhatsApp<input id="ub-t" inputmode="tel" maxlength="20" value="${esc(i.tel || "")}"></label><label>Target selesai<input id="ub-b" type="date" required value="${tglIsi(i.by)}"></label>${i.kirim ? `<label>Ongkir (Rp)<input id="ub-o" type="number" min="0" value="${esc(i.kirim.ongkir || 0)}"></label><label class="w">Alamat kirim<input id="ub-a" maxlength="400" value="${esc(i.kirim.alamat || "")}"></label>` : ""}${
+    `<form id="fub" data-id="${esc(id)}"><h2 id="dT">Ubah pesanan ${esc(i.no)}</h2><div class="f"><label>Nama pembeli<input id="ub-c" required maxlength="100" value="${esc(i.c)}"></label><label>Nomor WhatsApp<input id="ub-t" inputmode="tel" maxlength="20" value="${esc(i.tel || "")}"></label><label>Target selesai<input id="ub-b" type="date" required value="${tglIsi(i.by)}"></label>${i.kirim ? `<label>Ongkir (Rp)<input id="ub-o" type="number" min="0" value="${esc(i.kirim.ongkir || 0)}"><small id="ub-kg" role="status"></small></label><label class="w">Alamat kirim<input id="ub-a" maxlength="400" value="${esc(i.kirim.alamat || "")}"></label>` : ""}${
       i.items?.length
         ? i.items
             .map(
@@ -173,6 +199,7 @@ function simpanUbah(id) {
     o.price = Math.max(1, Math.round(+$("#ub-p").value));
   }
   if (o.kirim) {
+    o.kirim.kg = kgUbah(S.orders[id]) || o.kirim.kg;
     o.kirim.ongkir = Math.max(0, Math.round(+$("#ub-o").value || 0));
     o.kirim.alamat = $("#ub-a").value.trim();
   }

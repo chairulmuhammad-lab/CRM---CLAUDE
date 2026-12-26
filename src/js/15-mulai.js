@@ -58,6 +58,8 @@ async function boot() {
         localStorage.setItem("crm", "1");
       } catch {}
       draw();
+      pulihkan();
+      lanjutTunda();
     }
   };
   const err = () => {
@@ -117,6 +119,7 @@ const start = (d) => {
         Object.assign(F, x.F);
         Object.assign(U, x.U);
         if (x.KS) KS = x.KS;
+        LAYAR = x;
         if (x.h && !location.hash) history.replaceState(null, "", x.h);
       }
     } catch {}

@@ -97,3 +97,16 @@ def test_kurir_tanpa_tarif_tidak_bisa_dibayar(buka, toko_html):
     assert "belum tersedia" in q.inner_text("#kr-tar") and q.is_visible("#kr-tanya")
     q.click('[data-lanjut="3"]')
     assert not q.is_visible("#co-wa")
+
+
+def test_pesan_galat_menyebut_isian_yang_kosong(buka, toko_html):
+    q = buka(toko_html())
+    tambah(q, "hv")
+    q.click("[data-keranjang] >> nth=0")
+    q.click("#tk-go")
+    isi_pembeli(q)
+    q.click("[data-kr=jne]")
+    q.fill("#kr-kota", "kab. bone")
+    q.fill("#kr-det", "Jl. Uji 1")
+    q.click('[data-lanjut="3"]')
+    assert q.inner_text("#er2") == "Lengkapi dulu: kecamatan."

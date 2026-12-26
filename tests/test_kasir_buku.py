@@ -142,3 +142,58 @@ def test_pengembalian_dan_refund_masuk_buku(buka):
     ke(q, "buku")
     assert q.eval_on_selector_all(".a3 b", "e=>e.map(x=>x.textContent)") == ["Rp 200.000", "Rp 55.800", "Rp 144.200"]
     assert "Refund" in q.inner_text(".bk3")
+
+
+SETOR = """()=>{const D=window.__D,p='crm/data/catalog/nt';window.claude.use('db').then(d=>d.doc(p).set({...D[p],stok:D[p].stok-1}))}"""
+
+
+def isi_expense(q):
+    q.fill("#ke-n", "300000")
+    q.select_option("#ke-b", "catalog/hv")
+    q.fill("#ke-q", "6")
+    q.fill("#ke-c", "Belanja HVS")
+
+
+def test_expense_tidak_hilang_saat_orang_lain_menyimpan(buka):
+    """Kunci sedang dipegang admin lain, lalu perubahannya tiba sebelum giliran kita."""
+    q = buka_crm(buka, "#keluar")
+    isi_expense(q)
+    q.evaluate("window.__K={'crm/kunci':{h:'lain',t:Date.now()+1200}}")
+    q.click("#fkel button")
+    q.wait_for_timeout(300)
+    q.evaluate(SETOR)
+    q.wait_for_timeout(2500)
+    assert stok(q) == 31 and "Belanja HVS" in q.inner_text("#main")
+    assert q.input_value("#ke-n") == "" and q.input_value("#ke-c") == ""
+
+
+def test_isian_expense_tidak_terhapus_perubahan_orang_lain(buka):
+    q = buka_crm(buka, "#keluar")
+    isi_expense(q)
+    q.evaluate("document.activeElement.blur()")
+    q.evaluate(SETOR)
+    q.wait_for_timeout(400)
+    assert q.input_value("#ke-n") == "300000" and q.input_value("#ke-c") == "Belanja HVS"
+
+
+def test_halaman_terbuka_semalaman_pindah_hari(buka):
+    q = buka_crm(buka, "#buku")
+    kini = q.inner_text(".bkt strong")
+    q.evaluate("()=>{const R=Date,B=864e5;window.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+B)}static now(){return R.now()+B}};document.dispatchEvent(new Event('visibilitychange'))}")
+    q.wait_for_timeout(300)
+    assert q.inner_text(".bkt strong") != kini
+    q.click("[data-bg='-1']")
+    assert q.inner_text(".bkt strong") == kini
+
+
+def test_dashboard_mingguan_menghitung_kasir_dan_void_menyebut_catatan(buka):
+    q = buka_crm(buka)
+    for _ in range(2):
+        q.click("[data-kt2=hv]")
+        q.click("[data-kbayar=Cash]")
+        q.wait_for_timeout(300)
+    q.click("[data-kvoid] >> nth=0")
+    assert "1 rim Kertas HVS A4, Rp 72.000" in q.inner_text("#dlg")
+    q.click("#dlg [data-x]")
+    ke(q, "ringkasan")
+    assert q.evaluate("jt(144000)") in q.inner_text("#cv") if q.evaluate("typeof jt") != "undefined" else "0,14" in q.inner_text("#cv") or "144" in q.inner_text("#cv")

@@ -55,6 +55,15 @@ function kirimTk() {
     ? { ok: true, o: x.kg * kg, via: `${KURIR[TP.kr]} ${x.lay}`, x, L, kg, g }
     : { ok: m > 0, o: m, via: KURIR[TP.kr], L, kg, g, man: true };
 }
+const kurangAlamat = () =>
+  [
+    ["kota", "kota atau kabupaten"],
+    ["kec", "kecamatan"],
+    ["det", "alamat lengkap"],
+  ]
+    .filter(([k]) => !String(TB[k] || "").trim())
+    .map((x) => x[1])
+    .join(", ");
 const alamatOk = () => TP.kr === "ambil" || [TB.det, TB.kec, TB.kota].every((x) => String(x || "").trim());
 const acak = (n) => {
   const a = new Uint32Array(1);
@@ -220,7 +229,7 @@ const kurang = (n) =>
     : n === 2
       ? [
           !TP.kr && "pilihan pengiriman",
-          TP.kr && !alamatOk() && "alamat lengkap",
+          TP.kr && !alamatOk() && kurangAlamat(),
           TP.kr && alamatOk() && !kirimTk().ok && "ongkir",
         ].filter(Boolean)
       : [];
@@ -327,7 +336,7 @@ function csum() {
       !TB.nama.trim() && "nama",
       !telOk(TB.tel) && "nomor WhatsApp yang benar, misalnya 081234567890",
       !TP.kr && "pilihan pengiriman",
-      TP.kr && !alamatOk() && "alamat lengkap",
+      TP.kr && !alamatOk() && kurangAlamat(),
       TP.kr && alamatOk() && !h.r.ok && "ongkir",
       !TP.m && "metode pembayaran",
       TP.m && !punya(TP.m) && "pembayaran toko, karena rekeningnya belum dipasang",

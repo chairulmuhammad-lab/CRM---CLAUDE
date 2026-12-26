@@ -179,6 +179,7 @@ function simpanKeluar() {
   }
   d.s.push(x);
   document.activeElement?.blur();
+  $("#fkel").reset();
   save([["keluar", b, d], ...w], "");
   toast(`${rp(n)} keluar untuk ${k}${x.st ? `, stok ${x.st[3]} bertambah ${nf(q)}` : ""}`);
 }
@@ -403,6 +404,7 @@ const teksTutup = (r) => {
   if (r.j !== "day")
     for (const x of c.beda) B.push(`- ${tgl(tHari(x.h))}: kas ${beda(x.n)}${x.ct ? `, ${x.ct}` : ""}`);
   if (c.setor) B.push(`Cash deposit: ${rp(c.setor)}`);
+  if (r.j === "day" && c.setor && !c.akhir.basi) B.push(`Sisa di laci: ${rp(c.akhir.x.hit - c.setor)}`);
   return `\n\n*Daily closing*\n${B.join("\n")}`;
 };
 const teksOpname = (r) => {
@@ -453,7 +455,7 @@ V.buku = () => {
      : ""
  }
  <section><h2>Top products</h2>${r.laku.map((x) => `<div class="bb"><span>${esc(x.n)}<small> ${nf(x.q)} ${esc(x.u)}</small></span><span class="num">${rp(x.t)}</span></div>`).join("") || '<p class="ksg">Belum ada barang terjual.</p>'}</section>
- ${BK.j === "day" ? `<section><h2>Transactions</h2>${r.L.map((x) => `<div class="bb"><span>${esc(x.j)}<small> ${esc(x.k)}, ${esc(x.m)}</small></span><span class="num">${x.n < 0 ? "−" : ""}${rp(Math.abs(x.n))}</span></div>`).join("") || '<p class="ksg">Belum ada transaksi.</p>'}</section>` : ""}
+ ${BK.j === "day" ? `<section><h2>Transactions</h2>${r.L.map((x) => `<div class="bb"><span>${esc(x.j)}<small> ${esc([x.k, x.m].filter(Boolean).join(", "))}</small></span><span class="num">${x.n < 0 ? "−" : ""}${rp(Math.abs(x.n))}</span></div>`).join("") || '<p class="ksg">Belum ada transaksi.</p>'}</section>` : ""}
  ${set("PCL WhatsApp", "Dipakai tombol Kirim ke PCL. Pesannya tetap Anda yang mengirim.", `<div class="f"><label>Nomor WhatsApp PCL<input id="g-bos" data-c="bos" inputmode="tel" maxlength="20" placeholder="08…" value="${esc(cfg().bos || "")}"></label></div>`)}`
   );
 };
@@ -523,9 +525,17 @@ document.addEventListener("click", (e) => {
     );
   if (d.kbayar) aman(() => kjual(d.kbayar), b, ["catalog", "papers", "kasir"]);
   if (d.kvoid || d.evoid) {
-    const kas = !!d.kvoid;
+    const kas = !!d.kvoid,
+      x = (kas ? Object.values(S.kasir) : [S.keluar[d.b] || {}])
+        .flatMap((y) => y.s || [])
+        .find((y) => y.id === (d.kvoid || d.evoid)),
+      ini = x
+        ? kas
+          ? `${x.it.map((i) => `${nf(i.q)} ${i.u || "×"} ${i.n}`).join(", ")}, ${rp(x.tot)}`
+          : `${x.k}${x.ct ? `, ${x.ct}` : ""}, ${rp(x.n)}`
+        : "";
     show(
-      `<h2 id="dT">Batalkan catatan ini?</h2><p style="margin:10px 0">Catatannya tetap tersimpan dengan tanda Void dan tidak dihitung di Bookkeeping.${kas ? " Stoknya dikembalikan." : " Stok yang masuk lewat catatan ini dikurangi lagi."}</p><div class="act"><button ${kas ? `data-kvoidya="${esc(d.kvoid)}"` : `data-evoidya="${esc(d.evoid)}" data-b="${esc(d.b)}"`}>Void</button><button class="o" data-x>Tutup</button></div>`,
+      `<h2 id="dT">Batalkan catatan ini?</h2><p style="margin:10px 0"><strong>${esc(ini)}</strong></p><p style="margin:10px 0">Catatannya tetap tersimpan dengan tanda Void dan tidak dihitung di Bookkeeping.${kas ? " Stoknya dikembalikan." : " Stok yang masuk lewat catatan ini dikurangi lagi."}</p><div class="act"><button ${kas ? `data-kvoidya="${esc(d.kvoid)}"` : `data-evoidya="${esc(d.evoid)}" data-b="${esc(d.b)}"`}>Void</button><button class="o" data-x>Tutup</button></div>`,
     );
   }
   if (d.kvoidya) aman(() => kvoid(d.kvoidya), b, ["catalog", "papers", "kasir"]);

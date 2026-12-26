@@ -81,8 +81,9 @@ const V = {
       ].map(([n, f]) => [n, o.filter(f).reduce((a, i) => a + left(i), 0)]),
       mx = Math.max(1, ...B.map((b) => b[1]));
     const pays = all.flatMap((i) => i.pays || []),
+      masuk = arus(0, Infinity).filter((p) => p.n > 0),
       wk = [7, 6, 5, 4, 3, 2, 1, 0].map((k) =>
-        pays.filter((p) => Math.floor(gap(p.t) / 7) === k).reduce((a, p) => a + p.n, 0),
+        masuk.filter((p) => Math.floor(gap(p.t) / 7) === k).reduce((a, p) => a + p.n, 0),
       ),
       wm = Math.max(1, ...wk);
     const F4 = [

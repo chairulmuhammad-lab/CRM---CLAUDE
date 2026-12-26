@@ -264,3 +264,76 @@ const lama=window.claude.use;window.claude.use=async n=>{const x=await lama(n);i
     assert sorted(o["no"][-3:] for o in pes) == ["001", "002"]
     assert D["crm/data/catalog/hv"]["stok"] == 21
     c.close()
+
+
+def test_stok_tertunda_tetap_terbit_setelah_halaman_dimuat_ulang(buka):
+    d = dokumen_awal()
+    d["crm/data/catalog/hv"]["stok"] = 20
+    q = buka(dok=d, user=ADMIN, hash="#wa")
+    catat(q)
+    q.reload()
+    q.wait_for_timeout(500)
+    q.wait_for_function("window.__terbit.length===1", timeout=13000)
+    b = buka(dok=d, user=ADMIN, hash="#wa")
+    b.wait_for_timeout(10500)
+    assert b.evaluate("window.__terbit.length") == 0
+
+
+def test_dua_perintah_beruntun_saat_lambat(buka):
+    q = crm(buka, "#kasir")
+    q.click("[data-kt2=hv]")
+    q.evaluate("window.__K={'crm/kunci':{h:'lain',t:Date.now()+900}}")
+    q.evaluate("()=>{const b=document.querySelector('[data-kbayar=Cash]');b.click();b.click()}")
+    q.evaluate("location.hash='keluar'")
+    q.fill("#ke-n", "5000")
+    q.select_option("#ke-k", "Transport")
+    q.click("#fkel button")
+    q.wait_for_timeout(3500)
+    D = q.evaluate("window.__D")
+    jual = [v for k, v in D.items() if k.startswith("crm/data/kasir/")]
+    keluar = [v for k, v in D.items() if k.startswith("crm/data/keluar/")]
+    assert len(jual) == 1 and len(jual[0]["s"]) == 1 and len(keluar) == 1 and len(keluar[0]["s"]) == 1
+
+
+def test_muat_ulang_saat_menyimpan_tidak_menghilangkan_isian(buka):
+    q = crm(buka, "#kasir")
+    q.click("[data-kt2=hv]")
+    q.evaluate("window.__K={'crm/kunci':{h:'lain',t:Date.now()+5000}}")
+    q.click("[data-kbayar=Cash]")
+    q.reload()
+    q.wait_for_timeout(500)
+    assert "tekan sekali lagi" in q.inner_text("#toast") and "Rp 72.000" in q.inner_text("#kto")
+    q.click("[data-kbayar=Cash]")
+    q.wait_for_timeout(400)
+    assert stok(q) == 24
+    q.evaluate("location.hash='keluar'")
+    q.fill("#ke-n", "5000")
+    q.select_option("#ke-k", "Transport")
+    q.fill("#ke-c", "Parkir")
+    q.reload()
+    q.wait_for_timeout(500)
+    assert (q.input_value("#ke-n"), q.input_value("#ke-k"), q.input_value("#ke-c")) == ("5000", "Transport", "Parkir")
+
+
+def test_toko_tidak_terbit_saat_ada_yang_menyimpan(buka):
+    q = crm(buka)
+    catat(q)
+    q.evaluate("window.__K['crm/kunci']={h:'lain',t:Date.now()+12000}")
+    q.wait_for_timeout(10500)
+    assert q.evaluate("window.__terbit.length") == 0
+    q.wait_for_function("window.__terbit.length===1", timeout=8000)
+
+
+def test_ongkir_ikut_berat_saat_jumlah_diubah(buka):
+    q = crm(buka)
+    catat(q, PESAN.replace("Pengiriman: Ambil di toko", "Pengiriman: JNE REG\nBerat: 5 kg\nOngkir: Rp 100.000\nAlamat: Jl. Uji").replace("144.200", "244.200"))
+    q.evaluate("location.hash='pesanan'")
+    q.wait_for_timeout(200)
+    q.click(".job [data-inv]")
+    q.click("[data-ubahp]")
+    q.fill('[data-ubq="0"]', "4")
+    assert q.input_value("#ub-o") == "200000" and "10 kg" in q.inner_text("#ub-kg")
+    q.click("#fub button >> nth=0")
+    q.wait_for_timeout(400)
+    o = dok_pesanan(q)[0]
+    assert o["total"] == 4 * 72000 + 200000 + 200 and o["kirim"]["kg"] == 10
