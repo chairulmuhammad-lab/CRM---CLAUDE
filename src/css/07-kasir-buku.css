@@ -327,3 +327,9 @@
     display: flex;
   }
 }
+/* Satuan diberi lebar tetap supaya kotak jumlahnya sejajar */
+#app .sk small {
+  flex: none;
+  width: 54px;
+  text-align: left;
+}

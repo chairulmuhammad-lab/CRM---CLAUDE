@@ -822,3 +822,10 @@ Produk asli >> Real products
 Ganti produk contoh dengan produk, harga, dan stok Anda >> Replace sample products with your own products, prices, and stock
 Kertas untuk produk yang dicetak dari stok kertas >> Paper for products printed from paper stock
 Tujuan laporan dari Bookkeeping >> Where Bookkeeping reports are sent
+Acuan: {} >> Reference: {}
+{} produk masih asumsi. Ubah yang tidak sesuai, lalu setujui sisanya sekaligus. >> {} products are still assumptions. Change what is wrong, then approve the rest at once.
+Semua sudah benar >> All correct
+Pakai semua produk ini? >> Use all these products?
+{} produk akan dijual dengan harga dan stok yang tertulis sekarang. Setelah itu tekan Perbarui toko supaya tanda contoh hilang. >> {} products will be sold at the prices and stock shown now. Then press Update shop to remove the sample notice.
+Pakai semua >> Use all
+Semua produk disetujui. Tekan Perbarui toko >> All products approved. Press Update shop

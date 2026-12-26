@@ -95,3 +95,16 @@ def test_nama_diubah_sekali_untuk_crm_dan_toko(buka):
     q.wait_for_timeout(JEDA)
     data = data_terbit(q.evaluate("window.__terbit.at(-1)"))
     assert data["usaha"] == "Nama Baru" and data["bank"] == ""
+
+
+def test_setujui_semua_produk_asumsi(buka):
+    from conftest import dokumen_awal
+
+    q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#katalog")
+    assert "5 produk masih asumsi" in q.inner_text("#main")
+    q.click("[data-sah]")
+    q.click("[data-sahya]")
+    q.wait_for_timeout(400)
+    D = q.evaluate("window.__D")
+    assert not any(v.get("contoh") for k, v in D.items() if k.startswith("crm/data/catalog/"))
+    assert "masih asumsi" not in q.inner_text("#main")

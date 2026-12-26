@@ -80,3 +80,10 @@ def test_mulai_dari_dashboard(buka):
     q.click('#main [data-go="kasir"]')
     q.wait_for_timeout(200)
     assert q.inner_text("#main h1") == "Cashier"
+
+
+def test_kotak_jumlah_stok_sejajar(buka):
+    for lebar in (1366, 375):
+        q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#stok", lebar=lebar)
+        kiri = q.evaluate("[...document.querySelectorAll('.sk input')].map(e=>Math.round(e.getBoundingClientRect().left))")
+        assert len(kiri) >= 3 and len(set(kiri)) == 1, kiri

@@ -252,6 +252,24 @@ document.addEventListener("click", (e) => {
     dlg.close();
     save([["catalog", d.hkat, null]], "Produk dihapus");
   }
+  if ("sah" in d)
+    show(
+      `<h2 id="dT">Pakai semua produk ini?</h2><p style="margin:10px 0">${kat().filter((k) => k.contoh).length} produk akan dijual dengan harga dan stok yang tertulis sekarang. Setelah itu tekan Perbarui toko supaya tanda contoh hilang.</p><div class="act"><button data-sahya>Pakai semua</button><button class="o" data-x>Tutup</button></div>`,
+    );
+  if ("sahya" in d)
+    aman(() => {
+      dlg.close();
+      save(
+        kat()
+          .filter((k) => k.contoh)
+          .map(({ id }) => {
+            const k = { ...clone(S.catalog[id]), contoh: false };
+            delete k.acuan;
+            return ["catalog", id, k];
+          }),
+        "Semua produk disetujui. Tekan Perbarui toko",
+      );
+    }, b);
   if ("pesan" in d) formPesan();
   if (d.ref) {
     const i = ord(d.ref);

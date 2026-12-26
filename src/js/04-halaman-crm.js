@@ -270,6 +270,7 @@ const V = {
         `<button data-taut class="o">Salin tautan toko</button><button data-go="toko" class="o">Lihat toko</button><button data-kat="">Tambah produk</button>`,
       ) +
       `${un ? "" : '<p class="cat">Nomor WhatsApp toko belum diisi, jadi pembeli tidak bisa mengirim pesanan. <a href="#katalog" data-ke="g-wa">Isi sekarang</a></p>'}
+ ${K.some((k) => k.contoh) ? `<p class="cat">${K.filter((k) => k.contoh).length} produk masih asumsi. Ubah yang tidak sesuai, lalu setujui sisanya sekaligus. <button class="o" data-sah>Semua sudah benar</button></p>` : ""}
  <section>${
    K.length
      ? `<table class="stack kt"><thead><tr><th>Product</th><th class="ka">Price</th><th>Stock</th><th>Availability</th><th><span class="sr">Tindakan</span></th></tr></thead><tbody>${K.map(
@@ -277,7 +278,7 @@ const V = {
            const z = sisa(k),
              id = esc(k.id),
              p = { ...k, min: mn(k), sisa: z };
-           return `<tr><td data-l="Product"><span class="tb">${pic(k)}<span><strong>${esc(k.n)}</strong><small>${esc(k.sku)}${k.contoh ? ", contoh" : ""}, ${k.berat ? nf(k.berat) + " g" : "berat belum diisi"}</small></span></span></td><td data-l="Price" class="ka num"><span>${rp(k.price)}<br><small>per ${esc(k.u)}</small></span></td><td data-l="Stock">${k.tipe === "kertas" ? `<span>${nf(S.papers[k.pap]?.s || 0)} plano<br><small>${esc(S.papers[k.pap]?.n || "")}</small></span>` : k.tipe === "bebas" ? "<span>Tanpa stok</span>" : `<span class="sk"><input class="sm" type="number" min="0" id="gs-${id}" data-ks="${id}" value="${z}" aria-label="Stok ${esc(k.n)}"><small>${esc(k.u)}</small></span>`}</td><td data-l="Availability"><span class="st ${ada(p) ? "" : "x"}">${esc(teksSisa(p))}</span></td><td class="a"><button class="o" data-kat="${id}" aria-label="Ubah ${esc(k.n)}">Ubah</button></td></tr>`;
+           return `<tr><td data-l="Product"><span class="tb">${pic(k)}<span><strong>${esc(k.n)}</strong><small>${esc(k.sku)}${k.contoh ? ", contoh" : ""}, ${k.berat ? nf(k.berat) + " g" : "berat belum diisi"}</small>${k.contoh && k.acuan ? `<small>Acuan: ${esc(k.acuan)}</small>` : ""}</span></span></td><td data-l="Price" class="ka num"><span>${rp(k.price)}<br><small>per ${esc(k.u)}</small></span></td><td data-l="Stock">${k.tipe === "kertas" ? `<span>${nf(S.papers[k.pap]?.s || 0)} plano<br><small>${esc(S.papers[k.pap]?.n || "")}</small></span>` : k.tipe === "bebas" ? "<span>Tanpa stok</span>" : `<span class="sk"><input class="sm" type="number" min="0" id="gs-${id}" data-ks="${id}" value="${z}" aria-label="Stok ${esc(k.n)}"><small>${esc(k.u)}</small></span>`}</td><td data-l="Availability"><span class="st ${ada(p) ? "" : "x"}">${esc(teksSisa(p))}</span></td><td class="a"><button class="o" data-kat="${id}" aria-label="Ubah ${esc(k.n)}">Ubah</button></td></tr>`;
          },
        ).join("")}</tbody></table>`
      : "<p>Belum ada produk. Tekan Tambah produk untuk memulai.</p>"
