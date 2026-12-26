@@ -437,7 +437,7 @@ V.buku = () => {
     top(
       "Bookkeeping",
       "Dihitung sendiri dari Cashier, Orders, dan Expenses.",
-      `<button data-kbos>Kirim ke bos</button><button class="o" data-bunduh>Unduh untuk Excel</button>`,
+      `<button data-kbos>Kirim ke PCL</button><button class="o" data-bunduh>Unduh untuk Excel</button>`,
     ) +
     `<div class="bkh"><div class="tabs">${Object.entries(JANGKA)
       .map(([k, n]) => `<button data-bj="${k}" aria-pressed="${BK.j === k}">${n}</button>`)
@@ -454,7 +454,7 @@ V.buku = () => {
  }
  <section><h2>Top products</h2>${r.laku.map((x) => `<div class="bb"><span>${esc(x.n)}<small> ${nf(x.q)} ${esc(x.u)}</small></span><span class="num">${rp(x.t)}</span></div>`).join("") || '<p class="ksg">Belum ada barang terjual.</p>'}</section>
  ${BK.j === "day" ? `<section><h2>Transactions</h2>${r.L.map((x) => `<div class="bb"><span>${esc(x.j)}<small> ${esc(x.k)}, ${esc(x.m)}</small></span><span class="num">${x.n < 0 ? "−" : ""}${rp(Math.abs(x.n))}</span></div>`).join("") || '<p class="ksg">Belum ada transaksi.</p>'}</section>` : ""}
- ${set("Boss WhatsApp", "Dipakai tombol Kirim ke bos. Pesannya tetap Anda yang mengirim.", `<div class="f"><label>Nomor WhatsApp bos<input id="g-bos" data-c="bos" inputmode="tel" maxlength="20" placeholder="08…" value="${esc(cfg().bos || "")}"></label></div>`)}`
+ ${set("PCL WhatsApp", "Dipakai tombol Kirim ke PCL. Pesannya tetap Anda yang mengirim.", `<div class="f"><label>Nomor WhatsApp PCL<input id="g-bos" data-c="bos" inputmode="tel" maxlength="20" placeholder="08…" value="${esc(cfg().bos || "")}"></label></div>`)}`
   );
 };
 function bukuCsv() {
@@ -552,7 +552,7 @@ document.addEventListener("click", (e) => {
       cfg().bos,
       "",
       "",
-      cfg().bos ? "" : "Isi nomor bos di bagian bawah halaman Bookkeeping supaya bisa langsung dikirim.",
+      cfg().bos ? "" : "Isi nomor PCL di bagian bawah halaman Bookkeeping supaya bisa langsung dikirim.",
     );
   }
   if ("bunduh" in d) unduh("buku");

@@ -282,20 +282,20 @@ Catatannya tetap tersimpan dengan tanda Void dan tidak dihitung di Bookkeeping. 
 Catatannya tetap tersimpan dengan tanda Void dan tidak dihitung di Bookkeeping. Stok yang masuk lewat catatan ini dikurangi lagi. >> The record is kept, marked Void, and left out of Bookkeeping. Stock added by it is taken back out.
 # Bookkeeping, closing, stock count
 Dihitung sendiri dari Cashier, Orders, dan Expenses. >> Worked out from Cashier, Orders, and Expenses.
-Kirim ke bos >> Send to boss
+Kirim ke PCL >> Send to PCL
 Belum ada uang masuk. >> No cash in yet.
 Belum ada uang keluar. >> No cash out yet.
 Belum ada barang terjual. >> Nothing sold yet.
 Belum ada transaksi. >> No transactions yet.
 {} sampai {} >> {} to {}
-Dipakai tombol Kirim ke bos. Pesannya tetap Anda yang mengirim. >> Used by the Send to boss button. You still send the message yourself.
-Nomor WhatsApp bos >> Boss's WhatsApp number
+Dipakai tombol Kirim ke PCL. Pesannya tetap Anda yang mengirim. >> Used by the Send to PCL button. You still send the message yourself.
+Nomor WhatsApp PCL >> PCL's WhatsApp number
 {} penerimaan >> {} receipts
 {} pengeluaran >> {} payments
 Selisih uang, belum tentu laba >> Cash difference, not necessarily profit
 Sebelumnya >> Previous
 Berikutnya >> Next
-Isi nomor bos di bagian bawah halaman Bookkeeping supaya bisa langsung dikirim. >> Add the boss's number at the bottom of Bookkeeping to send it directly.
+Isi nomor PCL di bagian bawah halaman Bookkeeping supaya bisa langsung dikirim. >> Add PCL's number at the bottom of Bookkeeping to send it directly.
 Belum closing >> Not closed
 Semua hari sudah closing dan kasnya cocok. >> Every day is closed and the cash matches.
 {} dari {} hari >> {} of {} days
@@ -313,8 +313,8 @@ Ada {} yang cara bayarnya tidak tercatat dan tidak dihitung di laci. >> {} has n
 Seharusnya di laci >> Expected in drawer
 Uang yang dihitung (Rp) >> Cash counted (Rp)
 Penyebab selisih >> Reason for the difference
-Cash deposit adalah uang yang diambil dari laci untuk bos atau bank. Cocokkan juga dengan mutasi: Transfer {}, QRIS {}. {} >> A cash deposit is money taken from the drawer for the boss or the bank. Also check your bank statement: Transfer {}, QRIS {}. {}
-Cash deposit adalah uang yang diambil dari laci untuk bos atau bank. Cocokkan juga dengan mutasi: Transfer {}, QRIS {}. >> A cash deposit is money taken from the drawer for the boss or the bank. Also check your bank statement: Transfer {}, QRIS {}.
+Cash deposit adalah uang yang diambil dari laci untuk PCL atau bank. Cocokkan juga dengan mutasi: Transfer {}, QRIS {}. {} >> A cash deposit is money taken from the drawer for PCL or the bank. Also check your bank statement: Transfer {}, QRIS {}. {}
+Cash deposit adalah uang yang diambil dari laci untuk PCL atau bank. Cocokkan juga dengan mutasi: Transfer {}, QRIS {}. >> A cash deposit is money taken from the drawer for PCL or the bank. Also check your bank statement: Transfer {}, QRIS {}.
 Simpan closing >> Save closing
 Ada transaksi baru saat Anda menghitung. Angkanya sudah diperbarui, periksa lagi. >> A new transaction came in while you were counting. The figures are updated, please check again.
 Setoran lebih besar dari uang yang dihitung. >> The deposit is larger than the cash counted.

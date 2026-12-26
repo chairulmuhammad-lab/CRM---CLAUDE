@@ -36,7 +36,7 @@ function formTutup(h, isi = {}) {
  <div class="bb"><span>Cash in</span><span class="num">${rp(l.masuk)}</span></div><div class="bb"><span>Cash out</span><span class="num">−${rp(l.keluar)}</span></div><div class="bb"><strong>Seharusnya di laci</strong><strong class="num" id="tu-e"></strong></div>
  <div class="f" style="margin-top:16px"><label>Uang yang dihitung (Rp)<input id="tu-h" type="number" inputmode="numeric" min="0" required value="${isi.hit ?? ""}"></label><label>Cash deposit (Rp)<input id="tu-s" type="number" inputmode="numeric" min="0" value="${isi.setor ?? ""}"></label></div><p class="tot" id="tu-b" role="status"></p>
  <label id="tu-cl">Penyebab selisih<input id="tu-c" maxlength="160" value="${esc(isi.ct || "")}"></label>
- <small>Cash deposit adalah uang yang diambil dari laci untuk bos atau bank. Cocokkan juga dengan mutasi: Transfer ${rp(l.transfer)}, QRIS ${rp(l.qris)}.${l.tanya ? ` Ada ${rp(l.tanya)} yang cara bayarnya tidak tercatat dan tidak dihitung di laci.` : ""}</small>
+ <small>Cash deposit adalah uang yang diambil dari laci untuk PCL atau bank. Cocokkan juga dengan mutasi: Transfer ${rp(l.transfer)}, QRIS ${rp(l.qris)}.${l.tanya ? ` Ada ${rp(l.tanya)} yang cara bayarnya tidak tercatat dan tidak dihitung di laci.` : ""}</small>
  <div class="act"><button>Simpan closing</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
   );
   tutupHitung();

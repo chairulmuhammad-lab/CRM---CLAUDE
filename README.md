@@ -23,7 +23,7 @@ Berkas digabung menurut nomor urut ke dalam satu blok kode, jadi fungsi di satu 
 | `03-penyimpanan` | Simpan, urungkan, sinkron antarperangkat |
 | `04-halaman-crm` | Isi setiap menu CRM |
 | `05-tabel-dan-hitungan` | Tabel tagihan dan kontak, hitungan plano dan harga |
-| `05a-kasir-buku` | Cashier, Expenses, Bookkeeping, dan laporan untuk bos |
+| `05a-kasir-buku` | Cashier, Expenses, Bookkeeping, dan laporan untuk PCL |
 | `05b-closing-opname` | Daily closing dan Stock count |
 | `06-gambar-produk` | Ilustrasi produk yang bergerak |
 | `07-stok` | Sisa stok dan pengurangan stok per pesanan |
