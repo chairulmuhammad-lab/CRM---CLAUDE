@@ -122,14 +122,14 @@ function kjual(m) {
     `${rp(h.t)} masuk, ${m}${kembali}${pk.kurang.length ? `. Stok tercatat kurang ${pk.kurang.join(", ")}` : ""}`,
   );
 }
-function kvoid(id) {
+function kvoid(id, a) {
   const hr = hariIsi(Date.now()),
     d = clone(S.kasir[hr] || { s: [] }),
     x = d.s.find((x) => x.id === id);
   if (dlg.open) dlg.close();
   if (!x || x.batal) return;
   const w = kembali({ stok: x.stok });
-  x.batal = Date.now();
+  Object.assign(x, a, { batal: Date.now() });
   save([["kasir", hr, d], ...w], "");
   if (w.length) stokAuto(60000);
   toast("Penjualan dibatalkan, stoknya dikembalikan");
@@ -464,6 +464,7 @@ V.buku = () => {
      ? `<section><h2>${BK.j === "year" ? "By month" : "By day"}</h2><table class="stack"><thead><tr><th>Period</th><th class="ka">Cash in</th><th class="ka">Cash out</th><th class="ka">Net cash</th></tr></thead><tbody>${r.bagi.map((x) => `<tr><td data-l="Period"><button class="tx" data-bke="${x.t}">${esc(x.n)}</button></td><td data-l="Cash in" class="ka num">${rp(x.i)}</td><td data-l="Cash out" class="ka num">${rp(x.o)}</td><td data-l="Net cash" class="ka num">${x.i < x.o ? "−" : ""}${rp(Math.abs(x.i - x.o))}</td></tr>`).join("")}</tbody></table></section>`
      : ""
  }
+ ${batalKartu(r)}
  <section><h2>Top products</h2>${r.laku.map((x) => `<div class="bb"><span>${esc(x.n)}<small> ${nf(x.q)} ${esc(x.u)}</small></span><span class="num">${rp(x.t)}</span></div>`).join("") || '<p class="ksg">Belum ada barang terjual.</p>'}</section>
  ${BK.j === "day" ? `<section><h2>Transactions</h2>${r.L.map((x) => `<div class="bb"><span>${esc(x.j)}<small> ${esc([x.k, x.m].filter(Boolean).join(", "))}</small></span><span class="num">${x.n < 0 ? "−" : ""}${rp(Math.abs(x.n))}</span></div>`).join("") || '<p class="ksg">Belum ada transaksi.</p>'}</section>` : ""}
  ${set("PCL WhatsApp", "Dipakai tombol Kirim ke PCL. Pesannya tetap Anda yang mengirim.", `<div class="f"><label>Nomor WhatsApp PCL<input id="g-bos" data-c="bos" inputmode="tel" maxlength="20" placeholder="08…" value="${esc(cfg().bos || "")}"></label></div>`)}`
@@ -545,10 +546,13 @@ document.addEventListener("click", (e) => {
           : `${x.k}${x.ct ? `, ${x.ct}` : ""}, ${rp(x.n)}`
         : "";
     show(
-      `<h2 id="dT">Batalkan catatan ini?</h2><p style="margin:10px 0"><strong>${esc(ini)}</strong></p><p style="margin:10px 0">Catatannya tetap tersimpan dengan tanda Void dan tidak dihitung di Bookkeeping.${kas ? " Stoknya dikembalikan." : " Stok yang masuk lewat catatan ini dikurangi lagi."}</p><div class="act"><button ${kas ? `data-kvoidya="${esc(d.kvoid)}"` : `data-evoidya="${esc(d.evoid)}" data-b="${esc(d.b)}"`}>Void</button><button class="o" data-x>Tutup</button></div>`,
+      `<h2 id="dT">Batalkan catatan ini?</h2><p style="margin:10px 0"><strong>${esc(ini)}</strong></p><p style="margin:10px 0">Catatannya tetap tersimpan dengan tanda Void dan tidak dihitung di Bookkeeping.${kas ? " Stoknya dikembalikan." : " Stok yang masuk lewat catatan ini dikurangi lagi."}</p>${kas ? pilihAlasan() : ""}<div class="act"><button ${kas ? `data-kvoidya="${esc(d.kvoid)}"` : `data-evoidya="${esc(d.evoid)}" data-b="${esc(d.b)}"`}>Void</button><button class="o" data-x>Tutup</button></div>`,
     );
   }
-  if (d.kvoidya) aman(() => kvoid(d.kvoidya), b, ["catalog", "papers", "kasir"]);
+  if (d.kvoidya) {
+    const a = bacaAlasan();
+    if (a) aman(() => kvoid(d.kvoidya, a), b, ["catalog", "papers", "kasir"]);
+  }
   if (d.evoidya) aman(() => evoid(d.evoidya, d.b), b, ["catalog", "papers", "keluar"]);
   if (d.bj) {
     BK.j = d.bj;

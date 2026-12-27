@@ -58,7 +58,10 @@ document.addEventListener("click", (e) => {
   if (d.mundur) save([upd(d.mundur, (o) => (o.st = 3))], "Dikembalikan ke tahap Ready");
   if (d.ubahp) formUbah(d.ubahp);
   if (d.batal) batalDlg(d.batal);
-  if (d.batalya) aman(() => batalkan(d.batalya), b);
+  if (d.batalya) {
+    const a = bacaAlasan();
+    if (a) aman(() => batalkan(d.batalya, a), b);
+  }
   if (d.unduh) unduh(d.unduh);
   if ("drive" in d) eksporInvoice(b);
   if (d.in)

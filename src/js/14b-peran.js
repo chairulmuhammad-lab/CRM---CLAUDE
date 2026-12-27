@@ -12,7 +12,7 @@ const PERAN = {
     k: "Pembayaran, pengeluaran, dan pembukuan",
     menu: ["ringkasan", "wa", "tagihan", "keluar", "buku"],
     tanpa:
-      "[data-pesan],[data-desain],[data-next],[data-mundur],[data-ubahp],[data-batal],[data-in],[data-opname],[data-terbit],[data-kvoid]",
+      "[data-pesan],[data-desain],[data-next],[data-mundur],[data-ubahp],[data-batal],[data-in],[data-opname],[data-terbit],[data-kvoid],[data-alasan]",
   },
   pcl: {
     n: "PCL",

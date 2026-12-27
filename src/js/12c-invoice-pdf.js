@@ -81,12 +81,14 @@ const statusPdf = (i) =>
         : paid(i)
           ? "Dibayar sebagian"
           : "Belum dibayar";
-function invoicePdf(i) {
-  const KI = 48,
-    KA = 547,
-    H = [];
-  let o,
-    y = 0;
+const KI = 48,
+  KA = 547,
+  ABU = { c: 0.35 };
+/* Kertas A4 dengan kepala Pallontara. P.y adalah posisi tulis dari atas */
+function kertasPdf(judul, sub) {
+  const H = [],
+    P = { y: 132 };
+  let o;
   const n = (v) => (+v).toFixed(2),
     baru = () => H.push((o = [])),
     T = (x, yy, s, u = 10, { b, r, c = 0 } = {}) => {
@@ -99,46 +101,86 @@ function invoicePdf(i) {
       o.push(`${c} G ${t} w ${n(a)} ${n(842 - yy)} m ${n(z)} ${n(842 - yy)} l S`),
     blok = (x, s, u, w, ps) => {
       for (const l of barisPdf(s, u, ps?.b, w)) {
-        T(x, y, l, u, ps);
-        y += u * 1.45;
+        T(x, P.y, l, u, ps);
+        P.y += u * 1.45;
       }
     },
-    c = cfg(),
-    abu = { c: 0.35 },
-    tg = (t) => new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-  const lunas = !left(i) && i.pays?.length;
+    muat = (h) => {
+      if (P.y + h <= 775) return false;
+      baru();
+      P.y = 60;
+      return true;
+    },
+    selesai = (nm, kaki) => {
+      H.forEach((h, k) => {
+        o = h;
+        garis(790);
+        T(KI, 806, kaki, 9, ABU);
+        T(KA, 806, `Halaman ${k + 1} dari ${H.length}`, 9, { ...ABU, r: 1 });
+      });
+      const O = [
+        "<</Type/Catalog/Pages 2 0 R>>",
+        `<</Type/Pages/Count ${H.length}/Kids[${H.map((_, k) => `${6 + k * 2} 0 R`).join(" ")}]>>`,
+        "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>",
+        "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>",
+        `<</Title(${latin(nm).replace(/[\\()]/g, "\\$&")})/Producer(Pallontara CRM)>>`,
+        ...H.flatMap((h, k) => {
+          const s = h.join("\n");
+          return [
+            `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${7 + k * 2} 0 R>>`,
+            `<</Length ${s.length}>>\nstream\n${s}\nendstream`,
+          ];
+        }),
+      ];
+      let f = "%PDF-1.4\n";
+      const at = O.map((x, k) => {
+        const a = f.length;
+        f += `${k + 1} 0 obj\n${x}\nendobj\n`;
+        return a;
+      });
+      const xr = f.length;
+      f += `xref\n0 ${O.length + 1}\n0000000000 65535 f \n${at.map((a) => String(a).padStart(10, "0") + " 00000 n \n").join("")}trailer<</Size ${O.length + 1}/Root 1 0 R/Info 5 0 R>>\nstartxref\n${xr}\n%%EOF`;
+      return f;
+    };
   baru();
   o.push(`q 0 g 0.19 0 0 -0.19 ${KI} 800 cm ${LOGO_PDF} Q`);
   T(88, 66, nama(), 20, { b: 1 });
-  T(88, 81, "Percetakan dan kertas, Makassar", 10, abu);
-  T(KA, 66, "Invoice", 24, { b: 1, r: 1 });
-  T(KA, 81, i.no, 11, { r: 1 });
+  T(88, 81, "Percetakan dan kertas, Makassar", 10, ABU);
+  T(KA, 66, judul, 24, { b: 1, r: 1 });
+  T(KA, 81, sub, 11, { r: 1 });
   o.push(`0.98 0.882 0.129 rg ${KI} ${842 - 103} ${KA - KI} 3 re f`);
-  y = 132;
-  T(KI, y, "Kepada", 9, abu);
-  T(330, y, "Tanggal terbit", 9, abu);
-  T(KA, y, tg(i.made), 10, { r: 1 });
-  T(330, y + 18, i.batal ? "Dibatalkan" : lunas ? "Tanggal lunas" : "Batas pelunasan", 9, abu);
-  T(KA, y + 18, tg(i.batal || (lunas ? i.pays.at(-1).t : plus(i.made, TOL[1]))), 10, { r: 1 });
-  T(330, y + 36, "Status", 9, abu);
-  T(KA, y + 36, statusPdf(i), 10, { b: 1, r: 1 });
+  return { P, T, garis, blok, muat, baru, selesai };
+}
+function invoicePdf(i) {
+  const { P, T, garis, blok, baru, selesai } = kertasPdf("Invoice", i.no),
+    c = cfg(),
+    abu = ABU,
+    tg = (t) => new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }),
+    lunas = !left(i) && i.pays?.length;
+  T(KI, P.y, "Kepada", 9, abu);
+  T(330, P.y, "Tanggal terbit", 9, abu);
+  T(KA, P.y, tg(i.made), 10, { r: 1 });
+  T(330, P.y + 18, i.batal ? "Dibatalkan" : lunas ? "Tanggal lunas" : "Batas pelunasan", 9, abu);
+  T(KA, P.y + 18, tg(i.batal || (lunas ? i.pays.at(-1).t : plus(i.made, TOL[1]))), 10, { r: 1 });
+  T(330, P.y + 36, "Status", 9, abu);
+  T(KA, P.y + 36, statusPdf(i), 10, { b: 1, r: 1 });
   if (i.ref) {
-    T(330, y + 54, "Kode pesanan", 9, abu);
-    T(KA, y + 54, i.ref, 10, { r: 1 });
+    T(330, P.y + 54, "Kode pesanan", 9, abu);
+    T(KA, P.y + 54, i.ref, 10, { r: 1 });
   }
-  y += 17;
+  P.y += 17;
   blok(KI, i.c, 12, 250, { b: 1 });
   if (i.tel) blok(KI, "WhatsApp " + i.tel, 10, 250);
   if (i.kirim?.via)
     blok(KI, i.kirim.via + (dikirim(i) && i.kirim.alamat ? ": " + i.kirim.alamat : ""), 10, 250);
-  y = Math.max(y, 204) + 18;
+  P.y = Math.max(P.y, 204) + 18;
   const kepala = () => {
-    T(KI, y, "Barang", 9, abu);
-    T(350, y, "Jumlah", 9, { ...abu, r: 1 });
-    T(450, y, "Harga", 9, { ...abu, r: 1 });
-    T(KA, y, "Total", 9, { ...abu, r: 1 });
-    garis(y + 8, KI, KA, 0, 1);
-    y += 26;
+    T(KI, P.y, "Barang", 9, abu);
+    T(350, P.y, "Jumlah", 9, { ...abu, r: 1 });
+    T(450, P.y, "Harga", 9, { ...abu, r: 1 });
+    T(KA, P.y, "Total", 9, { ...abu, r: 1 });
+    garis(P.y + 8, KI, KA, 0, 1);
+    P.y += 26;
   };
   kepala();
   const harga = i.price ?? i.total,
@@ -154,20 +196,20 @@ function invoicePdf(i) {
   if (beda) I.push(["Penyesuaian harga", "", "", (beda < 0 ? "-" : "") + rp(Math.abs(beda))]);
   for (const [a, q, h, t] of I) {
     const L = barisPdf(a, 10, 0, 235);
-    if (y + L.length * 15 > 770) {
+    if (P.y + L.length * 15 > 770) {
       baru();
-      y = 60;
+      P.y = 60;
       kepala();
     }
-    T(350, y, q, 10, { r: 1 });
-    T(450, y, h, 10, { r: 1 });
-    T(KA, y, t, 10, { r: 1 });
+    T(350, P.y, q, 10, { r: 1 });
+    T(450, P.y, h, 10, { r: 1 });
+    T(KA, P.y, t, 10, { r: 1 });
     for (const l of L) {
-      T(KI, y, l);
-      y += 15;
+      T(KI, P.y, l);
+      P.y += 15;
     }
-    garis(y - 5);
-    y += 11;
+    garis(P.y - 5);
+    P.y += 11;
   }
   const J = [
     ["Subtotal", rp(harga)],
@@ -179,68 +221,42 @@ function invoicePdf(i) {
     ...(i.refund || []).map((p) => [`Dikembalikan ${tgl(p.t)}`, rp(p.n)]),
     [over(i) ? "Kelebihan bayar" : "Sisa tagihan", rp(over(i) || left(i)), 1],
   ];
-  if (y + J.length * 19 + 110 > 800) {
+  if (P.y + J.length * 19 + 110 > 800) {
     baru();
-    y = 60;
+    P.y = 60;
   }
-  y += 6;
-  const atas = y;
+  P.y += 6;
+  const atas = P.y;
   for (const [a, h, b] of J) {
-    if (b) garis(y - 13, 330, KA, 0, 0.8);
-    T(330, y, a, b ? 11 : 10, b ? { b } : abu);
-    T(KA, y, h, b ? 11 : 10, { b, r: 1 });
-    y += b ? 22 : 18;
+    if (b) garis(P.y - 13, 330, KA, 0, 0.8);
+    T(330, P.y, a, b ? 11 : 10, b ? { b } : abu);
+    T(KA, P.y, h, b ? 11 : 10, { b, r: 1 });
+    P.y += b ? 22 : 18;
   }
-  const bawah = y;
-  y = atas;
+  const bawah = P.y;
+  P.y = atas;
   if (i.catatan) {
-    T(KI, y, "Catatan", 9, abu);
-    y += 15;
+    T(KI, P.y, "Catatan", 9, abu);
+    P.y += 15;
     barisPdf(i.catatan, 10, 0, 240)
       .slice(0, 8)
       .forEach((l) => {
-        T(KI, y, l);
-        y += 14.5;
+        T(KI, P.y, l);
+        P.y += 14.5;
       });
-    y += 10;
+    P.y += 10;
   }
   if (!i.batal && left(i) && c.norek) {
-    T(KI, y, "Pembayaran", 9, abu);
-    y += 15;
+    T(KI, P.y, "Pembayaran", 9, abu);
+    P.y += 15;
     blok(KI, `${c.bank || ""} ${c.norek}`, 11, 240, { b: 1 });
     if (c.anrek) blok(KI, "a.n. " + c.anrek, 10, 240);
     blok(KI, "Bayar persis sampai angka terakhir supaya mudah dicocokkan.", 9, 240, abu);
   }
-  y = Math.max(y, bawah);
-  H.forEach((h, k) => {
-    o = h;
-    garis(790);
-    T(KI, 806, `Terima kasih atas pesanan Anda.${c.watoko ? ` WhatsApp ${c.watoko}` : ""}`, 9, abu);
-    T(KA, 806, `Halaman ${k + 1} dari ${H.length}`, 9, { ...abu, r: 1 });
-  });
-  const O = [
-    "<</Type/Catalog/Pages 2 0 R>>",
-    `<</Type/Pages/Count ${H.length}/Kids[${H.map((_, k) => `${6 + k * 2} 0 R`).join(" ")}]>>`,
-    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>",
-    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>",
-    `<</Title(Invoice ${latin(i.no).replace(/[\\()]/g, "\\$&")})/Producer(Pallontara CRM)>>`,
-    ...H.flatMap((h, k) => {
-      const s = h.join("\n");
-      return [
-        `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${7 + k * 2} 0 R>>`,
-        `<</Length ${s.length}>>\nstream\n${s}\nendstream`,
-      ];
-    }),
-  ];
-  let f = "%PDF-1.4\n";
-  const at = O.map((x, k) => {
-    const a = f.length;
-    f += `${k + 1} 0 obj\n${x}\nendobj\n`;
-    return a;
-  });
-  const xr = f.length;
-  f += `xref\n0 ${O.length + 1}\n0000000000 65535 f \n${at.map((a) => String(a).padStart(10, "0") + " 00000 n \n").join("")}trailer<</Size ${O.length + 1}/Root 1 0 R/Info 5 0 R>>\nstartxref\n${xr}\n%%EOF`;
-  return f;
+  return selesai(
+    `Invoice ${i.no}`,
+    `Terima kasih atas pesanan Anda.${c.watoko ? ` WhatsApp ${c.watoko}` : ""}`,
+  );
 }
 /* Semua berkas di Drive diawali tahun, bulan, dan tanggal, misalnya 20261227 */
 const kodeTgl = (t) => tglIsi(t).replaceAll("-", ""),
@@ -278,34 +294,47 @@ async function dBulan(mcp, t, bagian = "01 Invoices") {
     induk = await dFolder(mcp, f, induk);
   return induk;
 }
-async function simpanInv(mcp, id) {
-  const i = dokInv(id),
-    kas = id.split("/"),
-    v = sidik(i),
-    ke = (i.arsip?.n || 0) + 1,
-    title = `${berkasInv(i)}${ke > 1 ? ` revisi ${ke - 1}` : ""}.pdf`,
-    induk = await dBulan(mcp, i.made, kas[1] ? "02 Cashier" : "01 Invoices");
-  /* Dicari dulu: percobaan sebelumnya bisa saja sudah berhasil walaupun jawabannya hilang */
-  const ada = dIsi(
-    await mcp.callTool(DRIVE, "search_files", {
-      query: `title = '${title.replace(/[\\']/g, "\\$&")}' and trashed = false and parentId = '${induk}'`,
-      excludeContentSnippets: true,
-      pageSize: 5,
-    }),
-  );
-  if (!(ada.files || []).some((f) => f.title === title)) {
-    const f = dIsi(
-      await mcp.callTool(DRIVE, "create_file", {
-        title,
-        parentId: induk,
-        contentMimeType: "application/pdf",
-        disableConversionToGoogleType: true,
-        base64Content: btoa(invoicePdf(i)),
+/* Dicari dulu: percobaan sebelumnya bisa saja sudah berhasil walaupun jawabannya hilang */
+async function taruh(mcp, bagian, t, title, mime, isi, ubah) {
+  const induk = await dBulan(mcp, t, bagian),
+    ada = dIsi(
+      await mcp.callTool(DRIVE, "search_files", {
+        query: `title = '${title.replace(/[\\']/g, "\\$&")}' and trashed = false and parentId = '${induk}'`,
+        excludeContentSnippets: true,
+        pageSize: 5,
       }),
     );
-    if (!f.id) throw { code: "kosong" };
-  }
-  const arsip = { v, n: ke, t: Date.now() };
+  if ((ada.files || []).some((f) => f.title === title)) return;
+  const f = dIsi(
+    await mcp.callTool(DRIVE, "create_file", {
+      title,
+      parentId: induk,
+      contentMimeType: mime,
+      ...(ubah ? {} : { disableConversionToGoogleType: true }),
+      base64Content: btoa(isi()),
+    }),
+  );
+  if (!f.id) throw { code: "kosong" };
+}
+const biner = (u) => {
+    let s = "";
+    for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192));
+    return s;
+  },
+  rev = (n) => (n > 1 ? ` revisi ${n - 1}` : "");
+async function simpanInv(mcp, id) {
+  const i = dokInv(id);
+  if (!i) return;
+  const kas = id.split("/"),
+    arsip = { v: sidik(i), n: (i.arsip?.n || 0) + 1, t: Date.now() };
+  await taruh(
+    mcp,
+    kas[1] ? "02 Cashier" : "01 Invoices",
+    i.made,
+    `${berkasInv(i)}${rev(arsip.n)}.pdf`,
+    "application/pdf",
+    () => invoicePdf(i),
+  );
   await aman(
     () => {
       if (!kas[1]) return save([upd(id, (o) => (o.arsip = arsip))], "");
@@ -319,7 +348,7 @@ async function simpanInv(mcp, id) {
 }
 let dJeda = 0,
   dNanti = 0;
-/* Dari tombol: semua yang belum tersimpan, atau satu invoice. Setelah berhasil sekali, berikutnya otomatis */
+/* Dari tombol: berkas yang belum tersimpan. Setelah berhasil sekali, berikutnya otomatis */
 async function simpanDrive(L, diam) {
   if (dSibuk || !pemilik || demo) return;
   dSibuk = true;
@@ -329,12 +358,18 @@ async function simpanDrive(L, diam) {
     const mcp = await window.claude.use("mcp");
     if (!mcp) throw { code: "not_granted" };
     for (const id of L) {
-      if (!dokInv(id)) continue;
-      await simpanInv(mcp, id);
+      const [a, b] = id.split(":");
+      await (a === "laporan"
+        ? simpanLaporan(mcp, b)
+        : a === "cadangan"
+          ? simpanCadangan(mcp)
+          : a === "batal"
+            ? simpanBatal(mcp, b)
+            : simpanInv(mcp, id));
       n++;
     }
     if (!cfg().arsip) save([["config", "", { ...clone(cfg()), arsip: true }]], "");
-    if (n) toast(`${n} invoice tersimpan di Google Drive`);
+    if (n) toast(`${n} berkas tersimpan di Google Drive`);
   } catch (e) {
     for (const k in dIngat) delete dIngat[k];
     dJeda = Date.now() + 6e5;
@@ -345,14 +380,12 @@ async function simpanDrive(L, diam) {
 }
 function arsipOtomatis() {
   if (!pemilik || demo || !ready || dSibuk || dNanti || !cfg().arsip || Date.now() < dJeda) return;
-  if (!perluArsip().length) return;
   dNanti = setTimeout(() => {
     dNanti = 0;
+    const L = tugasDrive();
+    if (!L.length) return;
     if (dlg.open || typing()) return sched();
-    simpanDrive(
-      perluArsip().map((i) => i.id),
-      true,
-    );
+    simpanDrive(L, true);
   }, 4000);
 }
 async function unduhInv(id) {

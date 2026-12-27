@@ -31,6 +31,7 @@ def test_jual_tunai_dua_ketukan_lalu_void(buka):
     assert stok(q) == 24 and "Rp 72.000 masuk, Cash" in q.inner_text("#toast")
     assert "1 transaksi, Rp 72.000" in q.inner_text("#main")
     q.click("[data-kvoid]")
+    q.check("#dlg [name=al] >> nth=0")
     q.click("[data-kvoidya]")
     q.wait_for_timeout(300)
     assert stok(q) == 25 and "0 transaksi, Rp 0" in q.inner_text("#main")

@@ -66,6 +66,7 @@ def test_setelah_diaktifkan_tersimpan_sendiri_dan_revisi_saat_batal(buka):
     q.wait_for_timeout(200)
     q.click("[data-inv] >> visible=true >> nth=0")
     q.click("[data-batal]")
+    q.check("#dlg [name=al] >> nth=0")
     q.click("[data-batalya]")
     q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')).length===2", timeout=12000)
     assert pdf(q)[1]["title"].endswith("revisi 1.pdf") and "Dibatalkan" in baca(pdf(q)[1]).pages[0].extract_text()
@@ -105,6 +106,7 @@ def test_kasir_punya_nomor_folder_dan_revisi_void(buka):
     assert "Pembeli langsung" in b and "QRIS" in b
     assert all(x["arsip"]["n"] == 1 for x in q.evaluate("Object.entries(__D).find(x=>x[0].includes('/kasir/'))[1].s"))
     q.click("[data-kvoid] >> nth=0")
+    q.check("#dlg [name=al] >> nth=0")
     q.click("[data-kvoidya]")
     q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')).length===3", timeout=12000)
     assert pdf(q)[2]["title"] == f"{kode} KSR-{kode[2:]}-002 revisi 1.pdf"

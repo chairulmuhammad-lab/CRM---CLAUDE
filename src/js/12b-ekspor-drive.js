@@ -110,7 +110,7 @@ function xlsx(lembar, lajur, baris) {
     ],
   ]);
 }
-/* Google Drive milik orang yang menekan tombol. Susunan foldernya: Pallontara CRM / 01 Invoices atau 02 Cashier / 2026 / 202612 Desember */
+/* Google Drive milik orang yang menekan tombol. Susunan foldernya: Pallontara CRM / bagian (01 Invoices, 02 Cashier, dan seterusnya) / 2026 / 202612 Desember */
 const DRIVE = "Google Drive",
   FOLDER = "application/vnd.google-apps.folder",
   dIngat = {};

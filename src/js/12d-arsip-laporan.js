@@ -1,0 +1,342 @@
+/* Alasan pembatalan, laporan harian PDF, cadangan mingguan, dan daftar pembatalan bulanan di Google Drive */
+const ALASAN = [
+    "Pembeli berubah pikiran",
+    "Tidak jadi bayar",
+    "Stok habis",
+    "Salah catat",
+    "Hanya percobaan",
+    "Lainnya",
+  ],
+  UJI = "Hanya percobaan",
+  oleh = () => (pemilik ? "Pemilik" : S.akses[saya]?.n || "Admin");
+/* Pesanan yang uangnya sudah tercatat tidak bisa disebut percobaan oleh admin, karena itu menghapus uang masuk */
+const pilihAlasan = (boleh = true) =>
+  `<fieldset class="als"><legend>Alasannya</legend>${ALASAN.filter((a) => boleh || a !== UJI)
+    .map((a) => `<label><input type="radio" name="al" value="${a}">${a}</label>`)
+    .join(
+      "",
+    )}</fieldset><label>Keterangan<input id="al-c" maxlength="120"></label><p class="bad" id="al-g" role="alert"></p>`;
+function bacaAlasan() {
+  const al = $('#dlg [name="al"]:checked')?.value,
+    alc = $("#al-c")?.value.trim() || "",
+    salah = !al ? "Pilih alasannya dulu." : al === "Lainnya" && !alc ? "Tulis alasannya di keterangan." : "";
+  if ($("#al-g")) $("#al-g").textContent = salah;
+  return salah ? null : { al, alc, oleh: oleh() };
+}
+function daftarBatal(a, b) {
+  const di = (t) => t >= a && t < b;
+  return [
+    ...orders()
+      .filter((o) => o.batal && di(o.batal))
+      .map((o) => ({
+        id: o.id,
+        t: o.batal,
+        buat: o.made,
+        no: o.no,
+        c: o.c,
+        job: o.job,
+        n: o.totalAsal || o.price || 0,
+        tahap: TAHAP[o.stAsal] || "Selesai",
+        ref: sum(o.refund),
+        cara: (o.refund || []).map((r) => r.m || "Transfer").join(", "),
+        utang: over(o),
+        al: o.al || "",
+        alc: o.alc || "",
+        oleh: o.oleh || "",
+      })),
+    ...semuaNota()
+      .filter((x) => x.batal && di(x.batal))
+      .map((x) => {
+        const [, h, id] = x.id.split("/"),
+          s = S.kasir[h].s.find((y) => y.id === id);
+        return {
+          id: x.id,
+          t: x.batal,
+          buat: x.made,
+          no: x.no,
+          c: x.c,
+          job: x.items.map((i) => `${nf(i.q)} ${i.u || "x"} ${i.n}`).join(", "),
+          n: x.total,
+          tahap: "Cashier",
+          ref: x.total,
+          cara: x.pays[0].m,
+          utang: 0,
+          al: s.al || "",
+          alc: s.alc || "",
+          oleh: s.oleh || "",
+        };
+      }),
+  ].sort((x, y) => x.t - y.t);
+}
+const hitungBatal = (L) => {
+  const N = L.filter((x) => x.al !== UJI),
+    m = {};
+  for (const x of N) m[x.al || "Belum diisi"] = (m[x.al || "Belum diisi"] || 0) + 1;
+  return {
+    n: N.length,
+    t: N.reduce((s, x) => s + x.n, 0),
+    uji: L.length - N.length,
+    al: Object.entries(m).sort((a, b) => b[1] - a[1]),
+  };
+};
+const batalKartu = (r) => {
+  const L = daftarBatal(r.a, r.b),
+    h = hitungBatal(L);
+  return `<section><h2>Cancelled${L.length ? ` <small>${h.n} pembatalan, ${rp(h.t)}${h.uji ? `. ${h.uji} percobaan tidak dihitung` : ""}</small>` : ""}</h2>${
+    L.map(
+      (x) =>
+        `<div class="wq rw"><span><strong>${esc(x.no)}, ${esc(x.c)}</strong><small>${esc(x.job)}</small><small>${tgl(x.t)}${x.al ? `, ${esc(x.al)}` : ""}${x.alc ? `: ${esc(x.alc)}` : ""}${x.oleh ? `. Oleh ${esc(x.oleh)}` : ""}</small>${x.utang ? `<small class="bad">Belum dikembalikan ${rp(x.utang)}</small>` : ""}</span><span class="num">${rp(x.n)}</span><span class="ta">${x.al ? "" : `<button class="o" data-alasan="${esc(x.id)}">Isi alasan</button>`}</span></div>`,
+    ).join("") || '<p class="ksg">Tidak ada yang dibatalkan.</p>'
+  }${pemilik && L.length && r.j === "month" ? `<p><button class="o" data-batalsimpan="${hariIsi(r.a).slice(0, 7)}">Simpan daftar ke Drive</button></p>` : ""}</section>`;
+};
+const alasanDlg = (id) =>
+  show(
+    `<h2 id="dT">Kenapa dibatalkan?</h2>${pilihAlasan(!(S.orders[id]?.pays || []).length || !peran() || peran() === PERAN.pcl)}<div class="act"><button data-alasanya="${esc(id)}">Simpan alasan</button><button class="o" data-x>Tutup</button></div>`,
+  );
+/* Uang dari pesanan percobaan tidak pernah ada, jadi dikeluarkan dari pembukuan dan disimpan sebagai catatan */
+const lepasUji = (o) => {
+  if (o.al !== UJI || !(o.pays || []).length) return;
+  o.paysUji = o.pays;
+  o.pays = [];
+  o.refund = [];
+};
+function simpanAlasan(id, a) {
+  dlg.close();
+  if (!/^kasir\//.test(id))
+    return save(
+      [
+        upd(id, (o) => {
+          Object.assign(o, a);
+          lepasUji(o);
+        }),
+      ],
+      "Alasan disimpan",
+    );
+  const [, h, k] = id.split("/"),
+    d = clone(S.kasir[h]);
+  Object.assign(
+    d.s.find((x) => x.id === k),
+    a,
+  );
+  save([["kasir", h, d]], "Alasan disimpan");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("button"),
+    d = b?.dataset;
+  if (!d) return;
+  if (d.alasan) alasanDlg(d.alasan);
+  if (d.alasanya) {
+    const a = bacaAlasan();
+    if (a) aman(() => simpanAlasan(d.alasanya, a), b, ["orders", "kasir"]);
+  }
+  if (d.batalsimpan) simpanDrive(["batal:" + d.batalsimpan]);
+});
+
+/* ----- Laporan harian: setelah closing, atau setelah harinya lewat walaupun belum closing ----- */
+const sidikHari = (h) => {
+  const r = rentang("day", tHari(h)),
+    L = arus(r.a, r.b),
+    s = tutupStatus(h);
+  return {
+    ada: L.length > 0 || !!s.x,
+    siap: !!s.x && !s.basi,
+    v: [
+      s.x?.t || 0,
+      s.basi ? 1 : 0,
+      L.length,
+      L.reduce((a, x) => a + x.n, 0),
+      daftarBatal(r.a, r.b).length,
+    ].join("|"),
+  };
+};
+function hariArsip() {
+  const kini = hariIsi(Date.now()),
+    L = [];
+  for (let k = 14; k >= 0; k--) {
+    const h = hariIsi(day(-k)),
+      s = sidikHari(h);
+    if (s.ada && (s.siap || h < kini) && S.tutup[h]?.arsip?.v !== s.v) L.push(h);
+  }
+  return L;
+}
+function laporanPdf(h) {
+  const r = rekap("day", tHari(h)),
+    { P, T, garis, muat, selesai } = kertasPdf("Daily report", r.nama),
+    s = tutupStatus(h),
+    batal = daftarBatal(r.a, r.b),
+    m = (n) => (n < 0 ? "-" : "") + rp(Math.abs(n)),
+    baris = (a, b, { t = 0, w = 370 } = {}) => {
+      const L = barisPdf(a, 10, t, w);
+      muat(L.length * 14 + 6);
+      if (b) T(KA, P.y, b, 10, { r: 1, b: t });
+      for (const l of L) {
+        T(KI, P.y, l, 10, { b: t });
+        P.y += 14;
+      }
+      garis(P.y - 4);
+      P.y += 10;
+    },
+    bagian = (n) => {
+      muat(60);
+      P.y += 14;
+      T(KI, P.y, n, 12, { b: 1 });
+      garis(P.y + 7, KI, KA, 0, 0.8);
+      P.y += 24;
+    };
+  P.y = 134;
+  [
+    ["Cash in", r.i],
+    ["Cash out", r.o],
+    ["Net cash", r.net],
+  ].forEach(([a, n], k) => {
+    T(KI + k * 170, P.y, a, 10, ABU);
+    T(KI + k * 170, P.y + 22, m(n), 17, { b: 1 });
+  });
+  P.y += 44;
+  bagian("Daily closing");
+  if (!s.x) baris("Belum closing. Uang di laci tidak dihitung hari ini.");
+  else {
+    if (s.basi) baris("Ada transaksi tunai setelah closing, jadi hitungan ini perlu diulang.", "", { t: 1 });
+    baris("Seharusnya di laci", rp(s.x.exp));
+    baris("Uang yang dihitung", rp(s.x.hit));
+    baris(`Hasil: kas ${beda(s.x.hit - s.x.exp)}`, "", { t: 1 });
+    if (s.x.ct) baris(`Penyebab: ${s.x.ct}`);
+    if (s.x.setor) baris("Diambil dari laci", rp(s.x.setor));
+  }
+  if (r.src.length || r.met.length) {
+    bagian("Cash in");
+    r.src.forEach(([a, n]) => baris(a, m(n)));
+    baris(`Cara bayar: ${r.met.map(([a, n]) => `${a} ${m(n)}`).join(", ")}`, "", { w: 495 });
+  }
+  if (r.kel.length) {
+    bagian("Cash out");
+    r.kel.forEach(([a, n]) => baris(a, m(Math.abs(n))));
+  }
+  bagian("Transactions");
+  r.L.forEach((x) => baris([x.j, x.k, x.m].filter(Boolean).join(", "), m(x.n)));
+  if (!r.L.length) baris("Tidak ada transaksi.");
+  if (batal.length) {
+    bagian("Cancelled");
+    batal.forEach((x) =>
+      baris(
+        `${x.no}, ${x.c}, ${x.job}. ${x.al || "Alasan belum diisi"}${x.alc ? `: ${x.alc}` : ""}${x.oleh ? `. Oleh ${x.oleh}` : ""}`,
+        rp(x.n),
+      ),
+    );
+  }
+  if (r.opname.length) {
+    bagian("Stock count");
+    const D = r.opname.flatMap((x) => x.b.filter((y) => y.hit !== y.sys));
+    D.forEach((y) =>
+      baris(y.n, `${y.hit < y.sys ? "kurang" : "lebih"} ${nf(Math.abs(y.hit - y.sys))} ${y.u}`),
+    );
+    if (!D.length) baris("Semua barang yang dihitung cocok.");
+  }
+  bagian("Orders");
+  baris("Pesanan baru", `${r.pes}, senilai ${rp(r.npes)}`);
+  baris("Tagihan belum lunas saat laporan dibuat", rp(r.piutang));
+  return selesai(
+    `Daily report ${h}`,
+    `Dibuat dari CRM ${new Date().toLocaleString("id-ID", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}. Net cash bukan laba.`,
+  );
+}
+async function simpanLaporan(mcp, h) {
+  const { v } = sidikHari(h),
+    arsip = { v, n: (S.tutup[h]?.arsip?.n || 0) + 1, t: Date.now() };
+  await taruh(
+    mcp,
+    "03 Daily report",
+    tHari(h),
+    `${h.replaceAll("-", "")} Daily report${rev(arsip.n)}.pdf`,
+    "application/pdf",
+    () => laporanPdf(h),
+  );
+  await aman(() => save([["tutup", h, { ...clone(S.tutup[h] || { s: [] }), arsip }]], ""), null, ["tutup"]);
+}
+
+/* ----- Cadangan seminggu sekali ----- */
+const isiCadangan = () =>
+  JSON.stringify({ dibuat: new Date().toISOString(), ...S, kontak: REF.contacts, harga: REF.prices });
+async function simpanCadangan(mcp) {
+  const t = Date.now();
+  await taruh(mcp, "07 Backup", t, `${kodeTgl(t)} Backup CRM Pallontara.json`, "application/json", () =>
+    biner(new TextEncoder().encode(isiCadangan())),
+  );
+  save([["config", "", { ...clone(cfg()), cadangan: t }]], "");
+}
+
+/* ----- Daftar pembatalan bulan lalu ----- */
+const rentangBulan = (ym) => rentang("month", tHari(ym + "-15")),
+  sidikBatal = (ym) => {
+    const r = rentangBulan(ym);
+    return daftarBatal(r.a, r.b)
+      .map((x) => [x.no, x.al, x.ref].join())
+      .join("|");
+  };
+function batalXlsx(ym) {
+  const r = rentangBulan(ym);
+  return xlsx(
+    "Cancelled",
+    [
+      ["Tanggal pesan", 14, "t"],
+      ["Tanggal batal", 14, "t"],
+      ["Nomor", 18, ""],
+      ["Pembeli", 26, ""],
+      ["Barang", 38, ""],
+      ["Nilai", 14, "r"],
+      ["Alasan", 24, ""],
+      ["Keterangan", 32, ""],
+      ["Tahap saat batal", 16, ""],
+      ["Dikembalikan", 14, "r"],
+      ["Cara", 12, ""],
+      ["Dibatalkan oleh", 18, ""],
+    ],
+    daftarBatal(r.a, r.b).map((x) => [
+      x.buat,
+      x.t,
+      x.no,
+      x.c,
+      x.job,
+      x.n,
+      x.al || "Belum diisi",
+      x.alc,
+      x.tahap,
+      x.ref,
+      x.cara,
+      x.oleh,
+    ]),
+  );
+}
+async function simpanBatal(mcp, ym) {
+  const kini = Date.now(),
+    r = rentangBulan(ym),
+    v = sidikBatal(ym),
+    lalu = cfg().arsipBatal?.[ym],
+    n = (lalu?.n || 0) + 1;
+  await taruh(
+    mcp,
+    "08 Cancelled",
+    r.a,
+    `${kodeTgl(kini)} Cancelled ${r.nama}${rev(n)}`,
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    () => biner(batalXlsx(ym)),
+    true,
+  );
+  save(
+    [["config", "", { ...clone(cfg()), arsipBatal: { ...cfg().arsipBatal, [ym]: { v, n, t: kini } } }]],
+    "",
+  );
+}
+function bulanArsip() {
+  const d = new Date();
+  d.setDate(0);
+  const ym = hariIsi(d.getTime()).slice(0, 7),
+    v = sidikBatal(ym);
+  return v && cfg().arsipBatal?.[ym]?.v !== v ? [ym] : [];
+}
+const tugasDrive = () => [
+  ...perluArsip().map((i) => i.id),
+  ...hariArsip().map((h) => "laporan:" + h),
+  ...bulanArsip().map((m) => "batal:" + m),
+  ...(Date.now() - (cfg().cadangan || 0) > 6.5 * 864e5 ? ["cadangan:"] : []),
+];

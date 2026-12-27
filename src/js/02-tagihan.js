@@ -44,7 +44,7 @@ function antre(i) {
     },
     buka = `Halo ${i.c},\n\n`,
     tutup = `\n\nTerima kasih,\n${nama()}`;
-  if (tunggu(i)) return Q;
+  if (tunggu(i) || (i.batal && i.al === UJI)) return Q;
   if (i.batal)
     add(
       "x",

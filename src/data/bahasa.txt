@@ -742,7 +742,25 @@ Simpan {} PDF ke Drive >> Save {} PDF to Drive
 Simpan PDF ke Drive >> Save PDF to Drive
 Unduh PDF >> Download PDF
 PDF tersimpan di Google Drive {} >> PDF saved to Google Drive {}
-{} invoice tersimpan di Google Drive >> {} invoices saved to Google Drive
+{} berkas tersimpan di Google Drive >> {} files saved to Google Drive
+Alasannya >> Reason
+Pembeli berubah pikiran >> Buyer changed their mind
+Tidak jadi bayar >> Did not pay
+Salah catat >> Recorded by mistake
+Hanya percobaan >> Test only
+Lainnya >> Other
+Keterangan >> Details
+Pilih alasannya dulu. >> Choose a reason first.
+Tulis alasannya di keterangan. >> Write the reason in the details.
+{} pembatalan, {} >> {} cancellations, {}
+{} pembatalan, {}. {} percobaan tidak dihitung >> {} cancellations, {}. {} tests not counted
+Belum dikembalikan {} >> Not refunded {}
+Isi alasan >> Add reason
+Tidak ada yang dibatalkan. >> Nothing was cancelled.
+Simpan daftar ke Drive >> Save list to Drive
+Kenapa dibatalkan? >> Why was it cancelled?
+Simpan alasan >> Save reason
+Alasan disimpan >> Reason saved
 Aktif sejak {} >> Active since {}
 Peran {} >> Role of {}
 Bendahara >> Treasurer

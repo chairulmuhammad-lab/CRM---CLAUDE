@@ -95,10 +95,10 @@ const batalDlg = (id) => {
   const i = ord(id),
     p = paid(i);
   show(
-    `<h2 id="dT">Batalkan pesanan ${esc(i.c)}?</h2><p style="margin:10px 0">Stoknya dikembalikan. Nomor ${esc(i.no)} tetap tersimpan dengan tanda dibatalkan.</p>${p ? `<p class="bad" style="margin:10px 0">Uang ${rp(p)} sudah masuk dan harus Anda kembalikan ke pembeli.</p>` : tunggu(i) ? `<p class="bad" style="margin:10px 0">Pembeli mengaku sudah membayar. Pastikan dulu uangnya memang belum masuk.</p>` : ""}<div class="act"><button data-batalya="${esc(id)}">Batalkan pesanan</button><button class="o" data-x>Tutup</button></div>`,
+    `<h2 id="dT">Batalkan pesanan ${esc(i.c)}?</h2><p style="margin:10px 0">Stoknya dikembalikan. Nomor ${esc(i.no)} tetap tersimpan dengan tanda dibatalkan.</p>${p ? `<p class="bad" style="margin:10px 0">Uang ${rp(p)} sudah masuk dan harus Anda kembalikan ke pembeli.</p>` : tunggu(i) ? `<p class="bad" style="margin:10px 0">Pembeli mengaku sudah membayar. Pastikan dulu uangnya memang belum masuk.</p>` : ""}${pilihAlasan(!(i.pays || []).length || !peran() || peran() === PERAN.pcl)}<div class="act"><button data-batalya="${esc(id)}">Batalkan pesanan</button><button class="o" data-x>Tutup</button></div>`,
   );
 };
-function batalkan(id) {
+function batalkan(id, a) {
   const o = S.orders[id];
   dlg.close();
   if (!o || o.batal) return;
@@ -114,8 +114,10 @@ function batalkan(id) {
         klaim: false,
         stok: [],
         ambil: 0,
+        ...a,
       });
       if (x.wa) delete x.wa["l" + k];
+      lepasUji(x);
     });
   save([w, ...stok], `${o.no} dibatalkan, stoknya dikembalikan`);
 }
@@ -255,13 +257,8 @@ async function unduh(jenis) {
   let filename, data;
   if (jenis === "buku") [data, filename] = bukuCsv();
   else {
-    filename = `Cadangan CRM Pallontara ${hari}.json`;
-    data = JSON.stringify({
-      dibuat: new Date().toISOString(),
-      ...S,
-      kontak: REF.contacts,
-      harga: REF.prices,
-    });
+    filename = `${hari.replaceAll("-", "")} Backup CRM Pallontara.json`;
+    data = isiCadangan();
   }
   try {
     const u = await window.claude.use("downloads");

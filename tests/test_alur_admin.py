@@ -120,6 +120,7 @@ def test_batal_mengembalikan_stok_dan_menjaga_nomor(buka):
     q.click("[data-inv]")
     q.click("[data-batal]")
     assert "harus Anda kembalikan" in q.inner_text("#dlg")
+    q.check("#dlg [name=al] >> nth=0")
     q.click("[data-batalya]")
     q.wait_for_timeout(400)
     o = dok_pesanan(q)[0]
@@ -142,6 +143,7 @@ def test_batal_yang_belum_dibayar_tidak_menagih(buka):
     q.wait_for_timeout(200)
     q.click("[data-inv]")
     q.click("[data-batal]")
+    q.check("#dlg [name=al] >> nth=0")
     q.click("[data-batalya]")
     q.wait_for_timeout(300)
     assert antrean(q) == ["Order cancelled"]
