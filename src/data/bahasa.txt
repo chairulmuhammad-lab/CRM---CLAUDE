@@ -730,18 +730,36 @@ Simpan kertas >> Save paper
 Isi nilainya dulu sebelum dikonfirmasi >> Enter the value before confirming it
 Isi harganya dulu sebelum dikonfirmasi >> Enter the price before confirming it
 Hanya Anda, sebagai pemilik, yang melihat menu ini. >> Only you, as the owner, can see this menu.
-Bisa memakai seluruh CRM, sejak {} >> Can use the whole CRM, since {}
+Hitung semua uang tunai di laci. Ada berapa? (Rp) >> Count all the cash in the drawer. How much is there? (Rp)
+Uang yang Anda ambil dari laci (Rp), boleh kosong >> Money you take out of the drawer (Rp), optional
+Uang kembalian di laci tadi pagi (Rp) >> Change in the drawer this morning (Rp)
+Lihat hitungannya >> See the calculation
+Uang tunai masuk >> Cash received
+Uang tunai keluar >> Cash paid out
+Transfer {} dan QRIS {} tidak masuk laci. Cocokkan dengan mutasi. >> Transfers {} and QRIS {} are not in the drawer. Check them against your statement.
+Transfer {} dan QRIS {} tidak masuk laci. Cocokkan dengan mutasi. Ada {} yang cara bayarnya tidak tercatat dan tidak dihitung di laci. >> Transfers {} and QRIS {} are not in the drawer. Check them against your statement. {} has no recorded payment method and is not counted in the drawer.
+Aktif sejak {} >> Active since {}
+Peran {} >> Role of {}
+Bendahara >> Treasurer
+Pesanan, kasir, stok, dan pengiriman >> Orders, cashier, stock, and shipping
+Pembayaran, pengeluaran, dan pembukuan >> Payments, expenses, and bookkeeping
+Melihat semua dan menetapkan harga >> Sees everything and sets prices
+Nomor rekening, tarif, dan daftar izin hanya bisa diubah pemilik. Pembatasan lainnya mencegah salah tekan, jadi undang hanya orang yang Anda percaya. >> Only the owner can change the account number, rates, and access list. The other limits prevent mistakes, so invite only people you trust.
+Hanya pemilik yang bisa mengubah bagian ini. >> Only the owner can change this part.
+Belum tersimpan. Bagian ini di luar peran Anda. >> Not saved. This part is outside your role.
 Aksesnya dicabut, sejak {} >> Access removed, since {}
 Menunggu izin, sejak {} >> Waiting for approval, since {}
 Cabut akses >> Remove access
 Izinkan >> Allow
-{} sekarang bisa memakai CRM >> {} can now use the CRM
+{} sekarang Admin >> {} is now Admin
+{} sekarang Bendahara >> {} is now Treasurer
+{} sekarang PCL >> {} is now PCL
 Akses {} dicabut >> Access for {} removed
 Permintaan dihapus >> Request deleted
 Belum ada permintaan. Undang orangnya dulu dengan langkah di samping. >> No requests yet. Invite the person first with the steps alongside.
 Tekan Share di atas halaman ini, lalu undang emailnya sebagai Editor. >> Press Share at the top of this page and invite their email as an Editor.
 Ia membuka tautan CRM, menulis nama, dan menekan Minta akses. >> They open the CRM link, type their name, and press Request access.
-Anda menekan Izinkan di menu ini. >> You press Allow in this menu.
+Anda memilih perannya, lalu menekan Izinkan di menu ini. >> You choose their role, then press Allow in this menu.
 Untuk memutus akses sepenuhnya, hapus juga orangnya dari Share. >> To cut access completely, also remove them from Share.
 Semua data CRM >> All CRM data
 Pesanan, stok, katalog, tarif, dan kontak dalam satu berkas. Unduh seminggu sekali dan simpan di tempat yang hanya Anda buka. >> Orders, stock, catalog, rates, and contacts in one file. Download it weekly and keep it somewhere only you can open.

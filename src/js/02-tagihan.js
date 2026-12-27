@@ -139,5 +139,5 @@ const barisWA = (q) =>
   `<div class="wq"><span><strong>${esc(q.judul)}</strong><small>${q.ke === "admin" ? "Ke admin, tentang " : "Ke "}${esc(q.c)}${q.tel ? "" : q.ke === "admin" ? ". Nomor admin belum diisi" : ". Nomor WhatsApp belum ada"}</small></span><small>${tgl(q.sejak)}</small><button data-msg="${esc(q.id)}" data-k="${q.k}">Kirim</button></div>`;
 const view = () => {
   const h = location.hash.slice(1);
-  return MENU.some((m) => m[0] === h) && (h !== "akses" || pemilik) ? h : "ringkasan";
+  return MENU.some((m) => m[0] === h) && bolehMenu(h) ? h : "ringkasan";
 };

@@ -29,14 +29,17 @@ const tutupKartu = (r) => {
 };
 function formTutup(h, isi = {}) {
   const l = laci(h),
-    a = isi.awal ?? l.awal;
+    a = isi.awal ?? l.awal,
+    awal = `<label class="tu1">Uang kembalian di laci tadi pagi (Rp)<input id="tu-a" type="number" inputmode="numeric" min="0" required value="${a}"></label>${l.lalu ? `<small>Sisa laci dari closing ${tgl(tHari(l.lalu))}</small>` : ""}`;
   show(
-    `<form id="ftut" data-h="${h}" data-m="${l.masuk}" data-k="${l.keluar}"><h2 id="dT">Daily closing</h2><p style="margin:4px 0 12px">${new Date(tHari(h)).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
- <div class="f"><label>Opening cash (Rp)<input id="tu-a" type="number" inputmode="numeric" min="0" required value="${a}"></label><p class="tuk">${l.lalu ? `Sisa laci dari closing ${tgl(tHari(l.lalu))}` : "Uang kembalian yang sudah ada di laci pagi ini"}</p></div>
- <div class="bb"><span>Cash in</span><span class="num">${rp(l.masuk)}</span></div><div class="bb"><span>Cash out</span><span class="num">−${rp(l.keluar)}</span></div><div class="bb"><strong>Seharusnya di laci</strong><strong class="num" id="tu-e"></strong></div>
- <div class="f" style="margin-top:16px"><label>Uang yang dihitung (Rp)<input id="tu-h" type="number" inputmode="numeric" min="0" required value="${isi.hit ?? ""}"></label><label>Cash deposit (Rp)<input id="tu-s" type="number" inputmode="numeric" min="0" value="${isi.setor ?? ""}"></label></div><p class="tot" id="tu-b" role="status"></p>
+    `<form id="ftut" data-h="${h}" data-m="${l.masuk}" data-k="${l.keluar}"><h2 id="dT">Daily closing</h2><p style="margin:4px 0 16px">${new Date(tHari(h)).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+ ${l.lalu ? "" : awal}
+ <label class="tu1">Hitung semua uang tunai di laci. Ada berapa? (Rp)<input id="tu-h" type="number" inputmode="numeric" min="0" required value="${isi.hit ?? ""}"></label><p class="tot" id="tu-b" role="status"></p>
  <label id="tu-cl">Penyebab selisih<input id="tu-c" maxlength="160" value="${esc(isi.ct || "")}"></label>
- <small>Cash deposit adalah uang yang diambil dari laci untuk PCL atau bank. Cocokkan juga dengan mutasi: Transfer ${rp(l.transfer)}, QRIS ${rp(l.qris)}.${l.tanya ? ` Ada ${rp(l.tanya)} yang cara bayarnya tidak tercatat dan tidak dihitung di laci.` : ""}</small>
+ <label class="tu1">Uang yang Anda ambil dari laci (Rp), boleh kosong<input id="tu-s" type="number" inputmode="numeric" min="0" value="${isi.setor ?? ""}"></label>
+ <details class="tu2"><summary>Lihat hitungannya</summary>${l.lalu ? awal : ""}
+ <div class="bb"><span>Uang tunai masuk</span><span class="num">${rp(l.masuk)}</span></div><div class="bb"><span>Uang tunai keluar</span><span class="num">−${rp(l.keluar)}</span></div><div class="bb"><strong>Seharusnya di laci</strong><strong class="num" id="tu-e"></strong></div>
+ <small>Transfer ${rp(l.transfer)} dan QRIS ${rp(l.qris)} tidak masuk laci. Cocokkan dengan mutasi.${l.tanya ? ` Ada ${rp(l.tanya)} yang cara bayarnya tidak tercatat dan tidak dihitung di laci.` : ""}</small></details>
  <div class="act"><button>Simpan closing</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
   );
   tutupHitung();

@@ -16,7 +16,7 @@ document.addEventListener("submit", (e) => {
     save([["ongkir", id, o]], "Tarif disimpan. Tekan Perbarui toko");
   }
   if (t.id == "fakses" && saya) {
-    save([["akses", saya, { n: $("#an").value.trim(), t: Date.now(), ok: false }]], "");
+    save([["minta", saya, { n: $("#an").value.trim(), t: Date.now() }]], "");
     document.activeElement?.blur();
   }
   if (t.id == "fpay")

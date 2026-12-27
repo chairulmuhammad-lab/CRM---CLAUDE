@@ -116,19 +116,24 @@ function nav() {
       pesanan: orders().filter((o) => o.st < 4).length,
       tagihan: orders().filter((i) => tunggu(i) || over(i) || (left(i) && age(i) >= TOL[0])).length,
       wa: semua().length,
-      akses: Object.values(S.akses).filter((a) => !a.ok && !a.cabut).length,
+      akses: Object.keys(S.minta).length,
     };
+  const M = MENU.filter((m) => m[0] !== "akses" && bolehMenu(m[0])),
+    H = M.filter((m) => HARIAN.includes(m[0])).map((m) => m[0]),
+    ut = [
+      ...UTAMA.filter((k) => H.includes(k)),
+      ...H.filter((k) => !UTAMA.includes(k) && k !== "ringkasan"),
+    ].slice(0, 4),
+    kepala = (k) => Object.entries(KEPALA).find(([, L]) => L.find((x) => H.includes(x)) === k)?.[0];
   /* Menu di .gm bisa digulir sendiri. Access, bahasa, dan mode di .bw selalu diam di bawah */
   const baris = ([k, t]) =>
-      `${KEPALA[k] ? `<span class="gl">${KEPALA[k]}</span>` : ""}<a href="#${k}"${UTAMA.includes(k) ? ' class="ut"' : HARIAN.includes(k) || k === "akses" ? "" : ' class="jr"'}${k == v ? ' aria-current="page"' : ""}>${ico(k)}${t}${n[k] ? `<b>${n[k]}</b>` : ""}</a>`,
-    lagi = `<button type="button" class="ut${UTAMA.includes(v) ? "" : " kini"}" data-lain aria-expanded="${luas}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More${n.akses && pemilik ? `<b>${n.akses}</b>` : ""}</button>`,
+      `${kepala(k) ? `<span class="gl">${kepala(k)}</span>` : ""}<a href="#${k}"${ut.includes(k) ? ' class="ut"' : HARIAN.includes(k) || k === "akses" ? "" : ' class="jr"'}${k == v ? ' aria-current="page"' : ""}>${ico(k)}${t}${n[k] ? `<b>${n[k]}</b>` : ""}</a>`,
+    lagi = `<button type="button" class="ut${ut.includes(v) ? "" : " kini"}" data-lain aria-expanded="${luas}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More${n.akses && pemilik ? `<b>${n.akses}</b>` : ""}</button>`,
     gulir = $("#nav .gm")?.scrollTop || 0;
   $("#nav").classList.toggle("dalam", v !== "akses" && !HARIAN.includes(v));
-  $("#nav").innerHTML = `<div class="gm">${MENU.filter((m) => m[0] !== "akses")
-    .map((m) => baris(m) + (m[0] === "stok" ? lagi : ""))
-    .join(
-      "",
-    )}</div><div class="bw">${pemilik ? baris(MENU.find((m) => m[0] === "akses")) : ""}${pilihBahasa()}<button type="button" data-mode>${iMode()}${tMode()}</button></div>`;
+  $("#nav").innerHTML = `<div class="gm">${M.map((m) => baris(m) + (m[0] === H.at(-1) ? lagi : "")).join(
+    "",
+  )}</div><div class="bw">${pemilik ? baris(MENU.find((m) => m[0] === "akses")) : ""}${pilihBahasa()}<button type="button" data-mode>${iMode()}${tMode()}</button></div>`;
   const gm = $("#nav .gm"),
     kini = gm.querySelector("[aria-current]");
   gm.scrollTop = gulir;
@@ -142,10 +147,10 @@ function nav() {
 }
 /* Lapis kedua: editor selain pemilik harus disetujui di menu Access. Lapis pertama adalah status Editor di menu Share */
 function pagar() {
-  const a = S.akses[saya];
+  const a = S.minta[saya];
   $("#nav").innerHTML = "";
   $("#main").innerHTML =
-    `<section class="card" style="max-width:520px"><h1>${a && !a.cabut ? "Menunggu izin admin" : "Akses CRM perlu izin admin"}</h1><p style="margin:12px 0 18px">${a && !a.cabut ? `Permintaan atas nama ${esc(a.n)} sudah terkirim. Halaman ini terbuka sendiri setelah disetujui.` : "Tulis nama Anda supaya admin tahu siapa yang meminta."}</p>${a && !a.cabut ? "" : '<form id="fakses"><label>Nama<input id="an" required maxlength="60"></label><div class="act" style="margin-top:14px"><button>Minta akses</button></div></form>'}<p style="margin-top:18px"><a href="#toko" style="color:inherit">Buka toko</a></p></section>`;
+    `<section class="card" style="max-width:520px"><h1>${a ? "Menunggu izin admin" : "Akses CRM perlu izin admin"}</h1><p style="margin:12px 0 18px">${a ? `Permintaan atas nama ${esc(a.n)} sudah terkirim. Halaman ini terbuka sendiri setelah disetujui.` : "Tulis nama Anda supaya admin tahu siapa yang meminta."}</p>${a ? "" : '<form id="fakses"><label>Nama<input id="an" required maxlength="60"></label><div class="act" style="margin-top:14px"><button>Minta akses</button></div></form>'}<p style="margin-top:18px"><a href="#toko" style="color:inherit">Buka toko</a></p></section>`;
 }
 /* Halaman yang dibiarkan terbuka semalaman ikut pindah ke hari baru, kecuali sedang melihat hari lain */
 let HARI_INI = hariIsi(Date.now());
@@ -174,7 +179,7 @@ function draw() {
   }
   mode("crm");
   if (!izin) {
-    if (!$("#fakses") || S.akses[saya]) pagar();
+    if (!$("#fakses") || S.minta[saya]) pagar();
     return;
   }
   const ct = teksCatat();

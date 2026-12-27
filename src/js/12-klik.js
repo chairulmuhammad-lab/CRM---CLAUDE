@@ -228,12 +228,23 @@ document.addEventListener("click", (e) => {
     );
   if (pemilik && (d.izin || d.cabut)) {
     const id = d.izin || d.cabut,
-      a = clone(S.akses[id]);
-    a.ok = !!d.izin;
-    a.cabut = !d.izin;
-    save([["akses", id, a]], d.izin ? `${a.n} sekarang bisa memakai CRM` : `Akses ${a.n} dicabut`);
+      a = {
+        n: S.minta[id]?.n || S.akses[id].n,
+        t: Date.now(),
+        p: $("#pr-" + CSS.escape(id))?.value || S.akses[id]?.p || "admin",
+        ok: !!d.izin,
+        cabut: !d.izin,
+      };
+    save(
+      [["akses", id, a], ...(S.minta[id] ? [["minta", id, null]] : [])],
+      d.izin ? `${a.n} sekarang ${PERAN[a.p].n}` : `Akses ${a.n} dicabut`,
+    );
   }
-  if (pemilik && d.hizin) save([["akses", d.hizin, null]], "Permintaan dihapus");
+  if (pemilik && d.hizin)
+    save(
+      ["akses", "minta"].filter((k) => S[k][d.hizin]).map((k) => [k, d.hizin, null]),
+      "Permintaan dihapus",
+    );
   if ("ok2" in d) {
     const o = S.ongkir[d.ok2] || {};
     show(

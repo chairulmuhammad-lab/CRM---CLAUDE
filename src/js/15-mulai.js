@@ -48,6 +48,7 @@ async function boot() {
       got.calls &&
       got.catalog &&
       got.akses &&
+      got.minta &&
       got.ongkir &&
       got.user
     ) {
@@ -90,6 +91,7 @@ async function boot() {
     "calls",
     "catalog",
     "akses",
+    "minta",
     "ongkir",
   ])
     db.collection("crm/data/" + k).onSnapshot((s) => {

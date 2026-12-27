@@ -32,6 +32,7 @@ Berkas digabung menurut nomor urut ke dalam satu blok kode, jadi fungsi di satu 
 | `10-terbit` | Penerbitan toko, termasuk stok dan nama toko otomatis |
 | `11-dialog` sampai `13-formulir` | Dialog, tombol, dan isian |
 | `12a-ubah-pesanan` | Penyimpanan bergiliran antaradmin, ubah dan batalkan pesanan, riwayat, unduhan |
+| `14b-peran` | Peran admin, bendahara, dan PCL: menu, tombol, dan batas penyimpanan |
 | `14-tampilan`, `15-mulai` | Mode terang dan gelap, gambar ulang, izin akses, mulai |
 
 ## Batasan
@@ -43,3 +44,16 @@ Berkas digabung menurut nomor urut ke dalam satu blok kode, jadi fungsi di satu 
 Kontak, pesanan, dan data pelanggan tidak disimpan di repositori ini. Produk di `src/data` adalah contoh, dan tarif di sana hasil riset yang belum dikonfirmasi.
 
 Huruf Selawik berlisensi SIL Open Font License 1.1, lihat `src/font/LICENSE`.
+
+## Izin data
+
+Aturan basis data yang harus dideklarasikan di artifact:
+
+| Letak | Baca | Ubah |
+|---|---|---|
+| semua | editor | editor |
+| `crm/config` (rekening, tarif) | editor | pemilik |
+| `crm/data/akses` (daftar izin dan peran) | editor | pemilik |
+| `crm/data/minta/<id sendiri>` (permintaan akses) | editor | orangnya sendiri |
+
+Basis data hanya mengenal pemilik dan editor, tidak mengenal peran. Batas antarperan ada di `14b-peran.js`.

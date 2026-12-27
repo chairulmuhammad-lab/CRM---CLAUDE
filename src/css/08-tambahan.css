@@ -513,3 +513,30 @@ input[data-dl] {
     padding-right: 150px;
   }
 }
+#app .wq.pr {
+  grid-template-columns: minmax(0, 1fr) 140px auto auto;
+}
+@media (max-width: 760px) {
+  #app .wq.pr {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+  }
+  #app .wq.pr > span {
+    grid-column: 1 / -1;
+  }
+}
+#dlg .tu1 {
+  display: block;
+  margin-top: 16px;
+}
+#dlg .tu2 {
+  margin-top: 18px;
+}
+#dlg .tu2 summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+#dlg .tu2 .bb:first-of-type {
+  margin-top: 10px;
+}

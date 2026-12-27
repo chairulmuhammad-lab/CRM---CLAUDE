@@ -44,8 +44,8 @@ def test_kas_cocok_hanya_menghitung_tunai(buka):
     q.wait_for_timeout(300)
     assert "Daily closing*\nBelum dilakukan" in laporan(q)
     q.click("[data-tutup2]")
-    assert q.input_value("#tu-a") == "100000" and q.inner_text("#tu-e") == "Rp 224.000"
-    assert "QRIS Rp 72.000" in q.inner_text("#ftut")
+    assert q.input_value("#tu-a") == "100000" and q.text_content("#tu-e") == "Rp 224.000"
+    assert "QRIS Rp 72.000" in q.text_content("#ftut")
     closing(q, 224000, s=150000)
     t = laporan(q)
     assert "Kas cocok, Rp 224.000 di laci" in t and "Cash deposit: Rp 150.000\nSisa di laci: Rp 74.000" in t
@@ -77,7 +77,7 @@ def test_transaksi_baru_saat_menghitung_uang(buka):
         """h=>{const d=window.__D['crm/data/kasir/'+h];d.s.push({id:'x',t:Date.now(),it:[{n:'X',u:'',p:5000,q:1}],tot:5000,m:'Cash'})}""", str(HARI)
     )
     closing(q, 72000)
-    assert "Ada transaksi baru" in q.inner_text("#toast") and q.inner_text("#tu-e") == "Rp 77.000"
+    assert "Ada transaksi baru" in q.inner_text("#toast") and q.text_content("#tu-e") == "Rp 77.000"
     assert q.input_value("#tu-h") == "72000"
 
 
@@ -134,7 +134,7 @@ def test_dp_tunai_masuk_laci(buka):
     q.wait_for_timeout(400)
     ke(q, "kasir")
     q.click("[data-tutup2]")
-    assert q.inner_text("#tu-e").startswith("Rp 50.")
+    assert q.text_content("#tu-e").startswith("Rp 50.")
 
 
 def test_refund_tunai_mengurangi_laci(buka):
@@ -153,7 +153,7 @@ def test_refund_tunai_mengurangi_laci(buka):
     assert "mengurangi isi laci" in q.inner_text("#toast")
     ke(q, "buku")
     q.click("[data-tutup2]")
-    assert q.inner_text("#tu-e") == "Rp 16.200"
+    assert q.text_content("#tu-e") == "Rp 16.200"
     q.click("#dlg [data-x]")
     assert "Refund receipt" in antrean(q)
     q.click("[data-k=r0]")

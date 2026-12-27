@@ -11,6 +11,7 @@ const apply = (w) =>
     else delete S[k][id];
   });
 function save(w, msg) {
+  if (!bolehSimpan(w)) return toast("Belum tersimpan. Bagian ini di luar peran Anda.");
   const prev = w.map(([k, id]) => [k, id, cur(k, id) ? clone(cur(k, id)) : null]);
   apply(w);
   sched();

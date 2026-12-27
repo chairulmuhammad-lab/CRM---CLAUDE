@@ -59,7 +59,11 @@ const MENU = [
     ["kontak", "Contacts"],
   ],
   HARIAN = MENU.slice(0, 8).map((m) => m[0]),
-  KEPALA = { kasir: "Sales", keluar: "Finance", stok: "Goods" };
+  KEPALA = {
+    Sales: ["kasir", "wa", "tagihan", "pesanan"],
+    Finance: ["keluar", "buku"],
+    Goods: ["stok", "katalog", "kirim"],
+  };
 const KURIR = { jne: "JNE", jnt: "J&T", tiki: "TIKI" },
   SULSEL = [
     "Kota Makassar",
@@ -129,6 +133,7 @@ let db = null,
     calls: {},
     catalog: {},
     akses: {},
+    minta: {},
     ongkir: {},
   },
   REF = { contacts: null, prices: null },

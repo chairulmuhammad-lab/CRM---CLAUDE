@@ -288,11 +288,15 @@ const V = {
     );
   },
   akses() {
-    const A = Object.entries(S.akses).sort((a, b) => a[1].ok - b[1].ok || b[1].t - a[1].t);
     return (
       top("Access", "Hanya Anda, sebagai pemilik, yang melihat menu ini.") +
-      `<div class="grid"><section class="card s7"><h2>Access requests</h2><div style="margin-top:10px">${A.map(([id, a]) => `<div class="wq"><span><strong>${esc(a.n)}</strong><small>${a.ok ? "Bisa memakai seluruh CRM" : a.cabut ? "Aksesnya dicabut" : "Menunggu izin"}, sejak ${tgl(a.t)}</small></span>${a.ok ? `<button class="o" data-cabut="${esc(id)}">Cabut akses</button>` : `<button data-izin="${esc(id)}">Izinkan</button>`}<button class="o" data-hizin="${esc(id)}">Hapus</button></div>`).join("") || '<p style="padding:14px 0">Belum ada permintaan. Undang orangnya dulu dengan langkah di samping.</p>'}</div></section>
- <section class="card g s5"><h2>How to give access</h2><div class="due"><div><span>Tekan Share di atas halaman ini, lalu undang emailnya sebagai Editor.</span></div><div><span>Ia membuka tautan CRM, menulis nama, dan menekan Minta akses.</span></div><div><span>Anda menekan Izinkan di menu ini.</span></div><div><span>Untuk memutus akses sepenuhnya, hapus juga orangnya dari Share.</span></div></div></section>
+      `<div class="grid"><section class="card s7"><h2>People</h2><div style="margin-top:10px">${daftarAkses() || '<p style="padding:14px 0">Belum ada permintaan. Undang orangnya dulu dengan langkah di samping.</p>'}</div></section>
+ <section class="card g s5"><h2>How to give access</h2><div class="due"><div><span>Tekan Share di atas halaman ini, lalu undang emailnya sebagai Editor.</span></div><div><span>Ia membuka tautan CRM, menulis nama, dan menekan Minta akses.</span></div><div><span>Anda memilih perannya, lalu menekan Izinkan di menu ini.</span></div><div><span>Untuk memutus akses sepenuhnya, hapus juga orangnya dari Share.</span></div></div></section>
+ <section class="card s12"><h2>Roles</h2>${Object.values(PERAN)
+   .map((p) => `<div class="wq"><span><strong>${p.n}</strong><small>${p.k}</small></span></div>`)
+   .join(
+     "",
+   )}<small>Nomor rekening, tarif, dan daftar izin hanya bisa diubah pemilik. Pembatasan lainnya mencegah salah tekan, jadi undang hanya orang yang Anda percaya.</small></section>
  <section class="card s12"><h2>Backup</h2><div class="wq" style="border:0"><span><strong>Semua data CRM</strong><small>Pesanan, stok, katalog, tarif, dan kontak dalam satu berkas. Unduh seminggu sekali dan simpan di tempat yang hanya Anda buka.</small></span><button data-unduh="json">Unduh cadangan</button></div></section>
  <section class="card s12"><h2>Public link</h2><div class="wq" style="border:0"><span><strong>Toko untuk pembeli</strong><small style="overflow-wrap:anywhere">${TAUTAN}</small></span><button data-taut>Salin tautan toko</button></div><small>Orang yang bukan pemilik atau editor hanya melihat toko di tautan mana pun dari halaman ini. Pesanan, pelanggan, dan tarif tidak bisa mereka buka.</small></section></div>`
     );
