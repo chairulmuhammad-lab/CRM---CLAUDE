@@ -30,12 +30,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Tombol Dark mode turun ke barisnya sendiri kalau menu sampingnya sempit */
-@media (min-width: 761px) and (max-width: 1080px) {
-  #app nav .bw [data-mode] {
-    min-width: max-content;
-  }
-}
 @media (min-width: 761px) and (pointer: coarse) {
   #app nav a,
   #app nav [data-lain],

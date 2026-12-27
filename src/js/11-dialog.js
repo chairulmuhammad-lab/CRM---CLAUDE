@@ -36,7 +36,7 @@ const dlg = $("#dlg"),
     toastRumah.append($("#toast"));
     dlg.innerHTML = h;
     if (!dlg.open) dlg.showModal();
-    if (!$("#toast").hidden) toastTempat();
+    if (!$("#toast").hidden && undo) toastTempat();
   },
   ord = (id) => ({ id, ...S.orders[id] });
 dlg.addEventListener("close", toastTempat);

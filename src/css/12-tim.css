@@ -188,10 +188,10 @@
 #app .kan h2 span {
   font-size: var(--f2);
 }
-/* Tulisan Dark mode turun ke barisnya sendiri kalau menu samping sempit, jadi tidak terpotong */
+/* Dark mode selalu di barisnya sendiri: tidak terpotong saat layar sempit, dan menu tidak meloncat saat tulisannya berganti */
 @media (min-width: 761px) {
   #app nav .bw [data-mode] {
-    min-width: max-content;
+    flex: 1 0 100%;
   }
 }
 /* Di jendela pesan, langkah pertama adalah membuka WhatsApp */
