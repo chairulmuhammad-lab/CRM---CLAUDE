@@ -27,6 +27,7 @@ const IC = {
   kirim: "M2 6h12v10H2zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4",
   akses:
     "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2.500 20c.5-7 12.500-7 13 0M17 11v-1.500a2 2 0 0 1 4 0V11M16 11h6v6h-6z",
+  tanya: "M4 5h16v12h-9l-4 3.500V17H4zM8 9.500h8M8 12.500h5",
   ringkasan: "M4 4h6v7H4zM14 4h6v4h-6zM14 12h6v8h-6zM4 15h6v5H4z",
   pesanan: "M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z",
   checkout: "M6 3h9l4 4v14H6zM12.5 10v7M9 13.500h7",
@@ -44,6 +45,7 @@ let pemilik = true,
 /* Delapan menu harian mengikuti urutan transaksi. Sisanya jarang dipakai dan dibuka lewat More */
 const MENU = [
     ["ringkasan", "Dashboard"],
+    ["tanya", "Ask"],
     ["kasir", "Cashier"],
     ["wa", "WhatsApp"],
     ["tagihan", "Invoices"],
@@ -58,7 +60,7 @@ const MENU = [
     ["tarif", "Rates"],
     ["kontak", "Contacts"],
   ],
-  HARIAN = MENU.slice(0, 8).map((m) => m[0]),
+  HARIAN = MENU.slice(0, 9).map((m) => m[0]),
   KEPALA = {
     Sales: ["kasir", "wa", "tagihan", "pesanan"],
     Finance: ["keluar", "buku"],

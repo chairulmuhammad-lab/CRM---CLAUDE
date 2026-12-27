@@ -9,7 +9,7 @@ def tanya(q, t):
         q.click("#tk-asb")
     q.fill("#as-q", t)
     q.press("#as-q", "Enter")
-    return q.inner_text("#as-isi .am:last-of-type")
+    return q.inner_text("#as-isi .am:last-of-type").replace("\xa0", " ")
 
 
 @pytest.mark.parametrize(
@@ -21,8 +21,8 @@ def tanya(q, t):
         ("nota 5 buku", "minimum 10 buku"),
         ("brosur a5 berapa", "Stok habis"),
         ("alamat toko dimana", "belum tercantum"),
-        ("berapa lama jadinya", "admin yang bisa memastikannya"),
-        ("<img src=x onerror=alert(1)>", "Saya belum tahu"),
+        ("berapa lama jadinya", "admin yang memastikan tanggalnya"),
+        ("<img src=x onerror=alert(1)>", "admin yang bisa menjawab"),
     ],
 )
 def test_jawaban_sesuai_data(buka, toko_html, t, isi):

@@ -1,0 +1,87 @@
+/* Menu Ask dan tabel batas data */
+#app .ak {
+  max-width: 760px;
+  display: grid;
+  gap: 14px;
+}
+#ak-isi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-height: max(260px, calc(100dvh - 440px));
+  overflow-y: auto;
+}
+#ak-isi .am {
+  max-width: 92%;
+  padding: 12px 16px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--field);
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+#ak-isi .am p {
+  margin: 0;
+  line-height: 1.45;
+}
+#ak-isi .saya {
+  align-self: flex-end;
+  border-radius: 12px 12px 3px 12px;
+  background: light-dark(#000, #555);
+  color: #fff;
+}
+#ak-isi .bt {
+  margin-top: 4px;
+  background: var(--card);
+}
+#ak-f {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+#app #ak-f input,
+#app #ak-f button {
+  min-height: 46px;
+  margin: 0;
+}
+#app #ak-f input {
+  font-size: 16px;
+}
+#app .ak .ac {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#app .gt {
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+#app table.bts {
+  display: table;
+  min-width: 860px;
+}
+#app table.bts thead {
+  display: table-header-group;
+}
+#app table.bts tr {
+  display: table-row;
+}
+#app table.bts th,
+#app table.bts td {
+  display: table-cell;
+  padding: 10px 12px 10px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+#app table.bts tbody th {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: var(--f2);
+}
+#app table.bts .tdk {
+  color: var(--mut);
+}

@@ -288,6 +288,9 @@ const V = {
    .join(
      "",
    )}<small>Nomor rekening, tarif, dan daftar izin hanya bisa diubah pemilik. Pembatasan lainnya mencegah salah tekan, jadi undang hanya orang yang Anda percaya.</small></section>
+ <section class="card s12"><h2>Data limits</h2><p style="margin:6px 0 12px">Satuan, Ritel, dan Buyer adalah pembeli di toko. Admin, Bendahara, dan PCL adalah orang kantor. Menu Ask mengikuti tabel ini.</p>${tabelBatas()}<small>${Object.values(KATP)
+   .map((x) => `${x.n}: ${x.k.toLowerCase()}.`)
+   .join(" ")} "Miliknya" berarti hanya pesanan sendiri, dan disampaikan admin setelah nomor pemesannya cocok.</small></section>
  <section class="card s12"><h2>Backup</h2><div class="wq" style="border:0"><span><strong>Semua data CRM</strong><small>Pesanan, stok, katalog, tarif, dan kontak dalam satu berkas. Unduh seminggu sekali dan simpan di tempat yang hanya Anda buka.</small></span><button data-unduh="json">Unduh cadangan</button></div></section>
  <section class="card s12"><h2>Public link</h2><div class="wq" style="border:0"><span><strong>Toko untuk pembeli</strong><small style="overflow-wrap:anywhere">${TAUTAN}</small></span><button data-taut>Salin tautan toko</button></div><small>Orang yang bukan pemilik atau editor hanya melihat toko di tautan mana pun dari halaman ini. Pesanan, pelanggan, dan tarif tidak bisa mereka buka.</small></section></div>`
     );

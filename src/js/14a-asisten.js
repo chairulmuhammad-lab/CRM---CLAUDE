@@ -49,7 +49,68 @@ for (const [a, b] of [
 
 /* ===== Asisten toko =====
    Menjawab hanya dari data toko yang sedang tayang. Yang tidak ada datanya diteruskan ke admin lewat WhatsApp, tidak ditebak */
-const AS = { L: [], tanya: "" };
+const AS = { L: [], tanya: "", kat: "", baru: false };
+/* ----- Batas informasi untuk pembeli -----
+   Kategori hanya mengatur bantuan yang ditawarkan. Siapa pun bisa mengaku ritel atau buyer, jadi data yang terbuka sama:
+   harga toko, spesifikasi, stok jual, cara pesan, dan cara bayar. Selebihnya lewat admin atau tidak dibuka sama sekali */
+const KATP = {
+  satuan: {
+    n: "Satuan",
+    k: "Perorangan, sekali beli",
+    t: "Untuk pribadi",
+    j: ["Baik. Sebutkan barang dan jumlahnya, harganya langsung kami hitung."],
+    b: () => [],
+  },
+  ritel: {
+    n: "Ritel",
+    k: "Toko atau usaha yang membeli rutin",
+    t: "Untuk toko atau usaha",
+    j: [
+      "Baik. Beberapa barang bisa ditulis sekaligus, nanti kami jumlahkan.",
+      "Harga untuk pembelian rutin ditentukan admin.",
+    ],
+    b: () => [{ t: "Tanya harga pembelian rutin", d: 'data-aswat="ritel"' }],
+  },
+  buyer: {
+    n: "Buyer",
+    k: "Kantor, sekolah, atau instansi",
+    t: "Untuk kantor atau instansi",
+    j: [
+      "Baik. Kami bisa menyiapkan penawaran tertulis dan invoice.",
+      "Siapkan nama instansi, spesifikasi, jumlah, dan tanggal dibutuhkan.",
+    ],
+    b: () => [{ t: "Minta penawaran", d: 'data-aswat="buyer"' }],
+  },
+};
+const pilihKat = () => Object.entries(KATP).map(([k, x]) => ({ t: x.t, d: `data-askat="${k}"` }));
+const tebakKat = (q) =>
+  /\b(kantor|instansi|dinas|sekolah|kampus|universitas|perusahaan|pt|cv|tender|pengadaan|penawaran|quotation|office|company|school)\b/i.test(
+    q,
+  )
+    ? "buyer"
+    : /\b(reseller|dijual lagi|jual lagi|grosir|langganan|toko saya|rutin|wholesale)\b/i.test(q)
+      ? "ritel"
+      : "";
+/* Tidak pernah dibuka di toko, apa pun kategorinya */
+const RAHASIA =
+  /\b(harga (modal|beli dari)|modal(nya)?|hpp|margin|keuntungan|laba|om[sz]et|pendapatan|pemasok|gaji|pengeluaran|isi kas|laporan keuangan|(pelanggan|pembeli|customer) lain|data (pelanggan|pembeli|customer)|(nomor|alamat) (pelanggan|pembeli|customer)|siapa (saja )?(pelanggan|pembeli)\w*|cost price|profit|revenue|supplier|other customers?)\b/i;
+/* Pesan WhatsApp sesuai kategori. Pembeli melengkapi dan mengirimnya sendiri */
+function bukaPenawaran(jenis) {
+  const L = tpilih(),
+    isi = L.length
+      ? L.map((x) => `- ${x.n}, ${nf(TQ[x.id])} ${x.u}`).join("\n")
+      : AS.tanya && /\d/.test(AS.tanya)
+        ? AS.tanya
+        : "",
+    awal = `Halo${T.usaha ? " " + T.usaha : ""},`,
+    teks =
+      jenis === "ritel"
+        ? `${awal}\n\nSaya ingin menanyakan harga pembelian rutin.\n\nNama toko atau usaha: \nBarang dan jumlah:\n${isi}\nPerkiraan pembelian per bulan: \nKota tujuan: `
+        : `${awal}\n\nMohon dibuatkan penawaran.\n\nNama instansi: \nNama pemesan: \nBarang dan jumlah:\n${isi}\nSpesifikasi: \nTanggal dibutuhkan: \nPerlu faktur pajak: ya/tidak`;
+  $("#tk-topik").innerHTML =
+    `<a href="https://wa.me/${noWA(T.wa)}?text=${encodeURIComponent(teks)}" target="_blank" rel="noopener">Buka formulirnya di WhatsApp<span aria-hidden="true">›</span></a>`;
+  $("#tk-tny").showModal();
+}
 const SINONIM = [
   [/\b(banner|baliho|backdrop)\b/g, "spanduk"],
   [/\bspanduk\s+berdiri|\bx\s*spanduk\b/g, "x-banner"],
@@ -100,8 +161,130 @@ const tbl = {
   wa: { t: "Tanya admin di WhatsApp", d: "data-aswa" },
   semua: { t: "Lihat semua produk", d: 'data-lihat="" data-asturun' },
 };
+const jumlahDi = (s) =>
+  s
+    .replace(/\b[af]\d\b/g, " ")
+    .match(/\b(\d{1,6})\s*(rim|box|dus|lembar|buku|set|pcs|buah|kotak|ream|books?|sheets?|boxes|pieces)\b/);
+/* Beberapa barang dalam satu kalimat dijumlahkan. Jika satu saja tidak jelas, tidak ditebak */
+function borongan(q) {
+  const B = q
+    .split(/\s*(?:[;\n+&]|,(?!\d)|\bdan\b|\bsama\b|\bserta\b|\band\b)\s*/i)
+    .map(luruskan)
+    .filter((x) => jumlahDi(x));
+  if (B.length < 2) return null;
+  const L = B.map((x) => {
+    const P = produkDitanya(x);
+    return { x, P, p: P.length === 1 && !meter(P[0]) ? P[0] : null, n: +jumlahDi(x)[1] };
+  });
+  const ragu = L.filter((x) => !x.p);
+  if (ragu.length)
+    return {
+      t: [
+        ...L.filter((x) => x.p).map((x) => `${nf(x.n)} ${x.p.u} ${x.p.n}: ${rp(x.p.price * x.n)}.`),
+        ...ragu.map((x) =>
+          x.P.length
+            ? `Untuk "${x.x.trim()}", pilih yang mana: ${x.P.slice(0, 4)
+                .map((y) => y.n)
+                .join(", ")}?`
+            : `"${x.x.trim()}" tidak ada di toko.`,
+        ),
+      ],
+      b: [tbl.wa],
+    };
+  const G = {};
+  for (const x of L) (G[x.p.id] = G[x.p.id] || { p: x.p, n: 0 }).n += x.n;
+  const M = Object.values(G),
+    sulit = M.filter((x) => x.n < mn(x.p) || x.n > maks(x.p));
+  return {
+    t: [
+      ...M.map((x) => `${nf(x.n)} ${x.p.u} ${x.p.n}: ${rp(x.p.price * x.n)}.`),
+      `Jumlah: ${rp(M.reduce((a, x) => a + x.p.price * x.n, 0))}.`,
+      ...sulit.map((x) =>
+        x.n < mn(x.p)
+          ? `${x.p.n} minimum ${nf(mn(x.p))} ${x.p.u}.`
+          : `Stok ${x.p.n} tinggal ${nf(maks(x.p))} ${x.p.u}.`,
+      ),
+      "Belum termasuk ongkir dan kode unik.",
+    ],
+    b: [
+      ...(sulit.length
+        ? []
+        : [
+            {
+              t: "Masukkan semua ke keranjang",
+              d: `data-asbor="${esc(M.map((x) => x.p.id + ":" + x.n).join(","))}"`,
+            },
+          ]),
+      ...(AS.kat === "buyer" ? [{ t: "Minta penawaran", d: 'data-aswat="buyer"' }] : []),
+      ...(sulit.length ? [tbl.wa] : []),
+    ],
+  };
+}
 /* Mengembalikan { t: tulisan (satu baris per paragraf), b: tombol } */
 function jawab(q) {
+  if (RAHASIA.test(q))
+    return {
+      t: [
+        "Maaf, itu data internal toko dan data pelanggan lain. Kami tidak membukanya.",
+        "Harga jual, spesifikasi, dan stok bisa langsung ditanyakan di sini.",
+      ],
+      b: [tbl.semua],
+    };
+  if (/\b(penawaran|quotation|tender|pengadaan)\b/i.test(q))
+    return {
+      t: [
+        "Penawaran tertulis disiapkan admin.",
+        "Formulirnya sudah kami siapkan. Lengkapi, lalu kirim lewat WhatsApp.",
+      ],
+      b: [{ t: "Minta penawaran", d: 'data-aswat="buyer"' }],
+    };
+  if (/\b(faktur pajak|pajak|ppn|npwp|invoice|kwitansi|kuitansi|tax)\b/i.test(q))
+    return {
+      t: [
+        "Setiap pesanan mendapat invoice.",
+        T.ppn
+          ? `Harga ditambah PPN ${T.ppn}%, terlihat di checkout.`
+          : "Untuk faktur pajak atau kuitansi khusus, tanyakan ke admin sebelum membayar.",
+      ],
+      b: [tbl.wa],
+    };
+  if (
+    /\b(diskon|discount|potongan harga|nego\w*|harga (jumlah besar|grosir|khusus|reseller|rutin|langganan)|pembelian rutin|bisa kurang|lebih murah|wholesale)\b/i.test(
+      q,
+    )
+  )
+    return {
+      t: [
+        "Harga di toko sama untuk semua pembeli.",
+        "Harga jumlah besar atau pembelian rutin ditentukan admin, jadi kami tidak menjanjikan angkanya di sini.",
+      ],
+      b: [
+        AS.kat === "buyer"
+          ? { t: "Minta penawaran", d: 'data-aswat="buyer"' }
+          : { t: "Tanya harga pembelian rutin", d: 'data-aswat="ritel"' },
+      ],
+    };
+  if (
+    /\b(batal\w*|refund|uang kembali|kelebihan bayar|kurang bayar|komplain|rusak|salah cetak|cancel|complaint)\b/i.test(
+      q,
+    )
+  )
+    return {
+      t: [
+        "Kami bantu lewat admin supaya bisa dicek dengan pesanannya.",
+        "Sertakan kode pesanan dan fotonya jika ada. Kelebihan bayar dikembalikan dengan bukti transfer.",
+      ],
+      b: [tbl.wa],
+    };
+  if (/\b(manusia|orang asli|robot|bot|ai|human)\b/i.test(q))
+    return {
+      t: [
+        "Jawaban di sini otomatis, diambil dari data toko. Untuk berbicara dengan orang, admin siap di WhatsApp.",
+      ],
+      b: [tbl.wa],
+    };
+  const bor = borongan(q);
+  if (bor) return bor;
   const s = luruskan(q),
     P = produkDitanya(s),
     p = P.length === 1 ? P[0] : null,
@@ -144,12 +327,18 @@ function jawab(q) {
   }
   if (ada1(/\b(status|resi|sudah sampai|pesanan saya|orderan saya|my order|tracking)\b/))
     return {
-      t: ["Untuk status pesanan, tanyakan ke admin dan sertakan kode pesanan yang diawali TK."],
+      t: [
+        "Status pesanan hanya kami sampaikan ke pemesannya.",
+        "Hubungi admin dari nomor yang dipakai memesan, dan sertakan kode pesanan yang diawali TK.",
+      ],
       b: [tbl.wa],
     };
   if (ada1(/\b(berapa lama|lama|kapan jadi|kapan selesai|berapa hari|cepat|how long|selesai)\b/))
     return {
-      t: ["Lama pengerjaan tergantung antrean dan jumlahnya, jadi admin yang bisa memastikannya."],
+      t: [
+        "Pengerjaan dimulai setelah pembayaran dicek dan desain diterima.",
+        "Lamanya tergantung antrean dan jumlahnya, jadi admin yang memastikan tanggalnya.",
+      ],
       b: [tbl.wa],
     };
   if (ada1(/\b(alamat|lokasi|dimana|di mana|jam buka|buka jam|tutup jam|where|address|open)\b/))
@@ -162,12 +351,7 @@ function jawab(q) {
       t: ["Kirim desain atau contoh yang Anda punya ke admin lewat WhatsApp, nanti dibantu dari sana."],
       b: [tbl.wa],
     };
-  const jml =
-    p &&
-    !meter(p) &&
-    s
-      .replace(/\b[af]\d\b/g, " ")
-      .match(/\b(\d{1,6})\s*(rim|box|dus|lembar|buku|set|pcs|buah|kotak|ream|books?|sheets?|boxes|pieces)\b/);
+  const jml = p && !meter(p) && jumlahDi(s);
   if (jml) {
     const n = +jml[1],
       kurangMin = n < mn(p);
@@ -196,7 +380,7 @@ function jawab(q) {
     return {
       t: [
         ...P.map(barisHarga),
-        ...(P.some(meter) ? ["Sebutkan ukurannya, misalnya 3 x 1 meter, nanti saya hitung harganya."] : []),
+        ...(P.some(meter) ? ["Sebutkan ukurannya, misalnya 3 x 1 meter, nanti kami hitung harganya."] : []),
       ],
       b: P.slice(0, 3).map((x) =>
         P.length === 1 ? tbl.produk(x) : { t: x.n, d: `data-lihat="${esc(x.id)}"` },
@@ -238,18 +422,23 @@ function jawab(q) {
   if (ada1(/\b(terima kasih|makasih|thanks?|thank you|sip|oke?)\b/))
     return { t: ["Sama-sama. Senang bisa membantu."], b: [] };
   if (ada1(/\b(halo|hai|hi|hello|assalamu\w*|selamat|pagi|siang|sore|malam|permisi|tabe)\b/))
-    return { t: ["Halo, ada yang bisa saya bantu? Sebutkan barang atau ukuran yang Anda cari."], b: [] };
-  return { t: ["Saya belum tahu jawabannya. Pertanyaan Anda bisa saya teruskan ke admin."], b: [tbl.wa] };
+    return { t: ["Halo, ada yang bisa kami bantu? Sebutkan barang atau ukuran yang Anda cari."], b: [] };
+  return { t: ["Untuk pertanyaan ini, admin yang bisa menjawab dengan pasti."], b: [tbl.wa] };
 }
-const CONTOH_AS = ["Harga spanduk 3 x 1 meter", "Kartu nama berapa?", "Cara pesan", "Ongkir"];
+const CONTOH_AS = {
+  "": ["Harga spanduk 3 x 1 meter", "Kartu nama berapa?", "Cara pesan", "Ongkir"],
+  satuan: ["Harga spanduk 3 x 1 meter", "Kartu nama berapa?", "Cara pesan", "Ongkir"],
+  ritel: ["10 rim HVS A4 80 gsm dan 10 buku nota 2 rangkap", "Harga pembelian rutin", "Ongkir"],
+  buyer: ["Harga jumlah besar", "Invoice dan faktur pajak", "Cara bayar"],
+};
 function gambarAsisten() {
   $("#as-isi").innerHTML =
     AS.L.map(
       (m) =>
-        `<div class="${m.s ? "am saya" : "am"}">${m.t.map((x) => `<p${m.s ? " data-asli" : ""}>${esc(x)}</p>`).join("")}${(m.b || []).map((b) => `<button type="button" class="o" ${b.d}>${esc(b.t)}</button>`).join("")}</div>`,
+        `<div class="${m.s ? "am saya" : "am"}">${m.t.map((x) => `<p${m.s ? " data-asli" : ""}>${esc(x).replace(/Rp (?=\d)/g, "Rp&nbsp;")}</p>`).join("")}${(m.b || []).map((b) => `<button type="button" class="o" ${b.d}>${esc(b.t)}</button>`).join("")}</div>`,
     ).join("") +
-    (AS.L.length < 2
-      ? `<div class="ac">${CONTOH_AS.map((x) => `<button type="button" class="o" data-ascontoh="${esc(x)}">${esc(x)}</button>`).join("")}</div>`
+    (AS.L.length < 2 || AS.baru
+      ? `<div class="ac">${CONTOH_AS[AS.kat].map((x) => `<button type="button" class="o" data-ascontoh="${esc(x)}">${esc(x)}</button>`).join("")}</div>`
       : "");
   const e = $("#as-isi");
   e.scrollTop = e.scrollHeight;
@@ -258,6 +447,8 @@ function tanyaAsisten(q) {
   q = q.trim().slice(0, 300);
   if (!q) return;
   AS.tanya = q;
+  AS.baru = false;
+  AS.kat = tebakKat(q) || AS.kat;
   AS.L.push({ s: 1, t: [q] }, jawab(q));
   AS.L = AS.L.slice(-40);
   gambarAsisten();
@@ -270,8 +461,12 @@ function bukaAsisten(v) {
   mtutup();
   if (!AS.L.length)
     AS.L.push({
-      t: ["Halo, saya asisten otomatis Pallontara.", "Tanya harga, ukuran, stok, atau cara pesan."],
-      b: [],
+      t: [
+        "Selamat datang di Pallontara.",
+        "Sebutkan barang, ukuran, dan jumlahnya. Kami hitungkan harganya.",
+        "Anda membeli untuk siapa?",
+      ],
+      b: pilihKat(),
     });
   gambarAsisten();
   $("#as-q").focus();
@@ -289,6 +484,19 @@ document.addEventListener("click", (e) => {
   if ("astutup" in d) bukaAsisten(false);
   if (d.ascontoh) tanyaAsisten(b.dataset.ascontoh);
   if ("aswa" in d) bukaTanya(AS.tanya);
+  if (d.askat) {
+    AS.kat = d.askat;
+    AS.baru = true;
+    AS.L.push({ s: 1, t: [KATP[d.askat].t] }, { t: KATP[d.askat].j, b: KATP[d.askat].b() });
+    gambarAsisten();
+  }
+  if (d.aswat) bukaPenawaran(d.aswat);
+  if (d.asbor) {
+    const B = d.asbor.split(",").map((x) => x.split(":"));
+    B.forEach(([id, n]) => tp(id) && tset(tp(id), +n, true));
+    AS.L.push({ t: ["Sudah masuk keranjang."], b: [{ t: "Checkout", d: "data-checkout" }] });
+    gambarAsisten();
+  }
   if (d.asisi) {
     tset(tp(d.asisi), +d.n, true);
     AS.L.push({ t: ["Sudah masuk keranjang."], b: [{ t: "Checkout", d: "data-checkout" }] });

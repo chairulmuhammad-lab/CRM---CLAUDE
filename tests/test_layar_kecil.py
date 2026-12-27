@@ -7,7 +7,7 @@ def test_menu_hp_lima_tombol_dan_sisanya_di_lainnya(buka):
     terlihat = lambda: q.evaluate("[...document.querySelectorAll('#nav a,#nav button')].filter(e=>e.checkVisibility()).length")
     assert terlihat() == 5
     q.click("[data-lain]")
-    assert terlihat() == 18
+    assert terlihat() == 19
     q.click('#nav a[href="#stok"]')
     q.wait_for_timeout(200)
     assert terlihat() == 5
@@ -51,7 +51,7 @@ def test_ikon_wa_dan_asisten_ke_whatsapp(buka):
     q.click("#tk-asb")
     q.fill("#as-q", "bisa cetak mug?")
     q.press("#as-q", "Enter")
-    assert "Saya belum tahu" in q.inner_text("#as-isi")
+    assert "admin yang bisa menjawab" in q.inner_text("#as-isi")
     q.click("[data-aswa]")
     tautan = q.eval_on_selector_all("#tk-topik a", "e=>e.map(x=>decodeURIComponent(x.href))")
     assert len(tautan) == 6 and "Saya mau bertanya: bisa cetak mug?" in tautan[0]
@@ -63,13 +63,13 @@ def test_ikon_wa_dan_asisten_ke_whatsapp(buka):
 def test_menu_komputer_ringkas(buka):
     q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#ringkasan", lebar=1366)
     menu = lambda: q.evaluate("[...document.querySelectorAll('#nav a')].filter(e=>e.checkVisibility()).map(e=>e.hash.slice(1))")
-    harian = ["ringkasan", "kasir", "wa", "tagihan", "pesanan", "keluar", "buku", "stok"]
+    harian = ["ringkasan", "tanya", "kasir", "wa", "tagihan", "pesanan", "keluar", "buku", "stok"]
     assert menu() == harian + ["akses"]
     q.click("[data-lain]")
-    assert len(menu()) == 14
+    assert len(menu()) == 15
     q.click('#nav a[href="#katalog"]')
     q.wait_for_timeout(200)
-    assert q.inner_text("#main h1") == "Catalog" and len(menu()) == 14
+    assert q.inner_text("#main h1") == "Catalog" and len(menu()) == 15
     q.click('#nav a[href="#kasir"]')
     q.wait_for_timeout(200)
     assert menu() == harian + ["akses"]

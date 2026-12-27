@@ -123,7 +123,7 @@ function nav() {
     H = M.filter((m) => HARIAN.includes(m[0])).map((m) => m[0]),
     ut = [
       ...UTAMA.filter((k) => H.includes(k)),
-      ...H.filter((k) => !UTAMA.includes(k) && k !== "ringkasan"),
+      ...H.filter((k) => !UTAMA.includes(k) && k !== "ringkasan" && k !== "tanya"),
     ].slice(0, 4),
     kepala = (k) => Object.entries(KEPALA).find(([, L]) => L.find((x) => H.includes(x)) === k)?.[0];
   /* Menu di .gm bisa digulir sendiri. Access, bahasa, dan mode di .bw selalu diam di bawah */

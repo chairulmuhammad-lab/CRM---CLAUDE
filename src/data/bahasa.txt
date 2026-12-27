@@ -1085,3 +1085,102 @@ Ke bendahara, tentang {}. Nomor bendahara belum diisi >> To treasurer, about {}.
 Nomor WhatsApp bendahara >> Treasurer WhatsApp number
 {} jadwal >> {} schedules
 Pembayaran ini baru saja dicatat orang lain. >> Someone else has just recorded this payment.
+Pengeluaran dan pembayaran rutin >> Expenses and scheduled payments
+Belum ada jadwal pembayaran rutin. >> No scheduled payments yet.
+Layanan Pallontara >> Pallontara service
+Dijawab otomatis. Admin siap di WhatsApp. >> Automatic answers. Our staff is on WhatsApp.
+Selamat datang di Pallontara. >> Welcome to Pallontara.
+Sebutkan barang, ukuran, dan jumlahnya. Kami hitungkan harganya. >> Tell us the item, size, and quantity. We will work out the price.
+Anda membeli untuk siapa? >> Who are you buying for?
+Untuk pribadi >> For myself
+Untuk toko atau usaha >> For a shop or business
+Untuk kantor atau instansi >> For an office or institution
+Baik. Sebutkan barang dan jumlahnya, harganya langsung kami hitung. >> Good. Tell us the item and quantity, and we will work out the price.
+Baik. Beberapa barang bisa ditulis sekaligus, nanti kami jumlahkan. >> Good. You can list several items at once and we will add them up.
+Harga untuk pembelian rutin ditentukan admin. >> Prices for regular purchases are set by our staff.
+Tanya harga pembelian rutin >> Ask about regular purchase prices
+Baik. Kami bisa menyiapkan penawaran tertulis dan invoice. >> Good. We can prepare a written quotation and an invoice.
+Siapkan nama instansi, spesifikasi, jumlah, dan tanggal dibutuhkan. >> Have your institution name, specifications, quantity, and needed date ready.
+Minta penawaran >> Request a quotation
+Maaf, itu data internal toko dan data pelanggan lain. Kami tidak membukanya. >> Sorry, that is internal shop data or other customers' data. We do not share it.
+Harga jual, spesifikasi, dan stok bisa langsung ditanyakan di sini. >> You can ask about selling prices, specifications, and stock here.
+Penawaran tertulis disiapkan admin. >> Written quotations are prepared by our staff.
+Formulirnya sudah kami siapkan. Lengkapi, lalu kirim lewat WhatsApp. >> The form is ready. Fill it in, then send it on WhatsApp.
+Setiap pesanan mendapat invoice. >> Every order comes with an invoice.
+Untuk faktur pajak atau kuitansi khusus, tanyakan ke admin sebelum membayar. >> For a tax invoice or a special receipt, ask our staff before paying.
+Harga ditambah PPN {}%, terlihat di checkout. >> VAT {}% is added, shown at checkout.
+Harga di toko sama untuk semua pembeli. >> Shop prices are the same for every buyer.
+Harga jumlah besar atau pembelian rutin ditentukan admin, jadi kami tidak menjanjikan angkanya di sini. >> Prices for large or regular purchases are set by our staff, so we do not promise a figure here.
+Kami bantu lewat admin supaya bisa dicek dengan pesanannya. >> Our staff will help, so it can be checked against your order.
+Sertakan kode pesanan dan fotonya jika ada. Kelebihan bayar dikembalikan dengan bukti transfer. >> Include your order code and a photo if you have one. Overpayments are refunded with proof of transfer.
+Jumlah: {}. >> Total: {}.
+Masukkan semua ke keranjang >> Add all to cart
+Buka formulirnya di WhatsApp >> Open the form in WhatsApp
+Pengerjaan dimulai setelah pembayaran dicek dan desain diterima. >> Work starts after your payment is checked and the design is received.
+Lamanya tergantung antrean dan jumlahnya, jadi admin yang memastikan tanggalnya. >> It depends on the queue and quantity, so our staff confirms the date.
+Status pesanan hanya kami sampaikan ke pemesannya. >> We only share order status with the person who ordered.
+Hubungi admin dari nomor yang dipakai memesan, dan sertakan kode pesanan yang diawali TK. >> Contact our staff from the number you ordered with, and include the order code starting with TK.
+Sebutkan ukurannya, misalnya 3 x 1 meter, nanti kami hitung harganya. >> Tell us the size, for example 3 x 1 meters, and we will work out the price.
+Halo, ada yang bisa kami bantu? Sebutkan barang atau ukuran yang Anda cari. >> Hello, how can we help? Tell us the item or size you need.
+Untuk pertanyaan ini, admin yang bisa menjawab dengan pasti. >> Our staff can answer this one for certain.
+10 rim HVS A4 80 gsm dan 10 buku nota 2 rangkap >> 10 rim HVS A4 80 gsm and 10 books nota 2 ply
+Harga pembelian rutin >> Wholesale price
+Invoice dan faktur pajak >> Invoice and tax
+Cara bayar >> How to pay
+Dijawab langsung dari catatan CRM, sesuai peran Anda. >> Answered from CRM records, within your role.
+Pilih contoh di bawah, atau tulis pertanyaan Anda sendiri. >> Pick an example below, or write your own question.
+Nama pelanggan, nomor invoice, atau barang >> Customer name, invoice number, or item
+Anda masuk sebagai pemilik. Semua data terbuka. >> You are signed in as the owner. All data is open.
+Bagian ini di luar peran {}. >> This is outside the {} role.
+Yang bisa membukanya: {}. >> Who can open it: {}.
+Apa yang harus dikerjakan hari ini? >> What is on the to do list today?
+Pesanan yang terlambat >> Late orders
+Siapa yang belum lunas? >> Who is unpaid?
+Cash in bulan ini >> Cash in this month
+Closing hari ini >> Closing today
+Stok apa yang menipis? >> Which stock is low?
+Harga modal kertas >> Paper cost
+Harga 5 box kartu nama >> Harga 5 box kartu nama
+Tidak ada pesanan yang terlambat. >> No late orders.
+Tidak ada pesanan yang berjalan. >> No orders in progress.
+Belum ada pesanan yang siap. >> No orders are ready yet.
+Tidak ada pesanan yang menunggu dikirim. >> No orders waiting to be shipped.
+Semua invoice yang sudah dicek lunas. >> All checked invoices are paid.
+Pertanyaan ini belum bisa dijawab dari catatan CRM. >> CRM records cannot answer this yet.
+Coba sebutkan nama pelanggan, nomor invoice, atau nama barang. >> Try a customer name, invoice number, or item name.
+Nomor itu tidak ada di catatan. Periksa lagi penulisannya. >> That number is not in the records. Check the spelling.
+Tahap {}, target {}. >> Stage {}, due {}.
+Tahap {}, terlambat {} hari. >> Stage {}, {} days late.
+Total {}, diterima {}. >> Total {}, received {}.
+Jawaban di sini otomatis, diambil dari data toko. Untuk berbicara dengan orang, admin siap di WhatsApp. >> Answers here are automatic, taken from shop data. To talk to a person, our staff is on WhatsApp.
+Harga jumlah besar >> Bulk price
+{} pesanan terlambat, yang paling dekat targetnya di atas: >> {} late orders, nearest due date first:
+{} pesanan berjalan, yang paling dekat targetnya di atas: >> {} orders in progress, nearest due date first:
+{} pesanan siap diserahkan, yang paling dekat targetnya di atas: >> {} orders ready to hand over:
+{} Tahap {}, terlambat {} hari. >> {} Stage {}, {} days late.
+{} Tahap {}, target {}. >> {} Stage {}, due {}.
+{} Tahap {}, target hari ini. >> {} Stage {}, due today.
+{} invoice belum lunas, jumlahnya {}: >> {} unpaid invoices, total {}:
+{}: sisa {}, umur {} hari. >> {}: {} left, {} days old.
+Anda masuk sebagai {}. {}. >> You are signed in as {}. {}.
+Sudah lunas. >> Paid in full.
+Belum lunas. >> Not fully paid.
+Yang perlu diperhatikan: >> Needs attention:
+Harga beli kertas per plano: >> Paper cost per sheet:
+Diambil di toko. >> Picked up in store.
+Sudah diserahkan {}. >> Handed over {}.
+Satuan, Ritel, dan Buyer adalah pembeli di toko. Admin, Bendahara, dan PCL adalah orang kantor. Menu Ask mengikuti tabel ini. >> Satuan, Ritel, and Buyer are shop customers. Admin, Bendahara, and PCL are office staff. The Ask menu follows this table.
+Harga toko, spesifikasi, dan ongkir >> Shop prices, specifications, and shipping fees
+Harga khusus dan penawaran >> Special prices and quotations
+Status dan jadwal pesanan >> Order status and schedule
+Alamat dan pengiriman pelanggan >> Customer addresses and shipping
+Stok bahan dan batas minimum >> Material stock and minimums
+Pembayaran dan tagihan pelanggan >> Customer payments and invoices
+Cash in, cash out, dan closing >> Cash in, cash out, and closing
+Harga modal dan margin >> Cost prices and margin
+Daftar orang dan izin CRM >> People and CRM permissions
+Lewat admin >> Via staff
+Miliknya >> Their own
+Tidak >> No
+Ya >> Yes
+Pemilik >> Owner
