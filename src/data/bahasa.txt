@@ -762,6 +762,7 @@ Kenapa dibatalkan? >> Why was it cancelled?
 Simpan alasan >> Save reason
 Alasan disimpan >> Reason saved
 Halaman lain sedang menyimpan ke Drive. Coba lagi sebentar. >> Another page is saving to Drive. Try again shortly.
+Berita acara >> Cancellation record
 Aktif sejak {} >> Active since {}
 Peran {} >> Role of {}
 Bendahara >> Treasurer

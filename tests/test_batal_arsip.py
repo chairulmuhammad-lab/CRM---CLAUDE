@@ -133,3 +133,50 @@ def test_dua_tab_tidak_menyimpan_dobel(buka):
     q.evaluate("(async()=>{const d=await claude.use('db');await d.doc('crm/config').set({...__D['crm/config'],cadangan:Date.now()})})()")
     q.wait_for_timeout(38000)
     assert q.evaluate("__F") == []
+
+
+def test_berita_acara_dibuat_setelah_alasan_dan_direvisi_saat_uang_kembali(buka):
+    q = crm(buka, arsip=True, cadangan=9e15)
+    q.evaluate(DRIVE)
+    catat(q)
+    bayar(q, 144200)
+    batal(q, "Stok habis", "Kertas (HVS) kosong & belum datang")
+    ba = "f=>/Berita acara/.test(f.title)"
+    q.wait_for_function(f"__F.some({ba})", timeout=15000)
+    q.wait_for_timeout(500)
+    kode = q.evaluate("new Date().toLocaleDateString('sv-SE').replaceAll('-','')")
+    o = dok_pesanan(q)[0]
+    F = q.evaluate(f"__F.filter({ba})")
+    assert F[0]["title"] == f"{kode} Berita acara {o['no']} Budi.pdf"
+    induk = {f["id"]: f for f in q.evaluate("__F")}
+    assert induk[induk[induk[F[0]["parentId"]]["parentId"]]["parentId"]]["title"] == "08 Cancelled"
+    t = baca(F[0]).pages[0].extract_text()
+    for x in (f"BA-{o['no']}", "Budi", "Stok habis", "Kertas (HVS) kosong & belum datang", "Pemilik",
+              "Masih harus dikembalikan", "Rp 144.200", "Disetujui oleh"):  # fmt: skip
+        assert x in t, x
+    q.evaluate("location.hash='tagihan'")
+    q.wait_for_timeout(200)
+    q.click("[data-ref] >> visible=true >> nth=0")
+    q.click("#fref button >> nth=0")
+    q.wait_for_function(f"__F.filter({ba}).length===2", timeout=15000)
+    F = q.evaluate(f"__F.filter({ba})")
+    t = baca(F[1]).pages[0].extract_text()
+    assert F[1]["title"].endswith("revisi 1.pdf") and "Masih harus" not in t and "Sudah dikembalikan" in t
+
+
+def test_void_lama_tanpa_alasan_menunggu_diisi(buka):
+    q = crm(buka, "#kasir", cadangan=9e15)
+    q.evaluate(DRIVE)
+    q.click("[data-kt2=hv]")
+    q.click("[data-kbayar=Cash]")
+    q.wait_for_timeout(300)
+    q.evaluate("""(async()=>{const k=Object.keys(__D).find(x=>x.includes('/kasir/')),d=await claude.use('db'),v=JSON.parse(JSON.stringify(__D[k]));
+    v.s[0].batal=Date.now();await d.doc(k).set(v);await d.doc('crm/config').set({...__D['crm/config'],arsip:true})})()""")
+    q.wait_for_timeout(6000)
+    assert not [f for f in q.evaluate("__F") if "Berita acara" in f["title"]]
+    q.evaluate("location.hash='buku'")
+    q.wait_for_timeout(300)
+    q.click("[data-alasan]")
+    q.check('#dlg [value="Salah catat"]')
+    q.click("[data-alasanya]")
+    q.wait_for_function("__F.some(f=>/Berita acara KSR-/.test(f.title))", timeout=15000)

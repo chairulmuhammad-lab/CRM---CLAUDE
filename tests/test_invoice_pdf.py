@@ -21,7 +21,7 @@ def siap(buka, pesan=PESAN):
 
 
 def pdf(q):
-    return [f for f in q.evaluate("__F") if f["title"].endswith(".pdf")]
+    return [f for f in q.evaluate("__F") if f["title"].endswith(".pdf") and "Berita acara" not in f["title"]]
 
 
 def baca(f):
@@ -60,7 +60,7 @@ def test_setelah_diaktifkan_tersimpan_sendiri_dan_revisi_saat_batal(buka):
     q = siap(buka)
     q.evaluate("(async()=>{const d=await claude.use('db');await d.doc('crm/config').set({...__D['crm/config'],arsip:true})})()")
     bayar(q, 144200)
-    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')).length===1", timeout=12000)
+    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')&&!/Berita acara/.test(f.title)).length===1", timeout=12000)
     q.wait_for_timeout(400)
     q.evaluate("location.hash='tagihan'")
     q.wait_for_timeout(200)
@@ -68,7 +68,7 @@ def test_setelah_diaktifkan_tersimpan_sendiri_dan_revisi_saat_batal(buka):
     q.click("[data-batal]")
     q.check("#dlg [name=al] >> nth=0")
     q.click("[data-batalya]")
-    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')).length===2", timeout=12000)
+    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')&&!/Berita acara/.test(f.title)).length===2", timeout=12000)
     assert pdf(q)[1]["title"].endswith("revisi 1.pdf") and "Dibatalkan" in baca(pdf(q)[1]).pages[0].extract_text()
 
 
@@ -89,11 +89,11 @@ def test_kasir_punya_nomor_folder_dan_revisi_void(buka):
     q.click("#kr summary")
     q.fill("#knm", "Ibu Sitti")
     q.click("[data-kbayar=Cash]")
-    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')).length===1", timeout=12000)
+    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')&&!/Berita acara/.test(f.title)).length===1", timeout=12000)
     q.wait_for_timeout(400)
     q.click("[data-kt2=hv]")
     q.click("[data-kbayar=QRIS]")
-    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')).length===2", timeout=12000)
+    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')&&!/Berita acara/.test(f.title)).length===2", timeout=12000)
     q.wait_for_timeout(400)
     kode = q.evaluate("new Date().toLocaleDateString('sv-SE').replaceAll('-','')")
     assert [f["title"] for f in pdf(q)] == [
@@ -108,7 +108,7 @@ def test_kasir_punya_nomor_folder_dan_revisi_void(buka):
     q.click("[data-kvoid] >> nth=0")
     q.check("#dlg [name=al] >> nth=0")
     q.click("[data-kvoidya]")
-    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')).length===3", timeout=12000)
+    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')&&!/Berita acara/.test(f.title)).length===3", timeout=12000)
     assert pdf(q)[2]["title"] == f"{kode} KSR-{kode[2:]}-002 revisi 1.pdf"
     t = baca(pdf(q)[2]).pages[0].extract_text()
     assert "Dibatalkan" in t and "Dikembalikan" in t and "Kelebihan" not in t

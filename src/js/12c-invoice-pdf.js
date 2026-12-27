@@ -260,12 +260,13 @@ function invoicePdf(i) {
 }
 /* Semua berkas di Drive diawali tahun, bulan, dan tanggal, misalnya 20261227 */
 const kodeTgl = (t) => tglIsi(t).replaceAll("-", ""),
-  berkasInv = (i) =>
-    `${kodeTgl(i.made)} ${i.no} ${latin(i.nama ?? i.c)
+  namaBerkas = (x) =>
+    latin(x)
       .replace(/[\\/:*?"<>|]/g, " ")
       .replace(/ +/g, " ")
       .trim()
-      .slice(0, 60)}`.trim();
+      .slice(0, 60),
+  berkasInv = (i) => `${kodeTgl(i.made)} ${i.no} ${namaBerkas(i.nama ?? i.c)}`.trim();
 /* Sidik isi invoice. Kalau isinya berubah setelah disimpan, versi baru disimpan sebagai revisi */
 const sidik = (i) =>
   [
@@ -322,6 +323,19 @@ const biner = (u) => {
     return s;
   },
   rev = (n) => (n > 1 ? ` revisi ${n - 1}` : "");
+/* Menandai pesanan atau penjualan Cashier bahwa berkasnya sudah ada di Drive */
+const tandaiDrive = (id, isian, nilai) =>
+  aman(
+    () => {
+      const kas = id.split("/");
+      if (!kas[1]) return save([upd(id, (o) => (o[isian] = nilai))], "");
+      const d = clone(S.kasir[kas[1]]);
+      d.s.find((x) => x.id === kas[2])[isian] = nilai;
+      save([["kasir", kas[1], d]], "");
+    },
+    null,
+    ["orders", "kasir"],
+  );
 async function simpanInv(mcp, id) {
   const i = dokInv(id);
   if (!i) return;
@@ -335,16 +349,7 @@ async function simpanInv(mcp, id) {
     "application/pdf",
     () => invoicePdf(i),
   );
-  await aman(
-    () => {
-      if (!kas[1]) return save([upd(id, (o) => (o.arsip = arsip))], "");
-      const d = clone(S.kasir[kas[1]]);
-      d.s.find((x) => x.id === kas[2]).arsip = arsip;
-      save([["kasir", kas[1], d]], "");
-    },
-    null,
-    ["orders", "kasir"],
-  );
+  await tandaiDrive(id, "arsip", arsip);
 }
 let dJeda = 0,
   dNanti = 0,
@@ -389,13 +394,15 @@ async function simpanDrive(L, diam) {
     for (const id of L) {
       if (!(await giliranDrive(9e4))) break;
       const [a, b] = id.split(":");
-      await (a === "laporan"
-        ? simpanLaporan(mcp, b)
-        : a === "cadangan"
-          ? simpanCadangan(mcp)
-          : a === "batal"
-            ? simpanBatal(mcp, b)
-            : simpanInv(mcp, id));
+      await (a === "ba"
+        ? simpanBa(mcp, b)
+        : a === "laporan"
+          ? simpanLaporan(mcp, b)
+          : a === "cadangan"
+            ? simpanCadangan(mcp)
+            : a === "batal"
+              ? simpanBatal(mcp, b)
+              : simpanInv(mcp, id));
       n++;
     }
     if (!cfg().arsip) save([["config", "", { ...clone(cfg()), arsip: true }]], "");
@@ -424,15 +431,12 @@ function arsipOtomatis() {
     simpanDrive(L, true);
   }, 4000);
 }
-async function unduhInv(id) {
-  const i = dokInv(id);
+const unduhInv = (id) => unduhPdf(berkasInv(dokInv(id)), invoicePdf(dokInv(id)));
+async function unduhPdf(nm, isi) {
   try {
     const u = await window.claude.use("downloads");
     if (!u) throw 0;
-    await u.save({
-      filename: berkasInv(i) + ".pdf",
-      data: Uint8Array.from(invoicePdf(i), (x) => x.charCodeAt(0)),
-    });
+    await u.save({ filename: nm + ".pdf", data: Uint8Array.from(isi, (x) => x.charCodeAt(0)) });
     toast("Berkas diunduh");
   } catch (e) {
     toast(
