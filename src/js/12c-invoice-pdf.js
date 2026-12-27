@@ -54,7 +54,7 @@ const nota = (h, k) => {
     const x = S.kasir[h].s[k];
     return {
       id: `kasir/${h}/${x.id}`,
-      no: `KSR-${h.replaceAll("-", "").slice(2)}-${String(k + 1).padStart(3, "0")}`,
+      no: noKasir(h, k),
       c: x.c || "Pembeli langsung",
       nama: x.c || "",
       made: x.t,
@@ -363,7 +363,7 @@ const giliranDrive = async (ttlMs) => {
   }
 };
 async function dataTerbaru() {
-  await segarkan(["orders", "kasir", "tutup"]);
+  await segarkan(["orders", "kasir", "tutup", "gerak"]);
   const c = await db.collection("crm").get(),
     d = c.docs.find((x) => x.id === "config");
   if (d) {

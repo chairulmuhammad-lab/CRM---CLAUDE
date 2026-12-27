@@ -49,6 +49,38 @@ const tokoKini = () => ({
     sisa: sisa(k),
   })),
 });
+/* Tingkat stok terhadap batas minimum: 3 habis, 2 sampai batas atau di bawahnya, 1 hampir (sampai 1,5 kali batas) */
+const lvStok = (s, b) => (b > 0 ? (s <= 0 ? 3 : s <= b ? 2 : s <= b * 1.5 ? 1 : 0) : 0),
+  LV = ["Cukup", "Hampir minimum", "Perlu diisi", "Habis"],
+  daftarStok = () => [
+    ...papers().map((p) => ({ k: "papers/" + p.id, n: p.n, u: "lembar", s: +p.s || 0, b: +p.min || 0 })),
+    ...kat()
+      .filter((k) => (k.tipe || "jadi") === "jadi" && !k.contoh)
+      .map((k) => ({ k: "catalog/" + k.id, n: k.n, u: k.u || "buah", s: sisa(k), b: +k.bts || 0 })),
+  ],
+  perluStok = () =>
+    daftarStok()
+      .map((x) => ({ ...x, lv: x.k[0] === "c" && x.s <= 0 ? 3 : lvStok(x.s, x.b) }))
+      .filter((x) => x.lv)
+      .sort((a, b) => b.lv - a.lv || a.s / (a.b || 1) - b.s / (b.b || 1));
+/* Satu pesan ke admin. Muncul lagi hanya jika ada barang yang tingkatnya memburuk sejak pesan terakhir */
+const pesanStok = () => {
+  const L = perluStok(),
+    m = S.gerak?._kabar?.m || {};
+  if (!L.some((x) => x.lv > (m[x.k] || 0))) return [];
+  return [
+    {
+      id: "stok",
+      k: "stok",
+      ke: "admin",
+      judul: "Low stock",
+      c: `${L.length} barang`,
+      tel: cfg().adm,
+      sejak: Date.now(),
+      teks: `*Stok perlu diisi*\n${nama()}, ${tgl(Date.now())}\n\n${L.map((x) => `- ${x.n}: ${LV[x.lv].toLowerCase()}, sisa ${nf(x.s)} ${x.u}${x.b ? `, minimum ${nf(x.b)}` : ""}`).join("\n")}\n\nSetelah barang datang, catat di menu Stock, tombol Stock in.`,
+    },
+  ];
+};
 const inti = (t) =>
     JSON.stringify([t.usaha, t.wa, t.ppn, t.bank, t.norek, t.anrek, t.qris, t.kirim, t.produk]),
   bedaToko = () => inti(tokoKini()) !== inti(TERBIT);

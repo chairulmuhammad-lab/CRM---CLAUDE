@@ -117,6 +117,7 @@ function nav() {
       tagihan: orders().filter((i) => tunggu(i) || over(i) || (left(i) && age(i) >= TOL[0])).length,
       wa: semua().length,
       akses: Object.keys(S.minta).length,
+      stok: perluStok().length,
     };
   const M = MENU.filter((m) => m[0] !== "akses" && bolehMenu(m[0])),
     H = M.filter((m) => HARIAN.includes(m[0])).map((m) => m[0]),

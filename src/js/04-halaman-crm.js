@@ -10,7 +10,7 @@ const stacks = () =>
       .filter((p) => p.s > 0 || p.min > 0)
       .map(
         (p) =>
-          `<div class="stk"><i style="--p:${/^#[0-9a-f]{6}$/i.test(p.c) ? p.c : "#ffffff"};height:${Math.min(260, Math.max(2, Math.round(p.s / 500) * 6.5 - 1.5))}px"></i><span>${esc(p.n)}</span><small>${nf(p.s)} lembar, ${p.w} × ${p.h} cm</small>${p.s < p.min ? `<em>Di bawah batas ${nf(p.min)}</em>` : ""}</div>`,
+          `<div class="stk"><i style="--p:${/^#[0-9a-f]{6}$/i.test(p.c) ? p.c : "#ffffff"};height:${Math.min(260, Math.max(2, Math.round(p.s / 500) * 6.5 - 1.5))}px"></i><span>${esc(p.n)}</span><small>${nf(p.s)} lembar, ${p.w} × ${p.h} cm</small>${lvStok(p.s, p.min) ? `<em>${LV[lvStok(p.s, p.min)]}, batas ${nf(p.min)}</em>` : ""}</div>`,
       )
       .join("") || '<p style="grid-column:1/-1">Stok masih kosong. Isi jumlah lembar di menu Stock.</p>'
   }</div>`;
@@ -120,6 +120,7 @@ const V = {
         `<button data-go="kasir">Buka Cashier</button><button class="o" data-pesan>Catat pesanan WhatsApp</button>`,
       ) +
       `<div class="ang">${F4.map(([n, t, k, go, c]) => `<a href="#${go}"><span>${t}</span><b class="num ${c}">${n}</b><small>${k}</small></a>`).join("")}</div>${lebih ? `<p class="cat">Kelebihan bayar ${rp(lebih)} harus dikembalikan. <a href="#tagihan">Buka Invoices</a></p>` : ""}
+ ${stokKartu()}
  <div class="dua"><section><h2>WhatsApp queue${Q.length > 5 ? ` <a href="#wa">Lihat semua ${Q.length}</a>` : ""}</h2><div class="due wl">${Q.slice(0, 5).map(barisWA).join("") || "<p>Semua pesan sudah terkirim.</p>"}</div></section>
  <section><h2>Receivables aging</h2><div class="age">${B.map((b, k) => `<div class="${k > 1 ? "r" : ""}"><span>${b[0]}</span><i style="width:${(b[1] / mx) * 100}%"></i><span class="num">${rp(b[1])}</span></div>`).join("")}</div>
  <h2 class="h2b">Weekly cash in</h2><p id="cv" class="num" aria-live="polite">${jt(wk[7])} <small>7 hari terakhir</small></p><div class="cash">${wk
@@ -342,23 +343,27 @@ const V = {
     return (
       top(
         "Stock",
-        "Stok berkurang sendiri saat barang terjual.",
-        `<button data-opname>Stock count</button>${pemilik ? '<button class="o" data-stoksimpan>Simpan ke Drive</button>' : ""}`,
+        "Berkurang sendiri saat terjual, bertambah lewat Stock in atau belanja di Expenses.",
+        `<button data-in="">Stock in</button><button class="o" data-opname>Stock count</button>${pemilik ? '<button class="o" data-stoksimpan>Simpan ke Drive</button>' : ""}`,
       ) +
       `<section><table class="stack"><thead><tr><th>Paper</th><th>Stock (sheets)</th><th>Reorder point</th><th>Stock value</th><th><span class="sr">Tindakan</span></th></tr></thead><tbody>${papers()
         .map(
           (p) =>
-            `<tr><td data-l="Paper"><span>${esc(p.n)}<br><small>${p.w} × ${p.h} cm</small></span></td><td data-l="Stock"><input class="sm" type="number" min="0" id="s-${p.id}" data-pf="s" data-p="${p.id}" value="${p.s}" aria-label="Stok ${esc(p.n)}"></td><td data-l="Reorder point"><input class="sm" type="number" min="0" id="m-${p.id}" data-pf="min" data-p="${p.id}" value="${p.min}" aria-label="Batas ${esc(p.n)}"></td><td data-l="Stock value" class="num">${p.p == null ? "Harga belum ada" : rp(p.s * p.p)}</td><td class="a"><button class="o" data-in="${p.id}">Tambah 1 rim</button></td></tr>`,
+            `<tr><td data-l="Paper"><span>${esc(p.n)}<br><small>${p.w} × ${p.h} cm</small>${tandaStok(p.s, p.min)}</span></td><td data-l="Stock"><input class="sm" type="number" min="0" id="s-${p.id}" data-pf="s" data-p="${p.id}" value="${p.s}" aria-label="Stok ${esc(p.n)}"></td><td data-l="Reorder point"><input class="sm" type="number" min="0" id="m-${p.id}" data-pf="min" data-p="${p.id}" value="${p.min}" aria-label="Batas ${esc(p.n)}"></td><td data-l="Stock value" class="num">${p.p == null ? "Harga belum ada" : rp(p.s * p.p)}</td><td class="a"><button class="o" data-in="papers/${p.id}">Isi stok</button></td></tr>`,
         )
         .join("")}</tbody></table></section><section><h2>Products</h2>${
         kat()
           .filter((k) => (k.tipe || "jadi") === "jadi")
           .map(
             (k) =>
-              `<div class="bb"><span>${esc(k.n)}<small> ${esc(k.sku)}</small></span><span class="sk"><input class="sm" type="number" min="0" id="gs2-${esc(k.id)}" data-ks="${esc(k.id)}" value="${sisa(k)}" aria-label="Stok ${esc(k.n)}"><small>${esc(k.u)}</small></span></div>`,
+              `<tr><td data-l="Product"><span>${esc(k.n)}<br><small>${esc(k.u)}</small>${tandaStok(sisa(k), +k.bts || 0, 1)}</span></td><td data-l="Stock"><input class="sm" type="number" min="0" id="gs2-${esc(k.id)}" data-ks="${esc(k.id)}" value="${sisa(k)}" aria-label="Stok ${esc(k.n)}"></td><td data-l="Reorder point"><input class="sm" type="number" min="0" id="kb-${esc(k.id)}" data-kb="${esc(k.id)}" value="${+k.bts || 0}" aria-label="Batas ${esc(k.n)}"></td><td class="a"><button class="o" data-in="catalog/${esc(k.id)}">Isi stok</button></td></tr>`,
           )
-          .join("") || '<p class="ksg">Belum ada produk dengan stok sendiri.</p>'
-      }</section>${opnameRiwayat()}<section><h2>Warehouse view <small>satu garis = satu rim (500 lembar)</small></h2>${stacks()}</section>`
+          .join("")
+          .replace(
+            /^(.+)$/s,
+            '<table class="stack"><thead><tr><th>Product</th><th>Stock</th><th>Reorder point</th><th><span class="sr">Tindakan</span></th></tr></thead><tbody>$1</tbody></table>',
+          ) || '<p class="ksg">Belum ada produk dengan stok sendiri.</p>'
+      }</section>${gerakRiwayat()}${opnameRiwayat()}<section><h2>Warehouse view <small>satu garis = satu rim (500 lembar)</small></h2>${stacks()}</section>`
     );
   },
   tarif() {

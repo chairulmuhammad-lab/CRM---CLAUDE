@@ -93,6 +93,7 @@ document.addEventListener("submit", (e) => {
                 : []),
             ].slice(-10)
           : [],
+        bts: +S.catalog[id]?.bts || 0,
         stok: tipe === "jadi" ? Math.floor(+$("#kq").value || 0) : 0,
         pap: tipe === "kertas" ? $("#ka").value : "",
         pk: tipe === "kertas" ? Math.max(0.0001, +$("#kb").value || 1) : 1,
@@ -490,9 +491,18 @@ document.addEventListener("change", (e) => {
     tlist();
   }
   if (d.ks) {
-    const k = clone(S.catalog[d.ks]);
-    k.stok = Math.floor(num() ?? 0);
-    save([["catalog", d.ks, k]], `Stok ${k.n} disimpan`);
+    aman(() => {
+      const k = clone(S.catalog[d.ks]);
+      k.stok = Math.max(0, Math.floor(num() ?? 0));
+      save([["catalog", d.ks, k]], `Stok ${k.n} disimpan`);
+    }, t);
+  }
+  if (d.kb) {
+    aman(() => {
+      const k = clone(S.catalog[d.kb]);
+      k.bts = Math.max(0, Math.floor(num() ?? 0));
+      save([["catalog", d.kb, k]], `Batas ${k.n} disimpan`);
+    }, t);
   }
   if (t.id == "kf") {
     U.kf = t.value;
@@ -528,7 +538,13 @@ document.addEventListener("change", (e) => {
       d.k === "ok" && r.v == null ? "Isi nilainya dulu sebelum dikonfirmasi" : "Tarif disimpan",
     );
   }
-  if (d.p) {
+  if (d.p && /^(s|min)$/.test(d.pf))
+    aman(() => {
+      const p = clone(S.papers[d.p]);
+      p[d.pf] = Math.max(0, Math.round(num() ?? 0));
+      save([["papers", d.p, p]], "Kertas disimpan");
+    }, t);
+  else if (d.p) {
     const p = clone(S.papers[d.p]),
       k = d.pf;
     if (k === "ok") p.ok = t.checked = t.checked && p.p != null;
@@ -538,7 +554,7 @@ document.addEventListener("change", (e) => {
       p.ok = false;
       const ck = $("#k-" + d.p);
       if (ck) ck.checked = false;
-    } else p[k] = Math.round(num() ?? 0);
+    }
     save(
       [["papers", d.p, p]],
       k === "ok" && p.p == null ? "Isi harganya dulu sebelum dikonfirmasi" : "Kertas disimpan",

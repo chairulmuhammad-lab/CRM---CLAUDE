@@ -40,11 +40,12 @@ function bolehSimpan(w) {
   if (!p) return true;
   return w.every(([k, id, d]) => {
     if (k === "minta") return id === saya;
+    if (k === "gerak") return true;
     if (k === "config" || k === "akses") return false;
     if (p === PERAN.pcl) return true;
     const a = cur(k, id);
-    if (k === "catalog") return !!a && !!d && samaKecuali(a, d, ["stok"]);
-    if (k === "papers") return !!a && !!d && samaKecuali(a, d, ["s"]);
+    if (k === "catalog") return !!a && !!d && samaKecuali(a, d, ["stok", "bts"]);
+    if (k === "papers") return !!a && !!d && samaKecuali(a, d, ["s", "min"]);
     if (p === PERAN.admin) {
       if (k === "orders")
         return (
@@ -52,7 +53,12 @@ function bolehSimpan(w) {
         );
       return ["kasir", "opname", "calls", "ongkir"].includes(k);
     }
-    if (k === "orders") return !!a && !!d && samaKecuali(a, d, ["pays", "refund", "wa", "klaim", "tolak"]);
+    if (k === "orders")
+      return (
+        !!a &&
+        !!d &&
+        samaKecuali(a, d, ["pays", "refund", "wa", "klaim", "tolak", "stok", "habis", "ambil", "kurang"])
+      );
     return ["keluar", "tutup"].includes(k);
   });
 }

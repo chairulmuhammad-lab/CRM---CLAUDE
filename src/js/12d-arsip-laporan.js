@@ -427,51 +427,60 @@ function bulanArsip() {
     v = sidikBatal(ym);
   return v && cfg().arsipBatal?.[ym]?.v !== v ? [ym] : [];
 }
-/* ----- Stok: spreadsheet awal bulan dan setiap selesai stock count ----- */
+/* ----- Stok: spreadsheet awal bulan, setiap selesai stock count, dan sehari setelah stok bergerak ----- */
 const hitungTerakhir = () => {
   const m = {};
   for (const d of Object.values(S.opname))
     for (const x of d.s || []) for (const y of x.b) if (!(m[y.k]?.t > x.t)) m[y.k] = { ...y, t: x.t };
   return m;
 };
-/* Keluar masuk stok bulan ini, dari catatan yang sama dengan pengurangan stok */
-function gerakStok(a, b) {
-  const m = {},
-    di = (t) => t >= a && t < b,
-    tambah = (kol, id, f, n) => {
-      const k = kol + "/" + id;
-      m[k] = m[k] || { keluar: 0, masuk: 0 };
-      m[k][f] += n;
-    };
-  for (const o of orders())
-    if (di(o.made)) for (const [kol, id, n] of o.stok || []) tambah(kol, id, "keluar", n);
-  for (const d of Object.values(S.kasir))
-    for (const x of d.s || [])
-      if (!x.batal && di(x.t)) for (const [kol, id, n] of x.stok || []) tambah(kol, id, "keluar", n);
-  for (const x of semuaKeluar()) if (!x.batal && x.st && di(x.t)) tambah(x.st[0], x.st[1], "masuk", x.st[2]);
+/* Jumlah masuk, keluar, dan penyesuaian per barang. Pembatalan mengurangi angka asalnya */
+function gerakStok(a) {
+  const m = {};
+  for (const x of semuaGerak(a)) {
+    const g = (m[x.k] = m[x.k] || { keluar: 0, masuk: 0, sesuai: 0, akhir: x });
+    if (/^(Pesanan|Cashier)/.test(x.j) || (x.j === "Diurungkan" && x.q > 0)) g.keluar -= x.q;
+    else if (/^(Stock count|Diubah langsung)$/.test(x.j)) g.sesuai += x.q;
+    else g.masuk += x.q;
+  }
   return m;
 }
+/* Tiga lembar: keadaan sekarang, setiap keluar masuk, dan setiap stock count. Semuanya bertanggal dan berjam */
 function stokXlsx() {
-  const r = rentang("month", Date.now()),
-    G = gerakStok(r.a, r.b),
+  const kini = Date.now(),
+    r = rentang("month", kini),
+    G = gerakStok(r.a),
     H = hitungTerakhir(),
+    A = gerakStok(0),
+    per = [kini, jam(kini)],
+    jm = (x) => (x.tanpaJam ? "Tidak tercatat" : jam(x.t)),
     baris = (k, n, jenis, u, s, min, p) => {
-      const h = H[k];
+      const h = H[k],
+        z = A[k]?.akhir;
       return [
         n,
         jenis,
         u,
         G[k]?.masuk || 0,
         G[k]?.keluar || 0,
+        G[k]?.sesuai || 0,
         s,
-        min,
-        s <= 0 ? "Habis" : min > 0 && s < min ? "Perlu beli" : min > 0 ? "Cukup" : "Batas belum diisi",
+        min || "",
+        s <= 0 ? "Habis" : min > 0 ? LV[lvStok(s, min)] : "Batas belum diisi",
         p == null ? "" : p,
         p == null ? "" : p * s,
-        h ? tgl(h.t) : "Belum pernah dihitung",
+        z ? z.t : "",
+        z ? jm(z) : "Belum ada",
+        h ? h.t : "",
+        h ? jam(h.t) : "Belum pernah",
         h ? h.hit - h.sys : "",
+        ...per,
       ];
-    };
+    },
+    a = new Date(kini);
+  a.setDate(1);
+  a.setMonth(a.getMonth() - 1);
+  a.setHours(0, 0, 0, 0);
   return xlsx(
     "Stock",
     [
@@ -480,40 +489,97 @@ function stokXlsx() {
       ["Satuan", 10, ""],
       ["Masuk bulan ini", 15, "r"],
       ["Keluar bulan ini", 15, "r"],
+      ["Penyesuaian bulan ini", 19, "r"],
       ["Stok sekarang", 14, "r"],
       ["Batas minimum", 14, "r"],
       ["Status", 18, ""],
       ["Harga beli per satuan", 19, "r"],
       ["Nilai stok", 16, "r"],
-      ["Terakhir dihitung", 22, ""],
+      ["Tanggal gerak terakhir", 20, "t"],
+      ["Jam gerak terakhir", 17, ""],
+      ["Tanggal stock count", 18, "t"],
+      ["Jam stock count", 15, ""],
       ["Selisih saat dihitung", 19, "r"],
+      ["Tanggal disimpan", 16, "t"],
+      ["Jam disimpan", 13, ""],
     ],
     [
       ...papers().map((p) => baris("papers/" + p.id, p.n, "Kertas plano", "lembar", p.s, p.min, p.p)),
       ...kat()
         .filter((k) => k.tipe !== "bebas" && k.tipe !== "kertas")
-        .map((k) => baris("catalog/" + k.id, k.n, "Barang siap jual", k.u, sisa(k), 0, null)),
+        .map((k) => baris("catalog/" + k.id, k.n, "Barang siap jual", k.u, sisa(k), +k.bts || 0, null)),
       ...kat()
         .filter((k) => k.tipe === "kertas" && S.papers[k.pap])
         .map((k) => [
           k.n,
           `Dari ${S.papers[k.pap].n}`,
           k.u,
-          "",
-          "",
+          ...["", "", ""],
           sisa(k),
           "",
           "Bisa dicetak",
-          "",
-          "",
-          "Mengikuti kertasnya",
-          "",
+          ...["", "", "", "Mengikuti kertasnya", "", "", ""],
+          ...per,
         ]),
+    ],
+    [
+      [
+        "Stock movement",
+        [
+          ["Tanggal", 13, "t"],
+          ["Jam", 14, ""],
+          ["Barang", 34, ""],
+          ["Proses", 22, ""],
+          ["Masuk", 11, "r"],
+          ["Keluar", 11, "r"],
+          ["Sisa sesudahnya", 16, "r"],
+          ["Satuan", 10, ""],
+          ["Nomor", 18, ""],
+          ["Keterangan", 34, ""],
+          ["Dicatat oleh", 18, ""],
+        ],
+        semuaGerak(a.getTime()).map((x) => [
+          x.t,
+          jm(x),
+          x.n,
+          x.j,
+          x.q > 0 ? x.q : "",
+          x.q < 0 ? -x.q : "",
+          x.s,
+          x.u,
+          x.r,
+          x.c,
+          x.o || "Tidak tercatat",
+        ]),
+      ],
+      [
+        "Stock count",
+        [
+          ["Tanggal", 13, "t"],
+          ["Jam", 10, ""],
+          ["Barang", 34, ""],
+          ["Tercatat", 12, "r"],
+          ["Dihitung", 12, "r"],
+          ["Selisih", 12, "r"],
+          ["Satuan", 10, ""],
+          ["Catatan", 34, ""],
+        ],
+        Object.values(S.opname)
+          .flatMap((d) => d.s || [])
+          .sort((x, y) => y.t - x.t)
+          .flatMap((x) => x.b.map((y) => [x.t, jam(x.t), y.n, y.sys, y.hit, y.hit - y.sys, y.u, x.ct || ""])),
+      ],
     ],
   );
 }
+/* Hari terakhir sebelum hari ini yang stoknya bergerak: gerak hari ini masuk ke spreadsheet besok */
+const hariGerak = () =>
+  Object.keys(S.gerak)
+    .filter((h) => h[0] !== "_" && h < hariIsi(Date.now()))
+    .sort()
+    .at(-1) || "";
 const sidikStok = () =>
-  `${hariIsi(Date.now()).slice(0, 7)}|${Math.max(0, ...Object.values(S.opname).flatMap((d) => (d.s || []).map((x) => x.t)))}`;
+  `2|${hariIsi(Date.now()).slice(0, 7)}|${Math.max(0, ...Object.values(S.opname).flatMap((d) => (d.s || []).map((x) => x.t)))}${hariGerak() && "|" + hariGerak()}`;
 async function simpanStok(mcp) {
   const t = Date.now(),
     h = hariIsi(t),

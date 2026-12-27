@@ -46,7 +46,7 @@ async function aman(kerja, tombol, kol = ["orders", "papers", "catalog"]) {
       return;
     }
     try {
-      await segarkan(kol);
+      await segarkan(kol.some((k) => /papers|catalog/.test(k)) ? [...kol, "gerak"] : kol);
     } catch {
       if (dapat) {
         toast("Belum tersimpan. Periksa koneksi, lalu ulangi.");

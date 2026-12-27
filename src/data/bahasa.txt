@@ -337,7 +337,6 @@ Stock count tersimpan. Semua cocok >> Stock count saved. Everything matches
 {} barang >> {} items
 Belum pernah dihitung. Lakukan seminggu sekali, cukup barang yang paling laku. >> Never counted. Do it once a week, best sellers are enough.
 # Dashboard
-Di bawah batas {} >> Below reorder point {}
 {} lembar, {} × {} cm >> {} sheets, {} × {} cm
 Stok masih kosong. Isi jumlah lembar di menu Stock. >> No stock yet. Enter sheet quantities in Stock.
 Nama toko, rekening, dan nomor WhatsApp >> Shop name, account, and WhatsApp number
@@ -640,10 +639,7 @@ Ukuran: 9 × 5,5 cm >> Size: 9 × 5.5 cm
 Foto ini tidak bisa dibaca. Pakai JPG atau PNG. >> This photo cannot be read. Use JPG or PNG.
 Stok {} disimpan >> Stock of {} saved
 # Stock, Shipping, Rates, Contacts, Access
-Stok berkurang sendiri saat barang terjual. >> Stock goes down by itself when items are sold.
 Harga belum ada >> No price yet
-Tambah 1 rim >> Add 1 ream
-{} ditambah 1 rim >> 1 ream added to {}
 Batas {} >> Reorder point for {}
 Belum ada produk dengan stok sendiri. >> No products with their own stock yet.
 Kertas ditambahkan >> Paper added
@@ -968,3 +964,25 @@ Saya belum tahu jawabannya. Pertanyaan Anda bisa saya teruskan ke admin. >> I do
 Sudah masuk keranjang. >> Added to your cart.
 Kirim pertanyaan saya tadi >> Send the question I just asked
 {} minimum {}. Lanjutkan hanya kalau memang disepakati. >> {} minimum {}. Continue only if this was agreed.
+# Batas minimum dan catatan keluar masuk stok
+Berkurang sendiri saat terjual, bertambah lewat Stock in atau belanja di Expenses. >> Goes down when you sell, goes up through Stock in or a stock purchase in Expenses.
+Isi stok >> Add stock
+Hampir minimum >> Almost at minimum
+Perlu diisi >> Needs restocking
+Habis >> Out of stock
+Hampir minimum, batas {} >> Almost at minimum, limit {}
+Perlu diisi, batas {} >> Needs restocking, limit {}
+Habis, batas {} >> Out of stock, limit {}
+{} barang perlu dilihat >> {} items need attention
+Sisa {}, minimum {} >> {} left, minimum {}
+12 terbaru dari {} >> Latest 12 of {}
+Belum ada barang keluar atau masuk. >> No stock has moved yet.
+Catat barang yang baru datang. Kalau dibayar hari ini, catat lewat Expenses saja, stoknya ikut bertambah. >> Record goods that have just arrived. If you pay for them today, use Expenses instead and the stock goes up with it.
+Jumlah masuk >> Quantity in
+rim (500 lembar) >> ream (500 sheets)
+Pemasok atau nomor nota (boleh kosong) >> Supplier or receipt number (optional)
+Simpan stok masuk >> Save stock in
+Stok menjadi {} >> Stock becomes {}
+{} bertambah {}. Dipakai untuk melengkapi {} >> {} increased by {}. Used to complete {}
+{} bertambah {} >> {} increased by {}
+Batas {} disimpan >> Limit for {} saved

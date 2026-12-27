@@ -130,7 +130,7 @@ def test_dua_tab_tidak_menyimpan_dobel(buka):
     q.wait_for_timeout(5500)
     assert q.evaluate("__F") == []
     # Tab lain selesai lebih dulu dan mencatat cadangannya
-    q.evaluate("(async()=>{const d=await claude.use('db');await d.doc('crm/config').set({...__D['crm/config'],cadangan:Date.now(),arsipStok:{v:new Date().toLocaleDateString('sv-SE').slice(0,7)+'|0',h:'',n:1,t:1}})})()")
+    q.evaluate("(async()=>{const d=await claude.use('db');await d.doc('crm/config').set({...__D['crm/config'],cadangan:Date.now(),arsipStok:{v:'2|'+new Date().toLocaleDateString('sv-SE').slice(0,7)+'|0',h:'',n:1,t:1}})})()")
     q.wait_for_timeout(38000)
     assert q.evaluate("__F") == []
 
@@ -202,7 +202,7 @@ def test_stok_tersimpan_bulanan_dan_setelah_dihitung(buka):
     nama = q.evaluate("__D['crm/data/catalog/hv'].n")
     hv = next(r for r in buku(F[0]) if r[0] == nama)
     sisa = q.evaluate("__D['crm/data/catalog/hv'].stok")
-    assert hv[4] == 1 and hv[5] == sisa and hv[10] == "Belum pernah dihitung"
+    assert hv[4] == 1 and hv[6] == sisa and hv[14] == "Belum pernah" and hv[11] and ":" in hv[17].replace(".", ":")
     q.evaluate("location.hash='stok'")
     q.wait_for_timeout(200)
     q.click("[data-opname]")
@@ -212,4 +212,9 @@ def test_stok_tersimpan_bulanan_dan_setelah_dihitung(buka):
     q.wait_for_function(f"__F.filter({st}).length===2", timeout=15000)
     F = q.evaluate(f"__F.filter({st})")
     hv = next(r for r in buku(F[1]) if r[0] == nama)
-    assert F[1]["title"].endswith("Stock revisi 1") and hv[5] == sisa - 2 and hv[11] == -2
+    assert F[1]["title"].endswith("Stock revisi 1") and hv[6] == sisa - 2 and hv[5] == -2 and hv[15] == -2
+    wb = openpyxl.load_workbook(io.BytesIO(base64.b64decode(F[1]["base64Content"])))
+    assert wb.sheetnames == ["Stock", "Stock movement", "Stock count"]
+    g = list(wb["Stock movement"].iter_rows(values_only=True))
+    assert [r[3] for r in g[1:]] == ["Stock count", "Cashier"] and g[2][5] == 1 and g[2][8].startswith("KSR-") and all(r[0] and r[1] for r in g[1:])
+    assert list(wb["Stock count"].iter_rows(values_only=True))[1][3:6] == (sisa, sisa - 2, -2)

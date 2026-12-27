@@ -62,7 +62,8 @@ function zip(isi) {
   }
   return R;
 }
-function xlsx(lembar, lajur, baris) {
+function xlsx(lembar, lajur, baris, lain = []) {
+  const LB = [[lembar, lajur, baris], ...lain];
   const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
     NS = "http://schemas.openxmlformats.org/",
     M = `xmlns="${NS}spreadsheetml/2006/main"`,
@@ -86,7 +87,7 @@ function xlsx(lembar, lajur, baris) {
   return zip([
     [
       "[Content_Types].xml",
-      `${X}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+      `${X}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${LB.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
     ],
     [
       "_rels/.rels",
@@ -94,20 +95,20 @@ function xlsx(lembar, lajur, baris) {
     ],
     [
       "xl/workbook.xml",
-      `${X}<workbook ${M} xmlns:r="${R}"><sheets><sheet name="${aman(lembar)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      `${X}<workbook ${M} xmlns:r="${R}"><sheets>${LB.map(([n], i) => `<sheet name="${aman(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`,
     ],
     [
       "xl/_rels/workbook.xml.rels",
-      `${X}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`,
+      `${X}<Relationships xmlns="${NS}package/2006/relationships">${LB.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${LB.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`,
     ],
     [
       "xl/styles.xml",
       `${X}<styleSheet ${M}><numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/><numFmt numFmtId="165" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEDEDED"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`,
     ],
-    [
-      "xl/worksheets/sheet1.xml",
+    ...LB.map(([, lajur, baris], no) => [
+      `xl/worksheets/sheet${no + 1}.xml`,
       `${X}<worksheet ${M}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${lajur.map(([, w], i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData><row r="1">${lajur.map(([n], i) => teks(n, kol(i) + 1, 1)).join("")}</row>${baris.map((b, y) => `<row r="${y + 2}">${b.map((x, i) => sel(x, lajur[i][2], kol(i) + (y + 2))).join("")}</row>`).join("")}</sheetData><autoFilter ref="A1:${kol(lajur.length - 1)}${baris.length + 1}"/></worksheet>`,
-    ],
+    ]),
   ]);
 }
 /* Google Drive milik orang yang menekan tombol. Susunan foldernya: Pallontara CRM / bagian (01 Invoices, 02 Cashier, dan seterusnya) / 2026 / 202612 Desember */

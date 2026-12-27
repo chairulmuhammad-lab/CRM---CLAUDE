@@ -191,7 +191,8 @@ function simpanKeluar() {
   document.activeElement?.blur();
   $("#fkel").reset();
   save([["keluar", b, d], ...w], "");
-  toast(`${rp(n)} keluar untuk ${k}${x.st ? `, stok ${x.st[3]} bertambah ${nf(q)}` : ""}`);
+  const pk = x.st ? penuhiPesanan(kol, id) : "";
+  toast(`${rp(n)} keluar untuk ${k}${x.st ? `, stok ${x.st[3]} bertambah ${nf(q)}${pk}` : ""}`);
 }
 function evoid(id, b) {
   const d = clone(S.keluar[b] || { s: [] }),
@@ -335,14 +336,7 @@ function rekap(j, t) {
       .slice(0, 5),
     bagi,
     piutang: orders().reduce((s, o) => s + left(o), 0),
-    tipis: [
-      ...papers()
-        .filter((p) => p.min > 0 && p.s < p.min)
-        .map((p) => `${p.n}, sisa ${nf(p.s)} lembar`),
-      ...kat()
-        .filter((k) => (k.tipe || "jadi") === "jadi" && !k.contoh && sisa(k) < mn(k))
-        .map((k) => `${k.n}, sisa ${nf(sisa(k))} ${k.u || ""}`),
-    ],
+    tipis: perluStok().map((x) => `${x.n}, sisa ${nf(x.s)} ${x.u}${x.b ? `, minimum ${nf(x.b)}` : ""}`),
     tutup: tutupRekap(r),
     opname: Object.values(S.opname)
       .flatMap((d) => d.s || [])
@@ -553,7 +547,7 @@ document.addEventListener("click", (e) => {
     const a = bacaAlasan();
     if (a) aman(() => kvoid(d.kvoidya, a), b, ["catalog", "papers", "kasir"]);
   }
-  if (d.evoidya) aman(() => evoid(d.evoidya, d.b), b, ["catalog", "papers", "keluar"]);
+  if (d.evoidya) aman(() => evoid(d.evoidya, d.b), b, ["catalog", "papers", "keluar", "orders"]);
   if (d.bj) {
     BK.j = d.bj;
     draw();
@@ -612,5 +606,5 @@ document.addEventListener("submit", (e) => {
     dlg.close();
     kstruk();
   }
-  if (e.target.id === "fkel") aman(simpanKeluar, e.submitter, ["catalog", "papers", "keluar"]);
+  if (e.target.id === "fkel") aman(simpanKeluar, e.submitter, ["catalog", "papers", "keluar", "orders"]);
 });

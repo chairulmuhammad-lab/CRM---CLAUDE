@@ -10,9 +10,10 @@ const apply = (w) =>
     else if (d) S[k][id] = d;
     else delete S[k][id];
   });
-function save(w, msg) {
+function save(w, msg, ket) {
   if (!bolehSimpan(w)) return toast("Belum tersimpan. Bagian ini di luar peran Anda.");
   const prev = w.map(([k, id]) => [k, id, cur(k, id) ? clone(cur(k, id)) : null]);
+  w = [...w, ...catatGerak(w, ket)];
   apply(w);
   sched();
   if (!demo)
@@ -60,7 +61,7 @@ $("#toast button").onclick = () => {
   const p = undo;
   undo = null;
   $("#toast").hidden = true;
-  if (p) save(p);
+  if (p) save(p, "", { j: "Diurungkan" });
 };
 let pilih = null;
 /* Isian yang belum disimpan tidak boleh terhapus saat perubahan orang lain masuk */

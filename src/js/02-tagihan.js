@@ -131,10 +131,7 @@ function antre(i) {
   });
   return Q;
 }
-const semua = () =>
-  orders()
-    .flatMap(antre)
-    .sort((a, b) => a.sejak - b.sejak);
+const semua = () => [...orders().flatMap(antre), ...pesanStok()].sort((a, b) => a.sejak - b.sejak);
 const barisWA = (q) =>
   `<div class="wq"><span><strong>${esc(q.judul)}</strong><small>${q.ke === "admin" ? "Ke admin, tentang " : "Ke "}${esc(q.c)}${q.tel ? "" : q.ke === "admin" ? ". Nomor admin belum diisi" : ". Nomor WhatsApp belum ada"}</small></span><small>${tgl(q.sejak)}</small><button data-msg="${esc(q.id)}" data-k="${q.k}">Kirim</button></div>`;
 const view = () => {
