@@ -152,10 +152,10 @@ function formMasuk(k) {
       k || P[0]?.k,
     )}</select></label><div class="f" style="margin-top:12px"><label>Jumlah masuk<input id="in-q" type="number" inputmode="numeric" min="1" step="1" required></label><label data-inrim>Satuan<select id="in-u">${opt(
       [
-        ["500", "rim (500 lembar)"],
         ["1", "lembar"],
+        ["500", "rim (500 lembar)"],
       ],
-      "500",
+      "1",
     )}</select></label></div><label style="display:block;margin-top:12px">Pemasok atau nomor nota (boleh kosong)<input id="in-c" maxlength="120"></label><p class="tot" id="in-r" role="status"></p><div class="act"><button>Simpan stok masuk</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
   );
   masukHitung();

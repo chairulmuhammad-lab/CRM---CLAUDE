@@ -45,8 +45,15 @@ def test_rim_dihitung_lembar(buka):
     q = crm(buka, "#stok")
     k = q.evaluate("Object.keys(__D).find(k=>/papers/.test(k)).split('/').pop()")
     a = q.evaluate(f"__D['crm/data/papers/{k}'].s")
-    masuk(q, "papers/" + k, 2)
-    assert q.evaluate(f"__D['crm/data/papers/{k}'].s") == a + 1000
+    masuk(q, "papers/" + k, 200)
+    assert q.evaluate(f"__D['crm/data/papers/{k}'].s") == a + 200
+    q.click(f'[data-in="papers/{k}"]')
+    q.fill("#in-q", "2")
+    q.select_option("#in-u", "500")
+    assert "Stok menjadi" in q.inner_text("#in-r")
+    q.click("#fmasuk button >> nth=0")
+    q.wait_for_timeout(300)
+    assert q.evaluate(f"__D['crm/data/papers/{k}'].s") == a + 1200
 
 
 def test_kabar_sekali_lalu_muncul_lagi_setelah_diisi(buka):
