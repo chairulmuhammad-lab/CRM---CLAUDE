@@ -347,7 +347,25 @@ async function simpanInv(mcp, id) {
   );
 }
 let dJeda = 0,
-  dNanti = 0;
+  dNanti = 0,
+  dUlang = 0;
+/* Hanya satu halaman yang boleh menyimpan ke Drive. Tanpa giliran ini, dua tab yang terbuka membuat berkas dobel */
+const giliranDrive = async (ttlMs) => {
+  try {
+    return (await db.doc("crm/kunci-drive").acquire({ holder: PEMEGANG, ttlMs })).acquired;
+  } catch {
+    return false;
+  }
+};
+async function dataTerbaru() {
+  await segarkan(["orders", "kasir", "tutup"]);
+  const c = await db.collection("crm").get(),
+    d = c.docs.find((x) => x.id === "config");
+  if (d) {
+    RAW.config = d.data();
+    terima("config");
+  }
+}
 /* Dari tombol: berkas yang belum tersimpan. Setelah berhasil sekali, berikutnya otomatis */
 async function simpanDrive(L, diam) {
   if (dSibuk || !pemilik || demo) return;
@@ -357,7 +375,19 @@ async function simpanDrive(L, diam) {
   try {
     const mcp = await window.claude.use("mcp");
     if (!mcp) throw { code: "not_granted" };
+    if (!(await giliranDrive(9e4))) {
+      dJeda = Date.now() + 3e4;
+      dSibuk = false;
+      if (!diam) toast("Halaman lain sedang menyimpan ke Drive. Coba lagi sebentar.");
+      return;
+    }
+    /* Halaman lain mungkin baru selesai menyimpan, jadi daftarnya dihitung ulang dari data terbaru */
+    if (diam) {
+      await dataTerbaru();
+      L = tugasDrive();
+    }
     for (const id of L) {
+      if (!(await giliranDrive(9e4))) break;
       const [a, b] = id.split(":");
       await (a === "laporan"
         ? simpanLaporan(mcp, b)
@@ -375,11 +405,17 @@ async function simpanDrive(L, diam) {
     dJeda = Date.now() + 6e5;
     toast(galatDrive(e?.code || ""));
   }
+  await Promise.all(Object.values(chain));
+  giliranDrive(1);
   dSibuk = false;
   sched();
 }
 function arsipOtomatis() {
-  if (!pemilik || demo || !ready || dSibuk || dNanti || !cfg().arsip || Date.now() < dJeda) return;
+  if (!pemilik || demo || !ready || dSibuk || dNanti || !cfg().arsip || Date.now() < dJeda) {
+    if (dJeda > Date.now() && !dUlang)
+      dUlang = setTimeout(() => ((dUlang = 0), sched()), dJeda - Date.now() + 500);
+    return;
+  }
   dNanti = setTimeout(() => {
     dNanti = 0;
     const L = tugasDrive();

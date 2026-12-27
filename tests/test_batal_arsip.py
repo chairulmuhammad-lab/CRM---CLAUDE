@@ -120,3 +120,16 @@ def test_daftar_batal_bulan_lalu_tersimpan_sekali(buka):
     s = z.read("xl/worksheets/sheet1.xml").decode()
     for x in ("INV-9", "Stok habis", "Budi", "Print", "<v>5000</v>"):
         assert x in s, x
+
+
+def test_dua_tab_tidak_menyimpan_dobel(buka):
+    q = crm(buka, "#kasir")
+    q.evaluate(DRIVE)
+    q.evaluate("(window.__K||={})['crm/kunci-drive']={h:'tab lain',t:Date.now()+7000}")
+    q.evaluate("(async()=>{const d=await claude.use('db');await d.doc('crm/config').set({...__D['crm/config'],arsip:true})})()")
+    q.wait_for_timeout(5500)
+    assert q.evaluate("__F") == []
+    # Tab lain selesai lebih dulu dan mencatat cadangannya
+    q.evaluate("(async()=>{const d=await claude.use('db');await d.doc('crm/config').set({...__D['crm/config'],cadangan:Date.now()})})()")
+    q.wait_for_timeout(38000)
+    assert q.evaluate("__F") == []
