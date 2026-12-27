@@ -44,7 +44,7 @@ def test_crm_memenuhi_layar_lebar(buka):
 
 def test_ikon_wa_dan_asisten_ke_whatsapp(buka):
     q = buka(lebar=375)
-    assert q.inner_text("#tk-hub").strip() == ""
+    assert q.inner_text("#tk-hub").strip() == "WA"
     assert q.get_attribute("#tk-hub a", "href") == "https://wa.me/6281200000000"
     q.evaluate("location.hash='toko-nt'")
     q.wait_for_timeout(300)

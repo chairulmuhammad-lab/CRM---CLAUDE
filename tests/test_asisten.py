@@ -91,3 +91,13 @@ def test_sapaan_chat_utuh_dan_jaraknya_teratur(buka, toko_html, lebar):
     assert isi.evaluate(
         "e=>{const s=[...e.querySelectorAll('.saya')].pop().getBoundingClientRect(),r=e.getBoundingClientRect();return s.top>=r.top&&s.bottom<=r.bottom}"
     )
+
+
+@pytest.mark.parametrize("lebar", [320, 1440])
+def test_wa_dan_tanya_sepasang_kuning_tanpa_kembaran(buka, toko_html, lebar):
+    q = buka(toko_html(), lebar=lebar)
+    a, b = q.locator("#tk-hub a").bounding_box(), q.locator("#tk-asb").bounding_box()
+    assert a["height"] == b["height"] == 52 and a["y"] == b["y"] and abs(b["x"] - a["x"] - a["width"] - 10) < 1
+    warna = q.evaluate("['#tk-hub a','#tk-asb'].map(x=>getComputedStyle(document.querySelector(x)).backgroundColor)")
+    assert warna[0] == warna[1]
+    assert q.locator("footer.kf button, footer.kf a").count() == 0

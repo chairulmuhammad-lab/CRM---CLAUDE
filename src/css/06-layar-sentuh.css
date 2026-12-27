@@ -333,33 +333,8 @@ dialog {
   }
 }
 /* Dua ikon di kaki toko: WhatsApp dan konsultasi */
-#toko #tk-hub {
-  display: flex;
-  gap: 10px;
-}
 #toko .kf > div {
   align-items: center;
-}
-#toko .kf .ik {
-  display: inline-grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  min-height: 48px;
-  margin: 0;
-  padding: 0;
-  border-radius: 8px;
-  background: var(--field);
-  color: var(--ink);
-  box-shadow: none;
-}
-#toko .kf .ik:hover {
-  background: var(--btn);
-  color: var(--btni);
-}
-#toko .ik svg {
-  width: 28px;
-  height: 28px;
 }
 #toko #tk-tny {
   width: min(440px, calc(100vw - 24px));

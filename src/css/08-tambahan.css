@@ -354,24 +354,37 @@ input[data-dl] {
     transition: none;
   }
 }
-/* Asisten toko: tombol selalu terlihat saat halaman digulir */
-#toko #tk-asb {
+/* WhatsApp dan Tanya: sepasang tombol kuning yang selalu terlihat saat halaman digulir */
+#toko .dok {
   position: fixed;
   z-index: 30;
   right: 18px;
   bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 10px;
+}
+#toko #tk-hub {
+  display: contents;
+}
+#toko .dok :is(a, button) {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  min-height: 52px;
-  padding: 0 20px 0 16px;
+  height: 52px;
+  min-height: 0;
+  margin: 0;
   border-radius: 999px;
   background: var(--y);
   color: #000;
   font-weight: 600;
   box-shadow: 0 6px 22px rgb(0 0 0 / 0.22);
 }
-#tk-asb svg {
+#toko .dok :is(a, button) {
+  min-width: 96px;
+  padding: 0 20px 0 16px;
+}
+#toko .dok svg {
   width: 24px;
   height: 24px;
 }
@@ -423,12 +436,11 @@ input[data-dl] {
   position: static;
 }
 @media (max-width: 760px) {
-  #toko.isi:not(.tkd):not(.tkc) #tk-asb {
+  #toko.isi:not(.tkd):not(.tkc) .dok {
     bottom: calc(92px + env(safe-area-inset-bottom));
   }
-  #toko #tk-asb {
+  #toko .dok {
     right: 12px;
-    min-height: 48px;
   }
   #toko #tk-as {
     right: 12px;
@@ -436,26 +448,6 @@ input[data-dl] {
   }
   #toko .kf {
     padding-bottom: 76px;
-  }
-}
-/* Ikon kontak di kaki toko */
-#toko .kf .ik {
-  border-radius: 50%;
-}
-#toko .kf .ik.wa {
-  background: #1fa855;
-  color: #fff;
-}
-#toko .kf .ik.wa:hover {
-  background: #178a45;
-}
-#toko .ik svg {
-  width: 26px;
-  height: 26px;
-}
-@media (min-width: 761px) {
-  #toko .kf > div {
-    padding-right: 150px;
   }
 }
 #app .wq.pr {

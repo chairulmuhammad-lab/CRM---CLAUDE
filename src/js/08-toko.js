@@ -186,8 +186,8 @@ function tdraw() {
   gambarSlide();
   const n = noWA(T.wa);
   $("#tk-hub").innerHTML = n
-    ? `<a class="ik wa" href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(T.usaha || "toko")}" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.200 3.500c.6-.3 1.300-.1 1.700.5l1.700 2.700c.3.600.2 1.300-.3 1.800l-1.200 1.100c.9 1.900 2.400 3.400 4.300 4.300l1.100-1.200c.5-.5 1.200-.6 1.800-.3l2.700 1.700c.6.4.8 1.100.5 1.700-.8 1.900-2.600 3.100-4.700 2.900C8.900 18 4 13.100 3.300 7.200c-.1-1.600.6-3 1.900-3.500z"/></svg></a><button type="button" class="ik" data-tanya aria-label="Tanya dan konsultasi" title="Tanya dan konsultasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.500c5 0 9 3.400 9 7.700s-4 7.700-9 7.700c-.9 0-1.800-.1-2.600-.3L5.300 20.700c-.4.200-.9-.2-.8-.7l.6-3.300A7.300 7.300 0 0 1 3 11.200c0-4.300 4-7.700 9-7.700z"/><g fill="var(--card)"><circle cx="8.300" cy="11.200" r="1.200"/><circle cx="12" cy="11.200" r="1.200"/><circle cx="15.700" cy="11.200" r="1.200"/></g></svg></button>`
-    : "Nomor WhatsApp belum dipasang";
+    ? `<a class="wa" href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(T.usaha || "toko")}" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.200 3.500c.6-.3 1.300-.1 1.700.5l1.700 2.700c.3.600.2 1.300-.3 1.800l-1.200 1.100c.9 1.900 2.400 3.400 4.300 4.300l1.100-1.200c.5-.5 1.200-.6 1.800-.3l2.700 1.700c.6.4.8 1.100.5 1.700-.8 1.900-2.600 3.100-4.700 2.900C8.900 18 4 13.100 3.300 7.200c-.1-1.600.6-3 1.900-3.500z"/></svg><span data-asli>WA</span></a>`
+    : "";
   tlist();
   tdet();
   tsum();
