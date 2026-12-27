@@ -36,11 +36,13 @@ document.addEventListener("click", (e) => {
   if (d.next) {
     const j = S.orders[d.next];
     if (!("paksa" in d) && left(j) && (j.st === 3 || (j.st === 0 && !paid(j)))) serahDlg(d.next);
+    else if (!("paksa" in d) && j.st === 0 && !j.desain) serahDlg(d.next);
     else {
       if (dlg.open) dlg.close();
       save(
         [
           upd(d.next, (o) => {
+            if ("dsn" in d) o.desain = Date.now();
             o.st++;
             if (o.st === 4) o.selesai = Date.now();
           }),
@@ -51,6 +53,8 @@ document.addEventListener("click", (e) => {
       );
     }
   }
+  if (d.desain)
+    save([upd(d.desain, (o) => (o.desain = Date.now()))], `Desain ${S.orders[d.desain].c} diterima`);
   if (d.mundur) save([upd(d.mundur, (o) => (o.st = 3))], "Dikembalikan ke tahap Ready");
   if (d.ubahp) formUbah(d.ubahp);
   if (d.batal) batalDlg(d.batal);

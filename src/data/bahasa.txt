@@ -816,9 +816,18 @@ Halaman diperbarui sebelum selesai menyimpan. Periksa, lalu tekan sekali lagi. >
 kota atau kabupaten >> city or regency
 kecamatan >> district
 Berat menjadi {} kg, ongkir disesuaikan. Cek lagi ke kurir. >> Weight is now {} kg, shipping fee adjusted. Check with the courier.
+Menunggu desain >> Waiting for design
+Desain diterima >> Design received
+Desain diterima {} >> Design received {}
+Desain {} diterima >> Design from {} received
+Desain belum diterima >> Design not received
+Pesanan {} belum ditandai punya desain. Pastikan desain atau tulisannya sudah ada dan ukurannya cocok. >> The order from {} is not marked as having a design. Make sure the design or text is there and the size matches.
+Desain sudah ada, lanjut cetak >> Design is ready, go to print
 Belum dibayar >> Not paid
 Belum ada uang masuk dari {} untuk invoice {}, totalnya {}. Bahan yang sudah dicetak tidak bisa dijual lagi. >> No payment received from {} for invoice {}, total {}. Printed material cannot be resold.
+Belum ada uang masuk dari {} untuk invoice {}, totalnya {}. Bahan yang sudah dicetak tidak bisa dijual lagi. Desainnya juga belum diterima. >> No payment received from {} for invoice {}, total {}. Printed material cannot be resold. The design has not been received either.
 Belum ada uang masuk dari {} untuk invoice {}, totalnya {}. Bahan yang sudah dicetak tidak bisa dijual lagi. Pembeli mengaku sudah membayar, tetapi uangnya belum dicek. >> No payment received from {} for invoice {}, total {}. Printed material cannot be resold. The buyer says it is paid, but the money has not been checked.
+Belum ada uang masuk dari {} untuk invoice {}, totalnya {}. Bahan yang sudah dicetak tidak bisa dijual lagi. Desainnya juga belum diterima. Pembeli mengaku sudah membayar, tetapi uangnya belum dicek. >> No payment received from {} for invoice {}, total {}. Printed material cannot be resold. The design has not been received either. The buyer says it is paid, but the money has not been checked.
 Tetap cetak >> Print anyway
 Pengembalian tunai dicatat dan mengurangi isi laci >> Cash refund recorded and taken from the drawer
 Panjang (m) >> Length (m)

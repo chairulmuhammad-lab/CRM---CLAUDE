@@ -346,6 +346,34 @@ def test_belum_bayar_ditahan_sebelum_print(buka):
     bayar(q, 50000)
     q.evaluate("location.hash='pesanan'")
     q.wait_for_timeout(200)
+    assert "Menunggu desain" in q.inner_text(".job")
+    q.click(".job [data-next]")
+    assert "Desain belum diterima" in q.inner_text("#dlg") and dok_pesanan(q)[0]["st"] == 0
+    q.click("#dlg [data-x]")
+    q.click(".job [data-desain]")
+    q.wait_for_timeout(300)
+    assert "Desain diterima" in q.inner_text(".job") and q.locator("[data-desain]").count() == 0
     q.click(".job [data-next]")
     q.wait_for_timeout(300)
-    assert dok_pesanan(q)[0]["st"] == 1
+    assert dok_pesanan(q)[0]["st"] == 1 and dok_pesanan(q)[0]["desain"]
+
+
+def test_desain_ditandai_langsung_dari_peringatan(buka):
+    q = crm(buka)
+    catat(q, PESAN.replace("[HV-A480]", "[KN-01]").replace("Rp 72.000", "Rp 45.000").replace("144.200", "90.200"))
+    bayar(q, 90200)
+    q.evaluate("location.hash='pesanan'")
+    q.wait_for_timeout(200)
+    q.click(".job [data-next]")
+    q.click("[data-dsn]")
+    q.wait_for_timeout(300)
+    o = dok_pesanan(q)[0]
+    assert o["st"] == 1 and o["desain"] and "Menunggu desain" not in q.inner_text("#main")
+
+
+def test_kertas_siap_jual_tidak_menunggu_desain(buka):
+    q = crm(buka)
+    catat(q)
+    q.evaluate("location.hash='pesanan'")
+    q.wait_for_timeout(200)
+    assert "desain" not in q.inner_text(".job").lower()
