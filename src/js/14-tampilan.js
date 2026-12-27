@@ -118,18 +118,19 @@ function nav() {
       wa: semua().length,
       akses: Object.keys(S.minta).length,
       stok: perluStok().length,
+      tim: Math.min(belumBaca(), 99),
     };
   const M = MENU.filter((m) => m[0] !== "akses" && bolehMenu(m[0])),
     H = M.filter((m) => HARIAN.includes(m[0])).map((m) => m[0]),
     ut = [
       ...UTAMA.filter((k) => H.includes(k)),
-      ...H.filter((k) => !UTAMA.includes(k) && k !== "ringkasan" && k !== "tanya"),
+      ...H.filter((k) => !UTAMA.includes(k) && k !== "ringkasan" && k !== "tanya" && k !== "tim"),
     ].slice(0, 4),
     kepala = (k) => Object.entries(KEPALA).find(([, L]) => L.find((x) => H.includes(x)) === k)?.[0];
   /* Menu di .gm bisa digulir sendiri. Access, bahasa, dan mode di .bw selalu diam di bawah */
   const baris = ([k, t]) =>
       `${kepala(k) ? `<span class="gl">${kepala(k)}</span>` : ""}<a href="#${k}"${ut.includes(k) ? ' class="ut"' : HARIAN.includes(k) || k === "akses" ? "" : ' class="jr"'}${k == v ? ' aria-current="page"' : ""}>${ico(k)}${t}${n[k] ? `<b>${n[k]}</b>` : ""}</a>`,
-    lagi = `<button type="button" class="ut${ut.includes(v) ? "" : " kini"}" data-lain aria-expanded="${luas}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More${n.akses && pemilik ? `<b>${n.akses}</b>` : ""}</button>`,
+    lagi = `<button type="button" class="ut${ut.includes(v) ? "" : " kini"}" data-lain aria-expanded="${luas}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More${(pemilik ? n.akses : 0) + n.tim ? `<b>${(pemilik ? n.akses : 0) + n.tim}</b>` : ""}</button>`,
     gulir = $("#nav .gm")?.scrollTop || 0;
   $("#nav").classList.toggle("dalam", v !== "akses" && !HARIAN.includes(v));
   $("#nav").innerHTML = `<div class="gm">${M.map((m) => baris(m) + (m[0] === H.at(-1) ? lagi : "")).join(
@@ -189,14 +190,27 @@ function draw() {
     setTimeout(() => (ct ? formPesan(ct) : toast("Tautan catat tidak terbaca. Tempel pesannya di sini.")));
   }
   const v = view();
+  /* Percakapan yang sedang terbuka tidak digambar ulang dari nol: posisi gulir dan tulisan tetap */
+  if (v === "tim" && $("#tm-isi")) {
+    gambarTim();
+    arsipOtomatis();
+    return;
+  }
   nav();
   $("#main").innerHTML =
-    (bedaToko()
+    (v !== "tim" && bedaToko()
       ? `<div class="demo"><span>${(at || aJalan) && bedaStok() ? "Toko diperbarui otomatis sebentar lagi." + (bedaLain() ? " Perubahan lain perlu tombol ini." : " Jangan tutup halaman ini dulu.") : "Toko yang dilihat pembeli belum sama dengan CRM."}</span><button data-terbit>Perbarui toko</button></div>`
       : "") + V[v]();
   (
-    ({ tagihan: rows, checkout: quote, kontak: klist, tarif: plist, kasir: kisi, keluar: beliTampil })[v] ||
-    (() => {})
+    ({
+      tagihan: rows,
+      checkout: quote,
+      kontak: klist,
+      tarif: plist,
+      kasir: kisi,
+      keluar: beliTampil,
+      tim: siapTim,
+    })[v] || (() => {})
   )();
   arsipOtomatis();
 }

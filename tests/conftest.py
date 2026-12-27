@@ -15,9 +15,9 @@ import build  # noqa: E402
 TIRUAN = """
 const D=__DOK__,Ls=[];window.__D=D;window.__terbit=[];
 const snap=(id,v)=>({id,exists:v!==undefined,data:()=>v,metadata:{fromCache:false}}),fire=()=>Ls.forEach(f=>f());
-const doc=p=>({get:async()=>snap(p,D[p]),set:async d=>{D[p]=d;fire()},delete:async()=>{delete D[p];fire()},acquire:async o=>{const k=window.__K||={},x=k[p];if(x&&x.h!==o.holder&&x.t>Date.now())return{acquired:false};k[p]={h:o.holder,t:Date.now()+o.ttlMs};return{acquired:true}},onSnapshot:n=>{const f=()=>n(snap(p,D[p]));Ls.push(f);setTimeout(f)}});
+const doc=p=>({get:async()=>snap(p,D[p]),set:async d=>{if(window.__putus)throw{code:"unavailable"};D[p]=d;fire()},delete:async()=>{delete D[p];fire()},acquire:async o=>{const k=window.__K||={},x=k[p];if(x&&x.h!==o.holder&&x.t>Date.now())return{acquired:false};k[p]={h:o.holder,t:Date.now()+o.ttlMs};return{acquired:true}},onSnapshot:n=>{const f=()=>n(snap(p,D[p]));Ls.push(f);setTimeout(f)}});
 const isiK=c=>({docs:Object.keys(D).filter(k=>k.startsWith(c+'/')).map(k=>snap(k.slice(c.length+1),D[k])),metadata:{fromCache:false}});
-const collection=c=>({get:async()=>isiK(c),onSnapshot:n=>{const f=()=>n({docs:Object.keys(D).filter(k=>k.startsWith(c+'/')).map(k=>snap(k.slice(c.length+1),D[k])),metadata:{fromCache:false}});Ls.push(f);setTimeout(f)}});
+const collection=(c,u=()=>true)=>({where:(k,_,v)=>collection(c,d=>d[k]>=v),get:async()=>isiK(c),onSnapshot:n=>{const f=()=>n({docs:Object.keys(D).filter(k=>k.startsWith(c+'/')&&u(D[k])).map(k=>snap(k.slice(c.length+1),D[k])),metadata:{fromCache:false}});Ls.push(f);setTimeout(f)}});
 const user=__USER__;
 window.claude={use:async n=>n==='db'?{doc,collection}:n==='artifact'?{publish:async h=>{window.__terbit.push(h)}}:n==='user'&&user?{isOwner:async()=>user.pemilik,id:async()=>user.id}:null};
 """

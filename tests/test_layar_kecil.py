@@ -7,7 +7,7 @@ def test_menu_hp_lima_tombol_dan_sisanya_di_lainnya(buka):
     terlihat = lambda: q.evaluate("[...document.querySelectorAll('#nav a,#nav button')].filter(e=>e.checkVisibility()).length")
     assert terlihat() == 5
     q.click("[data-lain]")
-    assert terlihat() == 19
+    assert terlihat() == 20
     q.click('#nav a[href="#stok"]')
     q.wait_for_timeout(200)
     assert terlihat() == 5
@@ -63,13 +63,13 @@ def test_ikon_wa_dan_asisten_ke_whatsapp(buka):
 def test_menu_komputer_ringkas(buka):
     q = buka(dok=dokumen_awal(), user={"pemilik": True, "id": "u1"}, hash="#ringkasan", lebar=1366)
     menu = lambda: q.evaluate("[...document.querySelectorAll('#nav a')].filter(e=>e.checkVisibility()).map(e=>e.hash.slice(1))")
-    harian = ["ringkasan", "tanya", "kasir", "wa", "tagihan", "pesanan", "keluar", "buku", "stok"]
+    harian = ["ringkasan", "tanya", "tim", "kasir", "wa", "tagihan", "pesanan", "keluar", "buku", "stok"]
     assert menu() == harian + ["akses"]
     q.click("[data-lain]")
-    assert len(menu()) == 15
+    assert len(menu()) == 16
     q.click('#nav a[href="#katalog"]')
     q.wait_for_timeout(200)
-    assert q.inner_text("#main h1") == "Catalog" and len(menu()) == 15
+    assert q.inner_text("#main h1") == "Catalog" and len(menu()) == 16
     q.click('#nav a[href="#kasir"]')
     q.wait_for_timeout(200)
     assert menu() == harian + ["akses"]

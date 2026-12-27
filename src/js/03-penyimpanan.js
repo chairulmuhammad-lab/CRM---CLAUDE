@@ -72,7 +72,7 @@ const typing = () => {
     sibuk ||
     adaIsian() ||
     !!pilih?.isConnected ||
-    (a && $("#main").contains(a) && a.type !== "file" && /INPUT|SELECT|TEXTAREA/.test(a.tagName))
+    (a && a.id !== "tm-q" && $("#main").contains(a) && a.type !== "file" && /INPUT|SELECT|TEXTAREA/.test(a.tagName))
   );
 };
 /* change terjadi saat fokus berpindah, jadi gambar ulang selalu ditunda sebentar */

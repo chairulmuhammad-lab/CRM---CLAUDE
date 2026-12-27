@@ -55,6 +55,7 @@ async function boot() {
       got.user
     ) {
       ready = true;
+      sambungTim();
       if (diToko()) TD = idHash();
       clearTimeout(t);
       try {

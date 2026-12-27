@@ -1184,3 +1184,21 @@ Miliknya >> Their own
 Tidak >> No
 Ya >> Yes
 Pemilik >> Owner
+Hanya untuk orang kantor. Pembeli tidak bisa membacanya. >> Staff only. Buyers cannot read this.
+Bersama Anda: >> With you:
+Belum ada anggota lain. Tambahkan lewat menu Access. >> No other members yet. Add them in Access.
+Chat belum tersambung. Muat ulang halaman ini untuk mencoba lagi. >> Chat is not connected yet. Reload this page to try again.
+Memuat percakapan… >> Loading messages…
+Belum ada pesan. Tulis yang pertama di bawah. >> No messages yet. Write the first one below.
+Pesan dihapus >> Message deleted
+Belum terkirim. >> Not sent.
+Kirim lagi >> Send again
+Dibaca >> Read by
+Percakapan tim >> Team conversation
+Pesan baru di bawah >> New message below
+Tulis pesan untuk tim >> Write a message to the team
+Tulis pesan >> Write a message
+Pesan 30 hari terakhir. Tulis nomor invoice, misalnya INV-2612-001, supaya bisa langsung dibuka. >> Messages from the last 30 days. Write an invoice number, such as INV-2612-001, to make it open directly.
+Bukan anggota lagi >> No longer a member
+Hari ini >> Today
+Kemarin >> Yesterday

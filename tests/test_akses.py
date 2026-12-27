@@ -42,10 +42,10 @@ def orang(buka, p, hash="", lebar=1440, ubah=None):
 
 
 MENU = {
-    "admin": ["ringkasan", "tanya", "kasir", "wa", "pesanan", "stok", "kirim", "checkout", "kontak"],
-    "bendahara": ["ringkasan", "tanya", "wa", "tagihan", "keluar", "buku"],
+    "admin": ["ringkasan", "tanya", "tim", "kasir", "wa", "pesanan", "stok", "kirim", "checkout", "kontak"],
+    "bendahara": ["ringkasan", "tanya", "tim", "wa", "tagihan", "keluar", "buku"],
     "pcl": [
-        "ringkasan", "tanya", "kasir", "wa", "tagihan", "pesanan", "keluar", "buku", "stok", "katalog", "kirim",
+        "ringkasan", "tanya", "tim", "kasir", "wa", "tagihan", "pesanan", "keluar", "buku", "stok", "katalog", "kirim",
         "checkout", "tarif", "kontak",
     ],
 }  # fmt: skip

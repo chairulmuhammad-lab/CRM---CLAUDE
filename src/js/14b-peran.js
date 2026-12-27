@@ -4,13 +4,13 @@ const PERAN = {
   admin: {
     n: "Admin",
     k: "Pesanan, kasir, stok, dan pengiriman",
-    menu: ["ringkasan", "tanya", "kasir", "wa", "pesanan", "stok", "kirim", "checkout", "kontak"],
+    menu: ["ringkasan", "tanya", "tim", "kasir", "wa", "pesanan", "stok", "kirim", "checkout", "kontak"],
     tanpa: "[data-pay],[data-ref],[data-tolak],[data-kat],[data-hkat],[data-sah],[data-sahya]",
   },
   bendahara: {
     n: "Bendahara",
     k: "Pembayaran, pengeluaran, dan pembukuan",
-    menu: ["ringkasan", "tanya", "wa", "tagihan", "keluar", "buku"],
+    menu: ["ringkasan", "tanya", "tim", "wa", "tagihan", "keluar", "buku"],
     tanpa:
       "[data-pesan],[data-desain],[data-next],[data-mundur],[data-ubahp],[data-batal],[data-in],[data-opname],[data-terbit],[data-kvoid],[data-alasan]",
   },
