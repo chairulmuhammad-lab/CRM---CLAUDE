@@ -109,7 +109,7 @@
   box-shadow:
     0 0 0 1px var(--line),
     0 10px 28px rgb(0 0 0 / 0.18);
-  font-size: 16px;
+  font-size: var(--f2);
 }
 .pd [role="option"] {
   min-height: 44px;
@@ -140,7 +140,7 @@ input[data-dl] {
 /* Kepala toko di HP kecil: nama toko tetap utuh saat keranjang berisi */
 @media (max-width: 420px) {
   #toko.isi #tk-nama {
-    font-size: 14px;
+    font-size: var(--f1);
     letter-spacing: -0.02em;
   }
   #toko.isi .bh button {

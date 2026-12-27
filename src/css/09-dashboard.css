@@ -59,7 +59,7 @@
 }
 .ka7 span {
   padding: 0 8px 8px;
-  font-size: 13px;
+  font-size: var(--f1);
   color: var(--mut);
 }
 .kag {
@@ -85,8 +85,8 @@
   cursor: pointer;
 }
 #app .kag b {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--f1);
+  font-weight: 400;
   min-width: 24px;
   height: 24px;
   display: grid;
@@ -111,7 +111,7 @@
 }
 .kal i {
   font-style: normal;
-  font-size: 12px;
+  font-size: var(--f0);
   line-height: 18px;
   white-space: nowrap;
 }
@@ -145,7 +145,7 @@
   flex-wrap: wrap;
   gap: 6px 18px;
   margin: 12px 0 0;
-  font-size: 13px;
+  font-size: var(--f1);
   color: var(--mut);
 }
 .kak span {
@@ -160,13 +160,13 @@
   border-radius: 3px;
 }
 .kar h3 {
-  font-size: 17px;
+  font-size: var(--f2);
   font-weight: 600;
   margin: 0 0 4px;
 }
 .kar h4 {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--f1);
+  font-weight: 400;
   color: var(--mut);
   margin: 16px 0 0;
 }
@@ -187,12 +187,12 @@
   background: #8c8c8c;
 }
 #app #cv {
-  font-size: 20px;
+  font-size: var(--f3);
   font-weight: 600;
   margin: 12px 0 0;
 }
 #cv small {
-  font-size: 14px;
+  font-size: var(--f1);
   font-weight: 400;
   color: var(--mut);
 }
@@ -238,7 +238,7 @@
   top: calc(100% + 5px);
   left: 50%;
   translate: -50%;
-  font-size: 12px;
+  font-size: var(--f0);
   color: var(--mut);
 }
 .tl5 {

@@ -30,7 +30,7 @@
   background: var(--field);
 }
 #app .kb2 strong {
-  font-size: 16px;
+  font-size: var(--f2);
 }
 #app .kn {
   position: sticky;
@@ -58,7 +58,7 @@
   box-shadow: none;
 }
 #app .kl label {
-  font-size: 13px;
+  font-size: var(--f1);
   color: var(--mut);
 }
 #app .kl input {
@@ -76,7 +76,7 @@
   padding: 16px 0;
 }
 #app .kto strong {
-  font-size: 28px;
+  font-size: var(--fj);
 }
 #app .kby {
   display: grid;
@@ -86,7 +86,7 @@
 #app .kby button {
   min-height: 56px;
   padding: 0 6px;
-  font-size: 16px;
+  font-size: var(--f2);
 }
 #app .kn details {
   margin: 14px 0;
@@ -129,7 +129,7 @@
 #app .bkt button {
   width: 44px;
   padding: 0;
-  font-size: 20px;
+  font-size: var(--f3);
 }
 #app .bkt button:disabled {
   opacity: 0.35;
@@ -235,7 +235,7 @@
 @media (max-width: 760px) {
   #app nav a.ut,
   #app nav [data-lain] {
-    font-size: 12px;
+    font-size: var(--f0);
     letter-spacing: -0.02em;
   }
 }
@@ -275,7 +275,7 @@
 #dlg .tuk {
   align-self: end;
   padding-bottom: 12px;
-  font-size: 14px;
+  font-size: var(--f1);
   color: var(--mut);
 }
 #dlg #tu-c {
@@ -291,14 +291,14 @@
   border-bottom: 1px solid var(--line);
 }
 #dlg .oph {
-  font-size: 13px;
+  font-size: var(--f1);
   color: var(--mut);
 }
 #dlg .opb small {
   display: block;
 }
 #dlg .opb .num {
-  font-size: 14px;
+  font-size: var(--f1);
   color: var(--mut);
 }
 /* Menu ringkas di komputer: yang jarang dipakai tersimpan di More */
@@ -311,7 +311,7 @@
     margin-top: 14px;
     padding: 0 12px;
     border-radius: 6px;
-    font-size: 15px;
+    font-size: var(--f2);
     font-weight: 400;
     background: none;
     color: inherit;
@@ -385,7 +385,7 @@
     gap: 7px;
     min-height: 44px;
     white-space: nowrap;
-    font-size: 14px;
+    font-size: var(--f1);
   }
   #app nav [data-lain] b {
     display: none;
@@ -406,7 +406,7 @@ a.btn {
   border-radius: 6px;
   color: var(--ink);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--f1);
   text-decoration: none;
 }
 #ke-f {

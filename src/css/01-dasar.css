@@ -1,4 +1,6 @@
-/* Dasar hitam mengikuti logo PCL. Skala huruf: 14 keterangan, 16 isi, 20 judul bagian, 24 angka, 32 judul halaman, 44 pembuka */
+/* Dasar hitam mengikuti logo Pallontara. Skala huruf, tidak ada ukuran lain di luar ini:
+   12 angka kecil dan menu bawah HP, 14 keterangan dan tombol CRM, 16 isi, 20 judul bagian dan harga,
+   24 judul halaman di HP, 28 judul halaman dan angka utama CRM, 32 judul toko, 44 pembuka. Tebal hanya 400 dan 600 */
 :root {
   color-scheme: light dark;
   --out: light-dark(#d9d9d9, #000);
@@ -19,10 +21,12 @@
   --btni: light-dark(#fff, #000);
   --bad: light-dark(#9a1f1b, #ff9a90);
   --badbg: light-dark(#f8e6e5, #43201d);
+  --f0: 12px;
   --f1: 14px;
   --f2: 16px;
   --f3: 20px;
   --f4: 24px;
+  --fj: 28px;
   --f5: 32px;
   --f6: 44px;
 }
@@ -57,6 +61,11 @@ body {
     Arial,
     sans-serif;
   overflow-x: clip;
+}
+strong,
+b,
+th {
+  font-weight: 600;
 }
 h1,
 h2,
@@ -316,7 +325,7 @@ svg.i {
     justify-content: center;
     gap: 3px;
     padding: 6px 0;
-    font-size: 13px;
+    font-size: var(--f1);
     min-height: 54px;
   }
   #app nav b {
@@ -1468,7 +1477,7 @@ label.wq {
     gap: 26px 14px;
   }
   #toko .hr {
-    font-size: var(--f2);
+    font-size: var(--f3);
   }
   #toko .qw > button {
     font-size: var(--f1);
@@ -1975,7 +1984,7 @@ label.wq {
   height: 22px;
   line-height: 22px;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--f1);
   font-weight: 400;
 }
 #toko #tk-sar label {

@@ -169,10 +169,7 @@ button,
   #toko #tk-judul,
   #toko .dj h1,
   #toko .ch h1 {
-    font-size: 28px;
-  }
-  #toko .hr {
-    font-size: var(--f2);
+    font-size: var(--f4);
   }
   #toko .dj p {
     font-size: var(--f3);
@@ -245,7 +242,7 @@ h2 small,
     justify-content: center;
     gap: 3px;
     padding: 6px 0;
-    font-size: 13px;
+    font-size: var(--f1);
     min-height: 54px;
     text-align: center;
     line-height: 1.1;

@@ -154,7 +154,7 @@ function quote() {
   $("#imp").innerHTML = r.plain
     ? `<p>Dijual utuh, ${r.p.w} × ${r.p.h} cm.</p>`
     : r.up
-      ? `<p style="font-size:26px">${r.up * r.parts} potong per plano</p><small>${r.parts} lembar cetak ukuran ${r.pw.toLocaleString("id-ID")} × ${r.ph.toLocaleString("id-ID", { maximumFractionDigits: 1 })} cm, masing-masing ${r.up} potong. Lebihan potong 3 mm di tiap sisi.</small>`
+      ? `<p style="font-size:var(--f4);font-weight:600">${r.up * r.parts} potong per plano</p><small>${r.parts} lembar cetak ukuran ${r.pw.toLocaleString("id-ID")} × ${r.ph.toLocaleString("id-ID", { maximumFractionDigits: 1 })} cm, masing-masing ${r.up} potong. Lebihan potong 3 mm di tiap sisi.</small>`
       : `<p>${r.n} tidak muat di lembar cetak ini. Kurangi pembagian plano.</p>`;
   let c = "";
   if (!r.plain && r.up)

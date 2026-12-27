@@ -37,7 +37,7 @@ dialog {
   background: var(--card);
 }
 #toko [data-gerak] {
-  font-size: 14px;
+  font-size: var(--f1);
   padding: 0 14px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -85,7 +85,7 @@ dialog {
   #toko select,
   #toko textarea {
     min-height: 44px;
-    font-size: 16px;
+    font-size: var(--f2);
   }
   #app .sm {
     width: 116px;
@@ -184,7 +184,7 @@ dialog {
   }
   #app .stack td::before {
     display: block;
-    font-size: 13px;
+    font-size: var(--f1);
     margin-bottom: 2px;
   }
   #app .stack td:first-child {
@@ -246,7 +246,7 @@ dialog {
     min-height: 54px;
     padding: 6px 0;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: var(--f1);
     font-weight: 400;
     line-height: inherit;
     background: none;
@@ -277,7 +277,7 @@ dialog {
     margin: 0;
     padding: 0 5px;
     line-height: 17px;
-    font-size: 12px;
+    font-size: var(--f0);
   }
   /* Papan pesanan: tahap tersusun ke bawah, semuanya terlihat */
   #app .kan {
@@ -397,7 +397,7 @@ dialog {
   min-height: 38px;
   padding: 0 6px;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: var(--f1);
   font-weight: 600;
   background: none;
   color: var(--mut);

@@ -1,3 +1,16 @@
+/* Skala huruf CRM: di HP judul halaman 24 dan angka utama 20. Nama di tabel lebih tegas daripada rinciannya */
+@media (max-width: 760px) {
+  #app .top h1 {
+    font-size: var(--f4);
+  }
+}
+#app .stack td:first-child {
+  font-weight: 600;
+}
+#app .stack td:first-child small,
+#app .stack td:first-child button {
+  font-weight: 400;
+}
 /* Team chat */
 #app .tm {
   max-width: 860px;
@@ -153,7 +166,7 @@
   box-shadow: none;
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--f2);
   line-height: 22px;
 }
 #app #tm-f button {
@@ -171,4 +184,7 @@
   #tm-isi .wk button {
     min-height: 44px;
   }
+}
+#app .kan h2 span {
+  font-size: var(--f2);
 }
