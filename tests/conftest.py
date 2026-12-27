@@ -32,6 +32,13 @@ def dokumen_awal():
     return dok
 
 
+def tutup_pesan(q):
+    """Setelah pembayaran dicatat, pesan untuk pembeli terbuka sendiri. Tes yang tidak memerlukannya menutupnya."""
+    q.wait_for_timeout(500)
+    if q.locator("#dlg #tx").count():
+        q.click("#dlg [data-x]")
+
+
 def data_terbit(html):
     return json.loads(re.search(r'id="toko-data">(.*?)</script>', html, re.S)[1])
 

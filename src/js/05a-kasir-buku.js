@@ -59,7 +59,7 @@ V.kasir = () => {
         ? `<button class="o" data-tutup2="${kini}">Daily closing</button>`
         : "<small>Daily closing dikerjakan bendahara.</small>",
     ) +
-    `<div class="ks"><section><input class="find" id="kc" type="search" placeholder="Cari barang" aria-label="Cari barang" value="${esc(KC)}"><div class="kb2" id="kg"></div></section><section class="kn"><h2>Current sale</h2><div id="kr"></div></section></div>
+    `<div class="ks"><section><input class="find" id="kc" type="search" placeholder="Cari barang" aria-label="Cari barang" value="${esc(KC)}"><div class="kb2" id="kg"></div></section><section class="kn"><h2>Current sale</h2><div id="kr"></div><div id="kt-t" class="ktt" hidden></div></section></div>
  <section><div class="top" style="margin:0"><h2>${h === kini ? "Today's sales" : "Earlier sales"} <small>${sah.length} transaksi, ${rp(sah.reduce((a, x) => a + x.tot, 0))}</small></h2><label class="kh">Tanggal<input id="kh" type="date" max="${kini}" value="${h}"></label></div>${
    [...L]
      .reverse()
@@ -84,6 +84,7 @@ function kisi() {
     }).join("") +
     `<button type="button" class="o" data-klain><strong>Barang atau jasa lain</strong><span>Tulis nama dan harganya</span></button>`;
   kstruk();
+  ktTampil();
 }
 function kstruk() {
   const e = $("#kr");
@@ -113,31 +114,38 @@ const ktotal = () => {
     if (e) e.textContent = rp(x.p * x.q);
   }
 };
-/* Setiap keranjang punya satu nomor. Kalau koneksi putus lalu ditekan lagi, penjualan yang sama tidak tercatat dua kali */
-async function kjual(m) {
+/* Penjualan disimpan di belakang layar. Begitu cara bayar ditekan, keranjang kosong dan pembeli berikutnya bisa dilayani.
+   Yang belum tersimpan menunggu di KT dan dicoba lagi sendiri. Nomornya tetap, jadi tidak tercatat dua kali */
+let KT = [],
+  ktJalan = false;
+try {
+  KT = JSON.parse(localStorage.getItem("crm-kasir") || "[]");
+} catch {}
+const simpanKT = () => {
+    try {
+      localStorage.setItem("crm-kasir", JSON.stringify(KT));
+    } catch {}
+  },
+  ktMilik = () => KT.filter((x) => x.u === saya),
+  ktTampil = () => {
+    const e = $("#kt-t"),
+      L = ktMilik().filter((x) => x.gagal);
+    if (!e) return;
+    e.hidden = !L.length;
+    e.innerHTML = L.length
+      ? `<p><strong>${nf(L.length)} penjualan belum tersimpan.</strong> Dicoba lagi sendiri setelah koneksi kembali. Jangan dicatat ulang.</p>${L.map((x) => `<div><span>${esc(x.it.map((i) => `${nf(i.q)} ${i.u || "×"} ${i.n}`).join(", "))}<small>${jam(x.t)}, ${esc(x.m)}, ${rp(x.tot)}</small></span><button type="button" class="o" data-ktb="${esc(x.id)}">Batalkan</button></div>`).join("")}`
+      : "";
+  };
+function kbayar(m) {
   const it = barisKS().map(({ id, n, u, p, q }) => ({ ...(id ? { id } : {}), n, u, p, q })),
-    h = totKS(),
-    hr = hariIsi(Date.now());
-  if (!it.length || !(h.t > 0)) return toast("Harga atau jumlahnya masih kosong.");
-  const id = (KS.id ||= uid()),
-    dulu = Object.values(S.kasir)
-      .flatMap((x) => x.s || [])
-      .find((x) => x.id === id);
-  if (dulu && !(sama(dulu.it, it) && dulu.m === m)) {
-    KS.id = "";
-    return toast("Penjualan tadi sudah tersimpan. Periksa daftar penjualan hari ini sebelum mencatat lagi.");
-  }
-  const pk = pakai(it.filter((x) => x.id)),
-    d = clone(S.kasir[hr] || { s: [] });
-  if (dulu) {
-    /* Penjualannya sudah tersimpan saat koneksi putus. Yang dilengkapi hanya stoknya */
-    const beres = Object.values(S.gerak).some((g) => g.s?.some((x) => x.i === id));
-    KS = kosongKS();
-    if (!beres && pk.w.length && !(await save(pk.w, "", { j: "Cashier", i: id }))) return;
-    return toast(`${rp(dulu.tot)} masuk, ${m}. Penjualan ini sudah tersimpan tadi, tidak dicatat dua kali`);
-  }
-  d.s.push({
-    id,
+    h = totKS();
+  if (!it.length) return;
+  if (!(h.t > 0)) return toast("Harga atau jumlahnya masih kosong.");
+  if (!bolehSimpan([["kasir", "", {}]])) return toast("Belum tersimpan. Bagian ini di luar peran Anda.");
+  const kembali = +KS.ut >= h.t ? `. Kembalian ${rp(KS.ut - h.t)}` : "";
+  KT.push({
+    id: uid(),
+    u: saya,
     t: Date.now(),
     it,
     tot: h.t,
@@ -145,27 +153,78 @@ async function kjual(m) {
     m,
     ct: KS.ct.trim(),
     c: (KS.nm || "").trim(),
-    stok: pk.log,
-    o: oleh(),
   });
-  const kembali = +KS.ut >= h.t ? `. Kembalian ${rp(KS.ut - h.t)}` : "",
-    lama = KS,
-    ns = SUSUL.length;
+  simpanKT();
   KS = kosongKS();
   document.activeElement?.blur();
-  if (!(await save([["kasir", hr, d], ...pk.w], ""))) {
-    KS = lama;
-    kstruk();
-    return toast(
-      "Belum tersimpan. Barangnya masih ada di sini. Setelah koneksi kembali, tekan cara bayarnya lagi.",
-    );
+  kstruk();
+  kirimKT();
+  toast(`${rp(h.t)} masuk, ${m}${kembali}`);
+}
+async function kirimKT() {
+  if (ktJalan || demo || !ready || !punyaIzin()) return;
+  ktJalan = true;
+  try {
+    for (let x; (x = ktMilik()[0]);) {
+      await aman(() => kjual(x), {}, ["catalog", "papers", "kasir"], true);
+      if (KT.includes(x)) {
+        if (!x.gagal) {
+          x.gagal = 1;
+          simpanKT();
+        }
+        toast(
+          "Penjualan belum tersimpan. Dicoba lagi sendiri setelah koneksi kembali, jangan dicatat ulang.",
+        );
+        break;
+      }
+    }
+  } finally {
+    ktJalan = false;
+    ktTampil();
   }
+}
+addEventListener("online", () => setTimeout(kirimKT, 300));
+setInterval(() => KT.length && !dlg.open && kirimKT(), 5000);
+async function kjual(x) {
+  const hr = hariIsi(x.t),
+    dulu = Object.values(S.kasir)
+      .flatMap((y) => y.s || [])
+      .some((y) => y.id === x.id),
+    selesai = () => {
+      KT = KT.filter((y) => y !== x);
+      simpanKT();
+    },
+    pk = pakai(x.it.filter((y) => y.id)),
+    gagal = x.gagal,
+    { u, gagal: _, ...isi } = x;
+  if (dulu) {
+    /* Penjualannya sudah tersimpan saat koneksi putus. Yang dilengkapi hanya stoknya */
+    const beres = Object.values(S.gerak).some((g) => g.s?.some((y) => y.i === x.id));
+    if (!beres && pk.w.length && !(await save(pk.w, "", { j: "Cashier", i: x.id }))) return;
+    selesai();
+    return toast(`${rp(x.tot)} masuk, ${x.m}. Sudah tersimpan`);
+  }
+  const d = clone(S.kasir[hr] || { s: [] }),
+    ns = SUSUL.length;
+  d.s.push({ ...isi, stok: pk.log, o: oleh() });
+  if (!(await save([["kasir", hr, d], ...pk.w], ""))) return;
+  selesai();
   if (SUSUL.length > ns) return;
   if (pk.w.length) stokAuto(60000);
-  toast(
-    `${rp(h.t)} masuk, ${m}${kembali}${pk.kurang.length ? `. Stok tercatat kurang ${pk.kurang.join(", ")}` : ""}`,
-  );
+  if (gagal || pk.kurang.length)
+    toast(
+      `${rp(x.tot)} masuk, ${x.m}${gagal ? ". Sudah tersimpan" : ""}${pk.kurang.length ? `. Stok tercatat kurang ${pk.kurang.join(", ")}` : ""}`,
+    );
 }
+/* Hanya untuk penjualan yang memang belum sampai. Kalau ternyata sudah tercatat, pakai Void */
+const batalKT = (id) => {
+  if (Object.values(S.kasir).some((y) => y.s?.some((z) => z.id === id)))
+    toast("Penjualan ini sudah tersimpan. Pakai Void di daftar penjualan.");
+  else toast("Penjualan yang belum tersimpan dibatalkan");
+  KT = KT.filter((x) => x.id !== id);
+  simpanKT();
+  ktTampil();
+};
 async function kvoid(id, a) {
   const hr = Object.keys(S.kasir).find((h) => S.kasir[h].s?.some((x) => x.id === id)) || hariIsi(Date.now()),
     d = clone(S.kasir[hr] || { s: [] }),
@@ -646,7 +705,8 @@ document.addEventListener("click", (e) => {
     show(
       `<form id="flain"><h2 id="dT">Barang atau jasa lain</h2><div class="f"><label class="w">Nama<input id="la-n" required maxlength="60" placeholder="Misalnya: fotokopi"></label><label>Price (Rp)<input id="la-p" type="number" inputmode="numeric" min="1" required></label><label>Qty<input id="la-q" type="number" inputmode="numeric" min="1" required value="1"></label></div><div class="act"><button>Tambahkan</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
     );
-  if (d.kbayar) aman(() => kjual(d.kbayar), b, ["catalog", "papers", "kasir"]);
+  if (d.kbayar) kbayar(d.kbayar);
+  if (d.ktb) aman(() => batalKT(d.ktb), b, ["kasir"]);
   if (d.kvoid || d.evoid) {
     const kas = !!d.kvoid,
       x = (kas ? Object.values(S.kasir) : [S.keluar[d.b] || {}])

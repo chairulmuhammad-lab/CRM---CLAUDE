@@ -1,7 +1,7 @@
 """Pembeli hanya melihat toko; editor selain pemilik menunggu izin."""
 import pytest
 
-from conftest import dokumen_awal
+from conftest import tutup_pesan, dokumen_awal
 
 IZIN = "(async()=>{const d=await claude.use('db'),k='crm/data/akses/u2';await d.doc(k).set({n:'Budi',t:1,p:'pcl',ok:%s})})()"
 
@@ -80,6 +80,7 @@ def test_bendahara_mencatat_pembayaran_tetapi_tidak_pesanan(buka):
     q.fill("#amt", "1000")
     q.check("#fpay input[type=checkbox]")
     q.click("#fpay button >> nth=0")
+    tutup_pesan(q)
     q.wait_for_function("__D['crm/data/orders/o1'].pays.length===1")
     q.evaluate("location.hash='ringkasan'")
     q.wait_for_timeout(200)

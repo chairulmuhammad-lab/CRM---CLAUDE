@@ -33,20 +33,23 @@ const tipeStok = () =>
   document.querySelectorAll("[data-st]").forEach((e) => (e.hidden = e.dataset.st !== $("#kt").value));
 const dlg = $("#dlg"),
   show = (h) => {
+    toastRumah.append($("#toast"));
     dlg.innerHTML = h;
     if (!dlg.open) dlg.showModal();
+    if (!$("#toast").hidden) toastTempat();
   },
   ord = (id) => ({ id, ...S.orders[id] });
+dlg.addEventListener("close", toastTempat);
 const wa = (t, x) => {
   let n = String(t || "").replace(/\D/g, "");
   if (n.startsWith("0")) n = "62" + n.slice(1);
   return n.length > 9
-    ? `<a class="bt" href="https://wa.me/${n}${x ? "?text=" + encodeURIComponent(x) : ""}" target="_blank" rel="noopener">Buka WhatsApp</a>`
+    ? `<a class="bt ut" autofocus href="https://wa.me/${n}${x ? "?text=" + encodeURIComponent(x) : ""}" target="_blank" rel="noopener">Buka WhatsApp</a>`
     : "";
 };
 const pesDlg = (t, x, tel, sent, k, cat) =>
   show(
-    `<h2 id="dT">${esc(t)}</h2><textarea id="tx" aria-label="Isi pesan">${esc(x)}</textarea><small>${tel ? "" : "Nomor WhatsApp belum ada. Salin pesannya, lalu kirim sendiri. "}${cat || ""}</small><div class="act">${wa(tel, x)}<button class="o" data-copy>Salin pesan</button>${sent ? `<button data-sent="${esc(sent)}" data-k="${k}">Tandai terkirim</button>` : ""}<button class="o" data-x>Tutup</button></div>`,
+    `<h2 id="dT">${esc(t)}</h2><textarea id="tx" aria-label="Isi pesan">${esc(x)}</textarea><small>${tel ? "" : "Nomor WhatsApp belum ada. Salin pesannya, lalu kirim sendiri. "}${cat || ""}</small><div class="act">${wa(tel, x)}<button class="o" data-copy>Salin pesan</button>${sent ? `<button${tel ? ' class="o"' : ""} data-sent="${esc(sent)}" data-k="${k}">Tandai terkirim</button>` : ""}<button class="o" data-x>Tutup</button></div>`,
   );
 const kodeBaru = () => {
   const u = new Set(

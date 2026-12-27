@@ -49,15 +49,129 @@ function kerjaan() {
   );
   return L.filter((x) => bolehMenu(x.go));
 }
-const kerjaKartu = () =>
-  `<section><h2>To do today</h2><div class="ls kj">${
-    kerjaan()
-      .map(
-        (x) =>
-          `<a href="#${x.go}"><b class="num${x.gawat ? " gw" : ""}">${x.n}</b><span><strong>${x.judul}</strong><small>${esc(x.ket)}</small></span></a>`,
-      )
-      .join("") || '<p class="ksg">Tidak ada yang tertunda hari ini.</p>'
-  }</div></section>`;
+/* Tugas saya: satu baris satu pekerjaan, dengan tombol yang langsung mengerjakannya. Isinya mengikuti peran */
+function tugas() {
+  const all = orders(),
+    L = [],
+    uang = bolehMenu("tagihan"),
+    kerja = bolehMenu("pesanan"),
+    p = peran(),
+    ada = (k) => Object.values(S.akses).some((a) => a.ok && a.p === k),
+    /* Pesan pembayaran dikirim bendahara dan pesan pesanan dikirim admin, kalau keduanya ada orangnya */
+    milik = (q) =>
+      !p ||
+      p === PERAN.pcl ||
+      (/^(inv|x)$/.test(q.k)
+        ? p === PERAN.admin || !ada("admin")
+        : p === PERAN.bendahara || !ada("bendahara")),
+    tambah = (j, ket, tombol, u, gawat) => L.push({ j, ket, tombol, u, gawat }),
+    t = (at, id, teks) => `<button data-${at}="${esc(id)}">${teks}</button>`;
+  if (pemilik)
+    for (const [, m] of Object.entries(S.minta).filter(([id]) => !S.akses[id]?.ok))
+      tambah(
+        `${m.n || "Seseorang"} meminta akses`,
+        "Pilih perannya di menu Access",
+        '<a class="bt" href="#akses">Buka</a>',
+        1,
+      );
+  if (uang)
+    for (const o of all) {
+      if (tunggu(o))
+        tambah(
+          `Cek pembayaran ${o.c}`,
+          `${rp(o.total)}, ${o.no}. Cocokkan dengan mutasi`,
+          t("pay", o.id, "Cek"),
+          0,
+          1,
+        );
+      else if (over(o))
+        tambah(`Kembalikan uang ${o.c}`, `Lebih ${rp(over(o))}, ${o.no}`, t("ref", o.id, "Kembalikan"), 1, 1);
+      else if (left(o) && !o.batal && (o.st > 3 || age(o) >= TOL[0]) && !antre(o).some((q) => /^t/.test(q.k)))
+        tambah(
+          `Tagih ${o.c}`,
+          `Sisa ${rp(left(o))}, umur ${age(o)} hari${o.st > 3 ? ", sudah diserahkan" : ""}`,
+          t("pay", o.id, "Catat bayar"),
+          4,
+          age(o) >= TOL[1],
+        );
+    }
+  if (kerja)
+    for (const o of all.filter((o) => o.st < 4 && !o.batal)) {
+      const n = gap(o.by);
+      if (n < -1 && !(o.st === 3 && !left(o))) continue;
+      tambah(
+        o.st === 0 && !o.desain
+          ? `Tunggu desain ${o.c}`
+          : o.st === 3
+            ? `Serahkan pesanan ${o.c}`
+            : `Kerjakan pesanan ${o.c}`,
+        `${o.job}. ${n > 0 ? `Terlambat ${n} hari` : n === 0 ? "Target hari ini" : n === -1 ? "Target besok" : "Sudah siap"}`,
+        o.st === 0 && !o.desain
+          ? t("desain", o.id, "Desain diterima")
+          : t(
+              "next",
+              o.id,
+              o.st < 3 ? `Lanjut ke ${TAHAP[o.st + 1]}` : dikirim(o) ? "Sudah dikirim" : "Sudah diambil",
+            ),
+        n > 0 ? 2 : 3,
+        n > 0,
+      );
+    }
+  if (bolehMenu("wa"))
+    for (const q of semua().filter(
+      (q) => q.k !== "stok" && q.k !== "bayar" && !(q.k[0] === "l" && uang) && milik(q),
+    ))
+      tambah(
+        `Kirim pesan ke ${q.ke === "admin" ? "admin" : q.c}`,
+        `${q.judul}${q.tel ? "" : ". Nomor WhatsApp belum ada"}`,
+        `<button data-msg="${esc(q.id)}" data-k="${q.k}">Kirim</button>`,
+        3,
+      );
+  if (bolehMenu("keluar"))
+    for (const r of perluBayar())
+      tambah(
+        `Bayar ${r.n}`,
+        `${rp(r.j)}, ${kapanBayar(r)}`,
+        t("rtb", r.id, "Catat bayar"),
+        gap(r.t) > 0 ? 2 : 3,
+        gap(r.t) > 0,
+      );
+  if (bolehMenu("stok")) {
+    const P = perluStok().filter((x) => x.lv > 1);
+    if (P.length)
+      tambah(
+        `Isi stok ${nf(P.length)} barang`,
+        P.slice(0, 3)
+          .map((x) => x.n)
+          .join(", ") + (P.length > 3 ? `, +${P.length - 3}` : ""),
+        P.length === 1 ? t("in", P[0].k, "Isi stok") : '<a class="bt" href="#stok">Lihat</a>',
+        5,
+      );
+  }
+  if (bolehMenu("buku")) {
+    const h = hariIsi(Date.now()),
+      c = tutupStatus(h);
+    if (c.ada && (!c.x || c.basi))
+      tambah(
+        c.x ? "Ulangi Daily closing" : "Daily closing",
+        c.x ? "Ada transaksi tunai setelah hitungan terakhir" : "Hitung uang di laci setelah toko tutup",
+        t("tutup2", h, "Hitung kas"),
+        6,
+      );
+  }
+  return L.map((x, n) => ({ ...x, n })).sort((a, b) => a.u - b.u || a.n - b.n);
+}
+const kerjaKartu = () => {
+  const L = tugas(),
+    baris = (x) =>
+      `<div class="tg"><span><strong>${esc(x.j)}</strong><small${x.gawat ? ' class="bad"' : ""}>${esc(x.ket)}</small></span>${x.tombol}</div>`,
+    n = 6;
+  return `<section class="kj"><h2>My tasks${L.length ? ` <small>${nf(L.length)}</small>` : ""}</h2>${
+    L.slice(0, n).map(baris).join("") || '<p class="ksg">Tidak ada yang tertunda. Semua sudah beres.</p>'
+  }${L.length > n ? `<details data-tgl${TGB ? " open" : ""}><summary>Tampilkan ${nf(L.length - n)} lagi</summary>${L.slice(n).map(baris).join("")}</details>` : ""}</section>`;
+};
+let TGB = false;
+document.addEventListener("toggle", (e) => "tgl" in (e.target.dataset || {}) && (TGB = e.target.open), true);
 /* Isi kalender per tanggal: target pesanan, batas tagihan hari ke-15 dan ke-30, serta uang masuk dan keluar */
 function isiKalender(a, b) {
   const m = {},

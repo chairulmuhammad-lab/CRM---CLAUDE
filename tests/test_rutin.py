@@ -74,7 +74,7 @@ def test_tidak_tercatat_dua_kali(buka):
 def test_dashboard_kalender_dan_peran(buka):
     r = {"n": "Gaji", "j": 3000000, "k": "Salary", "m": "Cash", "u": "minggu", "g": 3, "t": ms(HARI - D.timedelta(days=2))}
     q = orang(buka, "bendahara", "#ringkasan", ubah={"crm/data/rutin/a": r})
-    assert "Pembayaran lewat jatuh tempo" in q.inner_text(".kj")
+    assert "Bayar Gaji" in q.inner_text(".kj") and "lewat 2 hari" in q.inner_text(".kj")
     q.click('[data-kalb="1"]')
     assert q.locator(".kag .kbr").count() >= 4
     ke(q, "keluar")

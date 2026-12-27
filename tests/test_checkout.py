@@ -1,7 +1,7 @@
 """Alur pembeli dari keranjang sampai pesannya tercatat di CRM."""
 import re
 
-from conftest import dokumen_awal, isi_pembeli, tambah, teks_wa
+from conftest import tutup_pesan, dokumen_awal, isi_pembeli, tambah, teks_wa
 
 
 def pesan(q, foto, kurir="ambil"):
@@ -66,6 +66,7 @@ def test_pesan_wa_terbaca_crm_sampai_lunas(buka, toko_html, foto):
     crm.click("[data-pay]")
     crm.check("#fpay input[type=checkbox]")
     crm.click("#fpay button")
+    tutup_pesan(crm)
     crm.wait_for_timeout(300)
     assert "Paid" in crm.inner_text("#rows")
 

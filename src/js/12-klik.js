@@ -72,17 +72,15 @@ document.addEventListener("click", (e) => {
       });
   }
   if (d.desain)
-    ubahPesanan(d.desain, b, (k) =>
-      save(
-        [
-          upd(d.desain, (o) => {
-            o.desain = Date.now();
-            jejak(o, "Desain diterima");
-          }),
-        ],
-        `Desain ${k.c} diterima`,
-      ),
-    );
+    ubahPesanan(d.desain, b, (k) => {
+      let maju = false;
+      const w = upd(d.desain, (o) => {
+        o.desain = Date.now();
+        jejak(o, "Desain diterima");
+        maju = majuSendiri(o);
+      });
+      return save([w], `Desain ${k.c} diterima${maju ? `, pindah ke ${TAHAP[1]}` : ""}`);
+    });
   if (d.mundur)
     ubahPesanan(d.mundur, b, () =>
       save(

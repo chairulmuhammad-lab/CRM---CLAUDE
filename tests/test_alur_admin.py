@@ -4,7 +4,7 @@ import re
 import time
 
 import pytest
-from conftest import TIRUAN, dokumen_awal, isi_pembeli, tambah, teks_wa
+from conftest import tutup_pesan, TIRUAN, dokumen_awal, isi_pembeli, tambah, teks_wa
 from test_checkout import pesan
 from test_tautan_catat import ADMIN, tautan
 
@@ -37,6 +37,7 @@ def bayar(q, n):
     q.fill("#amt", str(n))
     q.check("#fpay input[type=checkbox]")
     q.click("#fpay button >> nth=0")
+    tutup_pesan(q)
     q.wait_for_timeout(400)
 
 
@@ -300,10 +301,8 @@ def test_muat_ulang_saat_menyimpan_tidak_menghilangkan_isian(buka):
     q.click("[data-kbayar=Cash]")
     q.reload()
     q.wait_for_timeout(500)
-    assert "tekan sekali lagi" in q.inner_text("#toast") and "Rp 72.000" in q.inner_text("#kto")
-    q.click("[data-kbayar=Cash]")
-    q.wait_for_timeout(400)
-    assert stok(q) == 24
+    q.wait_for_function("window.__D['crm/data/catalog/hv'].stok===24", timeout=12000)
+    assert len([v for k, v in q.evaluate("window.__D").items() if k.startswith("crm/data/kasir/")][0]["s"]) == 1
     q.evaluate("location.hash='keluar'")
     q.fill("#ke-n", "5000")
     q.select_option("#ke-k", "Transport")

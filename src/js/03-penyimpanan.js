@@ -181,7 +181,11 @@ function toast(m, prev) {
   t.hidden = false;
   clearTimeout(tm);
   tm = setTimeout(() => (t.hidden = true), 8000);
+  toastTempat();
 }
+/* Saat jendela terbuka, pesan dipindah ke dalamnya. Di luar jendela tulisannya tertutup dan Urungkan tidak bisa ditekan */
+const toastRumah = $("#toast").parentElement,
+  toastTempat = () => (dlg.open ? dlg : toastRumah).append($("#toast"));
 /* Mengurungkan hanya bagian yang tadi diubah. Catatan orang lain yang masuk sesudahnya tidak ikut hilang */
 $("#toast button").onclick = (e) => {
   const p = undo;

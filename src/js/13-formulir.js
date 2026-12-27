@@ -20,7 +20,7 @@ document.addEventListener("submit", (e) => {
     document.activeElement?.blur();
   }
   if (t.id == "fpay")
-    aman(() => {
+    aman(async () => {
       const id = t.dataset.id,
         i = S.orders[id],
         n = Math.round(+$("#amt").value);
@@ -31,18 +31,25 @@ document.addEventListener("submit", (e) => {
       }
       if (!(n > 0)) return;
       dlg.close();
-      const w = upd(id, (o) =>
-          (o.pays = o.pays || []).push({ t: day(0), n, m: $("#am-m").value, w: Date.now(), o: oleh() }),
+      let maju = false;
+      const w = upd(id, (o) => {
+          (o.pays = o.pays || []).push({ t: day(0), n, m: $("#am-m").value, w: Date.now(), o: oleh() });
+          maju = majuSendiri(o);
+        }),
+        x = w[2],
+        ok = await save(
+          [w],
+          over(x)
+            ? `Lebih ${rp(over(x))}. Pemberitahuan admin disiapkan`
+            : left(x)
+              ? `Kurang ${rp(left(x))}. Laporan ke pembeli disiapkan`
+              : maju
+                ? "Paid. Pesanan pindah ke Print, konfirmasi ke pembeli disiapkan"
+                : "Paid. Konfirmasi ke pembeli disiapkan",
         ),
-        x = w[2];
-      save(
-        [w],
-        over(x)
-          ? `Lebih ${rp(over(x))}. Pemberitahuan admin disiapkan`
-          : left(x)
-            ? `Kurang ${rp(left(x))}. Laporan ke pembeli disiapkan`
-            : "Paid. Konfirmasi ke pembeli disiapkan",
-      );
+        /* Pesan ke pembeli langsung terbuka, supaya tidak perlu dicari di menu WhatsApp */
+        q = ok && S.orders[id] && antre(ord(id)).find((q) => q.ke === "pembeli" && q.k[0] === "p");
+      if (q && !dlg.open) pesDlg(q.judul, q.teks, q.tel, q.id, q.k, "");
     }, e.submitter);
   if (t.id == "fub") aman(() => simpanUbah(t.dataset.id), e.submitter);
   if (t.id == "fkor") aman(() => simpanKoreksi(t), e.submitter, ["orders"]);

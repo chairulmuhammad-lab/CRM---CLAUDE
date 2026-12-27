@@ -113,12 +113,12 @@ const V = {
         }),
         `<button data-go="kasir">Buka Cashier</button><button class="o" data-pesan>Catat pesanan WhatsApp</button>`,
       ) +
-      `<div class="ang">${F4.map(([n, t, k, go, c]) => `<a href="#${go}"><span>${t}</span><b class="num ${c}">${n}</b><small>${k}</small></a>`).join("")}</div>${lebih ? `<p class="cat">Kelebihan bayar ${rp(lebih)} harus dikembalikan. <a href="#tagihan">Buka Invoices</a></p>` : ""}
- <div class="dua">${kerjaKartu()}${stokKartu() || '<section><h2>Low stock</h2><p class="ksg">Semua stok di atas batas minimum.</p></section>'}</div>
+      `${kerjaKartu()}
+ <div class="ang">${F4.map(([n, t, k, go, c]) => `<a href="#${go}"><span>${t}</span><b class="num ${c}">${n}</b><small>${k}</small></a>`).join("")}</div>${lebih ? `<p class="cat">Kelebihan bayar ${rp(lebih)} harus dikembalikan. <a href="#tagihan">Buka Invoices</a></p>` : ""}
+ ${stokKartu()}
  ${kalender()}
  ${bulanKartu()}
- <div class="dua"><section><h2>WhatsApp queue${Q.length > 5 ? ` <a href="#wa">Lihat semua ${Q.length}</a>` : ""}</h2><div class="due wl">${Q.slice(0, 5).map(barisWA).join("") || "<p>Semua pesan sudah terkirim.</p>"}</div></section>
- <section><h2>Receivables aging</h2><div class="age">${B.map((b, k) => `<div class="${k > 1 ? "r" : ""}"><span>${b[0]}</span><i style="width:${(b[1] / mx) * 100}%"></i><span class="num">${rp(b[1])}</span></div>`).join("")}</div></section></div>
+ <section><h2>Receivables aging</h2><div class="age">${B.map((b, k) => `<div class="${k > 1 ? "r" : ""}"><span>${b[0]}</span><i style="width:${(b[1] / mx) * 100}%"></i><span class="num">${rp(b[1])}</span></div>`).join("")}</div></section>
  <section class="alur"><h2>Jobs by stage</h2><div class="flow">${TAHAP.map((t, k) => `<a href="#pesanan"><span>${t}</span><b>${jobs.filter((j) => j.st === k).length}</b></a>`).join("")}</div></section>
  ${siap}`
     );
@@ -288,9 +288,13 @@ const V = {
    .join(
      "",
    )}<small>Nomor rekening, tarif, dan daftar izin hanya bisa diubah pemilik. Pembatasan lainnya mencegah salah tekan, jadi undang hanya orang yang Anda percaya.</small></section>
- <section class="card s12"><h2>Data limits</h2><p style="margin:6px 0 12px">Satuan, Ritel, dan Buyer adalah pembeli di toko. Admin, Bendahara, dan PCL adalah orang kantor. Menu Ask mengikuti tabel ini.</p>${tabelBatas()}<small>${Object.values(KATP)
+ <section class="card s12"><h2>Data limits</h2><p style="margin:6px 0 12px">Satuan, Ritel, dan Buyer adalah pembeli di toko. Admin, Bendahara, dan PCL adalah orang kantor. Menu Ask mengikuti tabel ini.</p>${tabelBatas()}<small>${Object.values(
+   KATP,
+ )
    .map((x) => `${x.n}: ${x.k.toLowerCase()}.`)
-   .join(" ")} "Miliknya" berarti hanya pesanan sendiri, dan disampaikan admin setelah nomor pemesannya cocok.</small></section>
+   .join(
+     " ",
+   )} "Miliknya" berarti hanya pesanan sendiri, dan disampaikan admin setelah nomor pemesannya cocok.</small></section>
  <section class="card s12"><h2>Backup</h2><div class="wq" style="border:0"><span><strong>Semua data CRM</strong><small>Pesanan, stok, katalog, tarif, dan kontak dalam satu berkas. Unduh seminggu sekali dan simpan di tempat yang hanya Anda buka.</small></span><button data-unduh="json">Unduh cadangan</button></div></section>
  <section class="card s12"><h2>Public link</h2><div class="wq" style="border:0"><span><strong>Toko untuk pembeli</strong><small style="overflow-wrap:anywhere">${TAUTAN}</small></span><button data-taut>Salin tautan toko</button></div><small>Orang yang bukan pemilik atau editor hanya melihat toko di tautan mana pun dari halaman ini. Pesanan, pelanggan, dan tarif tidak bisa mereka buka.</small></section></div>`
     );

@@ -1,22 +1,73 @@
 /* Dashboard: daftar kerja, kalender, dan grafik uang harian */
-#app .kj a {
-  grid-template-columns: 34px minmax(0, 1fr);
+/* My tasks: satu pekerjaan satu tombol */
+#app .kj {
+  margin-bottom: 40px;
 }
-.kj b {
-  display: grid;
-  place-content: center;
-  height: 28px;
-  border-radius: 6px;
-  background: var(--field);
+.tg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tg > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tg strong {
   font-weight: 600;
 }
-.kj b.gw {
-  background: var(--y);
-  color: #000;
-}
-.kj small {
+.tg small {
+  display: block;
   color: var(--mut);
-  overflow-wrap: anywhere;
+}
+#app .tg small.bad {
+  color: var(--bad);
+}
+#app .tg > button,
+#app .tg > .bt {
+  flex: none;
+  min-width: 132px;
+  min-height: 44px;
+}
+.kj summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 560px) {
+  .tg {
+    gap: 12px;
+  }
+  #app .tg > button,
+  #app .tg > .bt {
+    min-width: 0;
+    max-width: 46%;
+  }
+}
+/* Penjualan yang masih menunggu koneksi di Cashier */
+.ktt {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--field);
+}
+.ktt[hidden] {
+  display: none;
+}
+.ktt > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+.ktt small {
+  display: block;
+  color: var(--mut);
 }
 #app .kal {
   margin-block: 44px;

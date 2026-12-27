@@ -60,7 +60,7 @@ const simpanLayar = () => {
         U,
         KS,
         KE,
-        sibuk,
+        sibuk: sibuk && !ktJalan,
         pk: sibuk || aJalan ? PEMEGANG : 0,
       }),
     );

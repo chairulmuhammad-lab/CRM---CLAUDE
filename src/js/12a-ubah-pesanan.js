@@ -13,7 +13,7 @@ async function segarkan(kol) {
     }),
   );
 }
-async function aman(kerja, tombol, kol = ["orders", "papers", "catalog"]) {
+async function aman(kerja, tombol, kol = ["orders", "papers", "catalog"], diam) {
   /* Ketukan ganda pada tombol yang sama diabaikan; perintah lain menunggu giliran */
   if (sibuk && (!tombol || tombol === tombolKini)) return;
   for (let i = 0; sibuk && i < 300; i++) await new Promise((r) => setTimeout(r, 100));
@@ -21,7 +21,7 @@ async function aman(kerja, tombol, kol = ["orders", "papers", "catalog"]) {
   if (demo || !db) return kerja();
   sibuk = true;
   tombolKini = tombol;
-  $("#toast").hidden = true; // Pesan lama seperti "tekan sekali lagi" tidak berlaku lagi
+  if (!diam) $("#toast").hidden = true; // Pesan lama seperti "tekan sekali lagi" tidak berlaku lagi
   const teks = tombol?.textContent;
   const lambat = setTimeout(() => {
     if (tombol) {
@@ -81,6 +81,13 @@ const jejak = (o, x) => (o.jejak = [...(o.jejak || []), { t: Date.now(), o: oleh
           )
           .join("")}</details>`
       : "";
+/* Desain sudah ada dan tagihan lunas: pesanan maju ke Print tanpa menunggu ditekan */
+const majuSendiri = (o) => {
+  if (o.st !== 0 || !o.desain || o.batal || left(o) || !(o.pays || []).length) return false;
+  o.st = 1;
+  jejak(o, `Pindah ke ${TAHAP[1]} otomatis, desain dan pembayaran lengkap`);
+  return true;
+};
 /* Koreksi pembayaran yang salah ketik. Angka lama tetap tersimpan di riwayat */
 function formKoreksi(id, n) {
   const i = ord(id),

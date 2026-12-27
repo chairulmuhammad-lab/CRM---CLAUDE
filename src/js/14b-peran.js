@@ -464,6 +464,9 @@ function bolehSimpan(w) {
           "ambil",
           "kurang",
           "jejak",
+          /* Tahap hanya ikut berubah lewat majuSendiri */
+          ...(a.st === 0 && d.st === 1 && a.desain && !left(d) ? ["st"] : []),
+          ...(a.st === 1 && d.st === 0 && (a.pays || []).length > (d.pays || []).length ? ["st"] : []),
         ])
       );
     return ["keluar", "tutup", "rutin"].includes(k);

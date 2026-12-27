@@ -3,7 +3,7 @@ import time
 from datetime import datetime, timedelta
 
 import pytest
-from conftest import dokumen_awal
+from conftest import tutup_pesan, dokumen_awal
 
 PEMILIK = {"pemilik": True, "id": "u1"}
 ADMIN = {"pemilik": False, "id": "ua"}
@@ -140,18 +140,17 @@ def penjualan(q):
     return (dok(q, f"crm/data/kasir/{tg()}") or {"s": []})["s"]
 
 
-def test_penjualan_gagal_barangnya_kembali_lalu_tercatat_sekali(buka_putus):
+def test_penjualan_gagal_menunggu_lalu_tercatat_sekali(buka_putus):
     q = buka_putus(dok=isi(), user=ADMIN, hash="#kasir")
     isi_keranjang(q)
     putuskan(q, "kasir")
     q.click('[data-kbayar="Cash"]')
-    q.wait_for_selector("text=Barangnya masih ada di sini", timeout=9000)
+    q.wait_for_selector("#kt-t >> text=1 penjualan belum tersimpan", timeout=9000)
     assert penjualan(q) == [] and dok(q, "crm/data/catalog/hv")["stok"] == 60
     putuskan(q, "")
-    q.wait_for_timeout(300)
-    q.click('[data-kbayar="Cash"]')
-    q.wait_for_timeout(900)
-    assert [x["tot"] for x in penjualan(q)] == [100000] and dok(q, "crm/data/catalog/hv")["stok"] == 58
+    q.wait_for_function("window.__D['crm/data/catalog/hv'].stok===58", timeout=15000)
+    q.wait_for_timeout(400)
+    assert [x["tot"] for x in penjualan(q)] == [100000] and q.locator("#kt-t").is_hidden()
 
 
 def test_jawaban_hilang_tetapi_sudah_tersimpan(buka_putus):
@@ -159,22 +158,47 @@ def test_jawaban_hilang_tetapi_sudah_tersimpan(buka_putus):
     isi_keranjang(q)
     putuskan(q, "kasir", sampai=True)
     q.click('[data-kbayar="Cash"]')
-    q.wait_for_selector("text=Rp 100.000 masuk, Cash", timeout=9000)
+    q.wait_for_function("window.__D['crm/data/catalog/hv'].stok===58", timeout=9000)
+    q.wait_for_timeout(6000)
     assert len(penjualan(q)) == 1 and dok(q, "crm/data/catalog/hv")["stok"] == 58
 
 
-def test_tidak_pasti_tersimpan_lalu_ditekan_lagi_tidak_dobel(buka_putus):
+def test_tidak_pasti_tersimpan_dicoba_lagi_tidak_dobel(buka_putus):
     q = buka_putus(dok=isi(), user=ADMIN, hash="#kasir")
     isi_keranjang(q)
     putuskan(q, "kasir", sampai=True, baca=False)
     q.click('[data-kbayar="Cash"]')
-    q.wait_for_selector("text=Barangnya masih ada di sini", timeout=9000)
+    q.wait_for_selector("#kt-t >> text=belum tersimpan", timeout=9000)
     putuskan(q, "")
-    q.wait_for_timeout(300)
-    q.click('[data-kbayar="Cash"]')
-    q.wait_for_selector("text=tidak dicatat dua kali", timeout=9000)
-    q.wait_for_timeout(300)
+    q.wait_for_function("window.__D['crm/data/catalog/hv'].stok===58", timeout=15000)
+    q.wait_for_timeout(5500)
     assert len(penjualan(q)) == 1 and dok(q, "crm/data/catalog/hv")["stok"] == 58
+
+
+def test_dua_pembeli_beruntun_tidak_menunggu(buka):
+    q = buka(dok=isi(), user=ADMIN, hash="#kasir")
+    q.evaluate("window.__K={'crm/kunci':{h:'lain',t:Date.now()+1500}}")
+    isi_keranjang(q, 2)
+    q.click('[data-kbayar="Cash"]')
+    assert "Rp 100.000 masuk" in q.inner_text("#toast") and q.locator("[data-kbayar]").count() == 0
+    isi_keranjang(q, 1)
+    q.click('[data-kbayar="QRIS"]')
+    q.wait_for_function("window.__D['crm/data/catalog/hv'].stok===57", timeout=9000)
+    assert [(x["tot"], x["m"]) for x in penjualan(q)] == [(100000, "Cash"), (50000, "QRIS")]
+
+
+def test_penjualan_tertunda_bertahan_setelah_muat_ulang_dan_bisa_dibatalkan(buka_putus):
+    q = buka_putus(dok=isi(), user=ADMIN, hash="#kasir")
+    isi_keranjang(q)
+    putuskan(q, "kasir")
+    q.click('[data-kbayar="Cash"]')
+    q.wait_for_selector("#kt-t >> text=belum tersimpan", timeout=9000)
+    assert "crm-kasir" in q.evaluate("Object.keys(localStorage)")
+    q.click("[data-ktb]")
+    q.wait_for_selector("text=dibatalkan", timeout=9000)
+    putuskan(q, "")
+    q.wait_for_timeout(5500)
+    assert penjualan(q) == [] and q.locator("#kt-t").is_hidden()
 
 
 def test_stok_yang_tertinggal_disusulkan_dengan_selisih(buka_putus):
@@ -275,6 +299,7 @@ def test_pembayaran_dan_koreksi_bernama(buka):
     q.fill("#amt", "1000000")
     q.check("#fpay [type=checkbox]")
     q.click("#fpay .act button")
+    tutup_pesan(q)
     q.wait_for_timeout(700)
     q.click('[data-inv="o1"]')
     assert "oleh Si bendahara" in q.inner_text("#dlg")

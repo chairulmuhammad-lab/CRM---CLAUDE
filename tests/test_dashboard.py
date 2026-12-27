@@ -30,7 +30,7 @@ def test_daftar_kerja_dan_kalender(buka):
     for lebar in (1366, 375):
         q = siapkan(buka, lebar=lebar)
         t = q.inner_text(".kj")
-        assert "Pesanan terlambat" in t and "Tagihan lewat 15 hari" in t and "Nama A <b>" in t
+        assert "Kerjakan pesanan Nama A <b>" in t and "Terlambat 1 hari" in t and "Kirim pesan ke Nama B <b>" in t
         assert q.evaluate("document.documentElement.scrollWidth") == lebar
         assert "Batas tagihan" in q.inner_text(".kar") and "sisa Rp 300.000" in q.inner_text(".kar")
         assert "Rp 200.000" in q.inner_text("#cv")

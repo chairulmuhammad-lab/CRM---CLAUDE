@@ -1262,3 +1262,37 @@ Jumlahnya belum lengkap sampai semua barang jelas. >> The total is not complete 
 Siapkan desain untuk {}. Belum punya? Kirim tulisan, logo, atau contohnya. Semua dikirim di chat WhatsApp setelah memesan. >> Prepare the design for {}. Do not have one? Send the text, logo, or an example. Send everything in the WhatsApp chat after you order.
 WhatsApp terbuka dengan rincian pesanan. Lampirkan foto bukti dan desain Anda di chat itu, lalu kirim. >> WhatsApp opens with your order details. Attach the payment proof and your design in that chat, then send.
 Pastikan foto bukti dan desainnya sudah ikut terkirim di chat. Pengerjaan dimulai setelah desain diterima. >> Make sure the payment proof and the design were sent in the chat. Work starts once the design is received.
+
+# Tugas saya dan Cashier di belakang layar
+Tidak ada yang tertunda. Semua sudah beres. >> Nothing is pending. All done.
+Tampilkan {} lagi >> Show {} more
+{} meminta akses >> {} asks for access
+Pilih perannya di menu Access >> Choose the role in the Access menu
+Cek pembayaran {} >> Check payment from {}
+{}, {}. Cocokkan dengan mutasi >> {}, {}. Match it with the bank statement
+Kembalikan uang {} >> Return money to {}
+Lebih {}, {} >> Excess {}, {}
+Tagih {} >> Collect from {}
+Sisa {}, umur {} hari >> {} left, {} days old
+Sisa {}, umur {} hari, sudah diserahkan >> {} left, {} days old, already handed over
+Tunggu desain {} >> Waiting for design from {}
+Serahkan pesanan {} >> Hand over {}'s order
+Kerjakan pesanan {} >> Work on {}'s order
+Kirim pesan ke {} >> Send a message to {}
+Bayar {} >> Pay {}
+Isi stok {} barang >> Restock {} items
+Ulangi Daily closing >> Redo Daily closing
+Ada transaksi tunai setelah hitungan terakhir >> There were cash transactions after the last count
+Hitung kas >> Count cash
+Kembalikan >> Return
+Cek >> Check
+Lihat >> View
+Penjualan belum tersimpan. Dicoba lagi sendiri setelah koneksi kembali, jangan dicatat ulang. >> The sale is not saved yet. It retries by itself once the connection returns, so do not record it again.
+{} penjualan belum tersimpan. >> {} sales not saved yet.
+Dicoba lagi sendiri setelah koneksi kembali. Jangan dicatat ulang. >> Retrying by itself once the connection returns. Do not record it again.
+{} masuk, {}. Sudah tersimpan >> {} received, {}. Saved
+Penjualan ini sudah tersimpan. Pakai Void di daftar penjualan. >> This sale is already saved. Use Void in the sales list.
+Penjualan yang belum tersimpan dibatalkan >> The unsaved sale was cancelled
+Paid. Pesanan pindah ke Print, konfirmasi ke pembeli disiapkan >> Paid. The order moved to Print, buyer confirmation prepared
+Desain {} diterima, pindah ke {} >> Design from {} received, moved to {}
+Pindah ke {} otomatis, desain dan pembayaran lengkap >> Moved to {} automatically, design and payment complete

@@ -194,3 +194,9 @@
     min-width: max-content;
   }
 }
+/* Di jendela pesan, langkah pertama adalah membuka WhatsApp */
+#dlg .bt.ut {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
