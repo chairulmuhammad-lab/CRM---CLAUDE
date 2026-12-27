@@ -305,7 +305,8 @@ async function taruh(mcp, bagian, t, title, mime, isi, ubah) {
         pageSize: 5,
       }),
     );
-  if ((ada.files || []).some((f) => f.title === title)) return;
+  const sama = (ada.files || []).find((f) => f.title === title);
+  if (sama) return sama.id;
   const f = dIsi(
     await mcp.callTool(DRIVE, "create_file", {
       title,
@@ -316,6 +317,7 @@ async function taruh(mcp, bagian, t, title, mime, isi, ubah) {
     }),
   );
   if (!f.id) throw { code: "kosong" };
+  return f.id;
 }
 const biner = (u) => {
     let s = "";
@@ -363,7 +365,7 @@ const giliranDrive = async (ttlMs) => {
   }
 };
 async function dataTerbaru() {
-  await segarkan(["orders", "kasir", "tutup", "gerak"]);
+  await segarkan(["orders", "kasir", "tutup", "gerak", "keluar"]);
   const c = await db.collection("crm").get(),
     d = c.docs.find((x) => x.id === "config");
   if (d) {
@@ -404,7 +406,13 @@ async function simpanDrive(L, diam) {
               ? simpanCadangan(mcp)
               : a === "batal"
                 ? simpanBatal(mcp, b)
-                : simpanInv(mcp, id));
+                : a === "nota"
+                  ? simpanNota(mcp, b)
+                  : a === "keluar"
+                    ? simpanKeluarDrive(mcp, b)
+                    : a === "bulan"
+                      ? simpanBulan(mcp, b)
+                      : simpanInv(mcp, id));
       n++;
     }
     if (!cfg().arsip) save([["config", "", { ...clone(cfg()), arsip: true }]], "");

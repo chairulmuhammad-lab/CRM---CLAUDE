@@ -138,7 +138,7 @@ const gerakRiwayat = () => {
     L.slice(0, 12)
       .map(
         (x) =>
-          `<div class="bb"><span>${esc(x.n)}<small> ${tgl(x.t)}${x.tanpaJam ? "" : `, ${jam(x.t)}`}. ${esc([x.j, x.r, x.c].filter(Boolean).join(", "))}${x.o ? `. Oleh ${esc(x.o)}` : ""}</small></span><span class="num">${x.q > 0 ? "+" : "−"}${nf(Math.abs(x.q))} ${esc(x.u)}${x.s == null ? "" : `<small> sisa ${nf(x.s)}</small>`}</span></div>`,
+          `<div class="bb${x.x ? " vd" : ""}"><span>${esc(x.n)}<small> ${tgl(x.t)}${x.tanpaJam ? "" : `, ${jam(x.t)}`}. ${esc([x.x ? "Salah catat, tidak dihitung" : x.j, x.r, x.c].filter(Boolean).join(", "))}${x.o ? `. Oleh ${esc(x.o)}` : ""}</small></span><span class="num">${x.q > 0 ? "+" : "−"}${nf(Math.abs(x.q))} ${esc(x.u)}${x.s == null ? "" : `<small> sisa ${nf(x.s)}</small>`}</span></div>`,
       )
       .join("") || '<p class="ksg">Belum ada barang keluar atau masuk.</p>'
   }</section>`;

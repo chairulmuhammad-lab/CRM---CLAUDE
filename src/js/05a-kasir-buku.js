@@ -141,7 +141,11 @@ V.keluar = () => {
     L = (S.keluar[b]?.s || []).slice().sort((a, x) => x.t - a.t),
     sah = L.filter((x) => !x.batal);
   return (
-    top("Expenses", "Catat setiap uang keluar. Belanja barang sekaligus menambah stok.") +
+    top(
+      "Expenses",
+      "Catat setiap uang keluar. Belanja barang sekaligus menambah stok.",
+      pemilik && L.length ? `<button class="o" data-kelsimpan="${b}">Simpan ke Drive</button>` : "",
+    ) +
     `<section><h2>New expense</h2><form id="fkel" style="margin-top:16px"><div class="f f3"><label>Amount (Rp)<input id="ke-n" type="number" inputmode="numeric" min="1" required></label><label>Category<select id="ke-k">${opt(
       BEBAN.map((x) => [x, x]),
       "",
@@ -157,18 +161,18 @@ V.keluar = () => {
           .map((k) => ["catalog/" + k.id, `${k.n} (${k.u || "buah"})`]),
       ],
       "",
-    )}</select></label><label data-beli>Jumlah masuk stok<input id="ke-q" type="number" inputmode="numeric" min="0"></label><label class="w">Note<input id="ke-c" maxlength="160" placeholder="Misalnya: listrik Desember"></label></div><div class="act" style="margin-top:14px"><button>Simpan expense</button></div></form></section>
+    )}</select></label><label data-beli>Jumlah masuk stok<input id="ke-q" type="number" inputmode="numeric" min="0"></label><label class="w">Note<input id="ke-c" maxlength="160" placeholder="Misalnya: listrik Desember"></label><label class="w">Foto nota (boleh kosong)<input id="ke-f" type="file" accept="image/*"></label></div><div class="act" style="margin-top:14px"><button>Simpan expense</button></div></form></section>
  <section><h2>This month <small>${sah.length} catatan, ${rp(sah.reduce((a, x) => a + x.n, 0))}</small></h2>${
    L.map(
      (x) =>
-       `<div class="wq rw${x.batal ? " vd" : ""}"><span><strong>${esc(x.k)}</strong><small>${tgl(x.t)}, ${esc(x.m)}${x.ct ? `, ${esc(x.ct)}` : ""}${x.st ? `, stok +${nf(x.st[2])} ${esc(x.st[3])}` : ""}</small></span><span class="num">${x.batal ? "Void" : rp(x.n)}</span><span class="ta">${x.batal ? "" : `<button class="o" data-evoid="${esc(x.id)}" data-b="${b}">Void</button>`}</span></div>`,
+       `<div class="wq rw${x.batal ? " vd" : ""}"><span><strong>${esc(x.k)}</strong><small>${tgl(x.t)}, ${esc(x.m)}${x.ct ? `, ${esc(x.ct)}` : ""}${x.st ? `, stok +${nf(x.st[2])} ${esc(x.st[3])}` : ""}</small></span><span class="num">${x.batal ? "Void" : rp(x.n)}</span><span class="ta">${x.ft ? tombolNota(x) : ""}${x.batal ? "" : `<button class="o" data-evoid="${esc(x.id)}" data-b="${b}">Void</button>`}</span></div>`,
    ).join("") || '<p style="padding:14px 0">Belum ada uang keluar bulan ini.</p>'
  }</section>`
   );
 };
 const beliTampil = () =>
   document.querySelectorAll("[data-beli]").forEach((e) => (e.hidden = $("#ke-k").value !== "Stock purchase"));
-function simpanKeluar() {
+function simpanKeluar(foto) {
   const [y, m, h] = $("#ke-t").value.split("-").map(Number),
     t = new Date(y, m - 1, h, 12).getTime(),
     n = Math.round(+$("#ke-n").value),
@@ -178,7 +182,15 @@ function simpanKeluar() {
   if (!(n > 0) || !(t > 0)) return;
   const b = hariIsi(t).slice(0, 7),
     d = clone(S.keluar[b] || { s: [] }),
-    x = { id: uid(), t, k, n, m: $("#ke-m").value, ct: $("#ke-c").value.trim() },
+    x = {
+      id: uid(),
+      t,
+      k,
+      n,
+      m: $("#ke-m").value,
+      ct: $("#ke-c").value.trim(),
+      ...(foto ? { ft: { id: foto } } : {}),
+    },
     w = [];
   if (kol && q > 0 && S[kol]?.[id]) {
     const o = clone(S[kol][id]),
@@ -443,7 +455,7 @@ V.buku = () => {
     top(
       "Bookkeeping",
       "Dihitung sendiri dari Cashier, Orders, dan Expenses.",
-      `<button data-kbos>Kirim ke PCL</button><button class="o" data-bunduh>Unduh untuk Excel</button>`,
+      `<button data-kbos>Kirim ke PCL</button><button class="o" data-bunduh>Unduh untuk Excel</button>${pemilik && BK.j === "month" && r.L.length ? `<button class="o" data-bulsimpan="${hariIsi(r.a).slice(0, 7)}">Simpan ke Drive</button>` : ""}`,
     ) +
     `<div class="bkh"><div class="tabs">${Object.entries(JANGKA)
       .map(([k, n]) => `<button data-bj="${k}" aria-pressed="${BK.j === k}">${n}</button>`)
@@ -606,5 +618,5 @@ document.addEventListener("submit", (e) => {
     dlg.close();
     kstruk();
   }
-  if (e.target.id === "fkel") aman(simpanKeluar, e.submitter, ["catalog", "papers", "keluar", "orders"]);
+  if (e.target.id === "fkel") kirimKeluar(e.submitter, ["catalog", "papers", "keluar", "orders"]);
 });

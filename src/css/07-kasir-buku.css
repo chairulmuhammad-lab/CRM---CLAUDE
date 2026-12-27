@@ -397,3 +397,18 @@
     display: contents;
   }
 }
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--bar);
+  border-radius: 6px;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+#ke-f {
+  padding: 9px 10px;
+}

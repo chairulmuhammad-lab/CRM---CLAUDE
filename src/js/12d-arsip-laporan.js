@@ -252,11 +252,10 @@ function hariArsip() {
   }
   return L;
 }
-function laporanPdf(h) {
-  const r = rekap("day", tHari(h)),
-    { P, T, garis, muat, selesai } = kertasPdf("Daily report", r.nama),
-    s = tutupStatus(h),
-    batal = daftarBatal(r.a, r.b),
+/* Kepala, baris, dan bagian yang sama untuk laporan harian dan bulanan */
+function alatLaporan(judul, r) {
+  const K = kertasPdf(judul, r.nama),
+    { P, T, garis, muat } = K,
     m = (n) => (n < 0 ? "-" : "") + rp(Math.abs(n)),
     baris = (a, b, { t = 0, w = 370 } = {}) => {
       const L = barisPdf(a, 10, t, w);
@@ -286,6 +285,15 @@ function laporanPdf(h) {
     T(KI + k * 170, P.y + 22, m(n), 17, { b: 1 });
   });
   P.y += 44;
+  return { ...K, m, baris, bagian };
+}
+const kakiLaporan = () =>
+  `Dibuat dari CRM ${new Date().toLocaleString("id-ID", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}. Net cash bukan laba.`;
+function laporanPdf(h) {
+  const r = rekap("day", tHari(h)),
+    { m, baris, bagian, selesai } = alatLaporan("Daily report", r),
+    s = tutupStatus(h),
+    batal = daftarBatal(r.a, r.b);
   bagian("Daily closing");
   if (!s.x) baris("Belum closing. Uang di laci tidak dihitung hari ini.");
   else {
@@ -328,10 +336,7 @@ function laporanPdf(h) {
   bagian("Orders");
   baris("Pesanan baru", `${r.pes}, senilai ${rp(r.npes)}`);
   baris("Tagihan belum lunas saat laporan dibuat", rp(r.piutang));
-  return selesai(
-    `Daily report ${h}`,
-    `Dibuat dari CRM ${new Date().toLocaleString("id-ID", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}. Net cash bukan laba.`,
-  );
+  return selesai(`Daily report ${h}`, kakiLaporan());
 }
 async function simpanLaporan(mcp, h) {
   const { v } = sidikHari(h),
@@ -438,6 +443,7 @@ const hitungTerakhir = () => {
 function gerakStok(a) {
   const m = {};
   for (const x of semuaGerak(a)) {
+    if (x.x) continue;
     const g = (m[x.k] = m[x.k] || { keluar: 0, masuk: 0, sesuai: 0, akhir: x });
     if (/^(Pesanan|Cashier)/.test(x.j) || (x.j === "Diurungkan" && x.q > 0)) g.keluar -= x.q;
     else if (/^(Stock count|Diubah langsung)$/.test(x.j)) g.sesuai += x.q;
@@ -542,13 +548,13 @@ function stokXlsx() {
           x.t,
           jm(x),
           x.n,
-          x.j,
-          x.q > 0 ? x.q : "",
-          x.q < 0 ? -x.q : "",
-          x.s,
+          x.x ? `Salah catat: ${x.j}` : x.j,
+          !x.x && x.q > 0 ? x.q : "",
+          !x.x && x.q < 0 ? -x.q : "",
+          x.x ? "" : x.s,
           x.u,
           x.r,
-          x.c,
+          x.x ? `Tertulis ${nf(x.q)} ${x.u}, tidak dihitung` : x.c,
           x.o || "Tidak tercatat",
         ]),
       ],
@@ -606,5 +612,8 @@ const tugasDrive = () => [
   ...hariArsip().map((h) => "laporan:" + h),
   ...(cfg().arsipStok?.v !== sidikStok() && papers().length ? ["stok:"] : []),
   ...bulanArsip().map((m) => "batal:" + m),
+  ...perluNota().map((x) => `nota:${x.b}/${x.id}`),
+  ...bulanKeluar().map((m) => "keluar:" + m),
+  ...bulanLaporan().map((m) => "bulan:" + m),
   ...(Date.now() - (cfg().cadangan || 0) > 6.5 * 864e5 ? ["cadangan:"] : []),
 ];
