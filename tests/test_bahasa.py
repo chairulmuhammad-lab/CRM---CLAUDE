@@ -22,7 +22,7 @@ def test_toko_berganti_diingat_dan_kembali(buka):
     pilih(q, "en")
     assert "Shop now" in q.inner_text("#toko") and "Belanja sekarang" not in q.inner_text("#toko")
     assert q.get_attribute("html", "lang") == "en"
-    assert q.get_attribute("[data-bhs=en]", "aria-pressed") == "true"
+    assert q.get_attribute(".bhv >> visible=true", "aria-checked") == "true"
     q.reload()
     q.wait_for_timeout(400)
     assert "Shop now" in q.inner_text("#toko")

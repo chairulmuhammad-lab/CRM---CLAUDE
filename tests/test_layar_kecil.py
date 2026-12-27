@@ -7,7 +7,7 @@ def test_menu_hp_lima_tombol_dan_sisanya_di_lainnya(buka):
     terlihat = lambda: q.evaluate("[...document.querySelectorAll('#nav a,#nav button')].filter(e=>e.checkVisibility()).length")
     assert terlihat() == 5
     q.click("[data-lain]")
-    assert terlihat() == 20
+    assert terlihat() == 19
     q.click('#nav a[href="#stok"]')
     q.wait_for_timeout(200)
     assert terlihat() == 5

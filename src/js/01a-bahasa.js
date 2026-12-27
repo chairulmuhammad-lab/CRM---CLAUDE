@@ -119,20 +119,23 @@ const intip = new MutationObserver((L) => {
 });
 function gambarBahasa() {
   document.documentElement.lang = BHS === "en" ? "en" : "id";
-  document
-    .querySelectorAll("[data-bhs]")
-    .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.bhs === BHS)));
+  document.querySelectorAll("[data-bhs]").forEach((b) => {
+    const [k, n] = bahasaLain();
+    b.dataset.bhs = k;
+    b.lang = k === "en" ? "en" : "id";
+    b.title = n;
+    b.setAttribute("aria-label", n);
+    b.setAttribute("aria-checked", String(BHS === "en"));
+  });
 }
-const pilihBahasa = () =>
-  `<span class="bh" role="group" aria-label="Bahasa" data-asli>${[
-    ["in", "IN", "Bahasa Indonesia"],
-    ["en", "EN", "English"],
-  ]
-    .map(
-      ([k, t, n]) =>
-        `<button type="button" data-bhs="${k}" lang="${k === "in" ? "id" : "en"}" aria-label="${n}" title="${n}" aria-pressed="${BHS === k}">${t}</button>`,
-    )
-    .join("")}</span>`;
+/* Satu sakelar tegak: bulatan di atas berarti IN, di bawah berarti EN. Sekali ketuk pindah ke bahasa lainnya */
+const bahasaLain = () => (BHS === "en" ? ["in", "Ganti ke Bahasa Indonesia"] : ["en", "Switch to English"]),
+  hurufN = (x, y, w) =>
+    `M${x} ${y}h6L${x + w - 6} ${y + 12.5}V${y}h6v19h-6L${x + 6} ${y + 6.5}V${y + 19}h-6z`,
+  pilihBahasa = () => {
+    const [k, n] = bahasaLain();
+    return `<button type="button" class="bhv" role="switch" aria-checked="${BHS === "en"}" data-bhs="${k}" lang="${k === "en" ? "en" : "id"}" aria-label="${n}" title="${n}" data-asli><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="21" height="40" rx="10.5"/><circle cx="10.5" cy="10.5" r="8"/><path class="b1" d="M24 0h6v19h-6z${hurufN(32, 0, 28)}"/><path class="b2" d="M24 21h15v5h-9v2.200h8v4.600h-8V35h9v5H24z${hurufN(41, 21, 19)}"/></svg></button>`;
+  };
 function setBahasa(k) {
   BHS = k;
   try {

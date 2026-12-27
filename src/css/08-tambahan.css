@@ -5,46 +5,42 @@
   padding: 10px 14px 10px 6px;
   white-space: nowrap;
 }
-/* Pilihan bahasa: satu bidang aktif yang bergeser di antara IN dan EN */
-#toko .bh,
-#app .bh {
-  position: relative;
-  isolation: isolate;
+/* Pilihan bahasa: sakelar tegak dengan IN di atas dan EN di bawah. Yang aktif hitam penuh */
+#toko .bhv,
+#app nav .bhv {
   display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
+  place-items: center;
+  flex: none;
+  min-height: 44px;
+  height: 44px;
+  width: auto;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
 }
-#toko .bh::before,
-#app .bh::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 3px auto 3px 3px;
-  width: calc(50% - 3px);
-  border-radius: 6px;
-  background: light-dark(#000, #555);
+.bhv svg {
+  display: block;
+  width: 54px;
+  height: 36px;
+  fill: currentColor;
+}
+.bhv circle {
+  fill: var(--card);
   transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
 }
-#toko .bh:has([data-bhs="en"][aria-pressed="true"])::before,
-#app .bh:has([data-bhs="en"][aria-pressed="true"])::before {
-  transform: translateX(100%);
+.bhv path {
+  transition: fill 0.2s ease-out;
 }
-#toko .bh button,
-#app .bh button {
-  min-width: 40px;
-  transition: color 0.2s ease-out;
+.bhv[aria-checked="true"] circle {
+  transform: translateY(19px);
 }
-#toko .bh button[aria-pressed="true"],
-#app .bh button[aria-pressed="true"] {
-  background: none;
+.bhv[aria-checked="false"] .b2,
+.bhv[aria-checked="true"] .b1 {
+  fill: light-dark(#8c8c8c, #858585);
 }
-@media (hover: hover) {
-  #toko .bh button[aria-pressed="false"]:hover,
-  #app .bh button[aria-pressed="false"]:hover {
-    color: var(--ink);
-  }
-}
-:root[data-ganti="bahasa"] .bh {
+:root[data-ganti="bahasa"] .bhv {
   view-transition-name: pilih-bahasa;
 }
 :root[data-ganti="bahasa"]::view-transition-old(root),
@@ -142,9 +138,6 @@ input[data-dl] {
   #toko.isi #tk-nama {
     font-size: var(--f1);
     letter-spacing: -0.02em;
-  }
-  #toko.isi .bh button {
-    min-width: 34px;
   }
   #toko.isi .kb {
     padding-inline: 10px;

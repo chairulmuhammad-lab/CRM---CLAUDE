@@ -373,10 +373,6 @@
   #app nav .bw a {
     flex: 1 0 100%;
   }
-  #app nav .bw .bh {
-    margin: 0;
-    align-self: center;
-  }
   #app nav .bw [data-mode] {
     flex: 1;
     min-width: 0;

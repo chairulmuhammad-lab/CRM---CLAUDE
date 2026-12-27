@@ -193,9 +193,7 @@
   #app nav .bw {
     gap: 8px;
     padding: 10px 0 0;
-  }
-  #app nav .bw .bh {
-    flex: 1;
+    justify-content: space-between;
   }
   #app nav .bw [data-mode] {
     flex: none;
@@ -298,7 +296,10 @@
     flex: 0 0 100%;
     height: 4px;
   }
-  #app nav.luas .bh,
+  #app nav .bhv {
+    display: none;
+  }
+  #app nav.luas .bhv,
   #app nav.luas [data-mode] {
     order: 2;
     flex: 0 0 calc(50% - 8px);
@@ -307,8 +308,9 @@
     margin: 0 4px 4px;
     border-radius: 8px;
   }
-  #app nav.luas .bh {
+  #app nav.luas .bhv {
     display: inline-grid;
+    background: var(--field);
   }
   #app nav.luas [data-mode] {
     flex-direction: row;
@@ -351,4 +353,25 @@
 }
 #app nav [aria-checked="false"] .knop path {
   fill: currentColor;
+}
+/* Panel menu selalu kebalikan halaman: gelap saat siang, putih saat malam */
+#app aside {
+  color-scheme: dark;
+  background: var(--card);
+  color: var(--ink);
+}
+:root[data-mode="dark"] #app aside {
+  color-scheme: light;
+}
+/* Menu aktif di panel gelap memakai bidang putih supaya beda jelas dari menu yang disentuh kursor */
+:root:not([data-mode="dark"]) #app nav a[aria-current],
+:root:not([data-mode="dark"]) #app nav [data-lain].kini {
+  background: #f5f5f5;
+  color: #000;
+}
+@media (min-width: 761px) {
+  :root:not([data-mode="dark"]) #app nav [data-lain].kini {
+    background: none;
+    color: inherit;
+  }
 }
