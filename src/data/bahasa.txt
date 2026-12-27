@@ -986,3 +986,50 @@ Stok menjadi {} >> Stock becomes {}
 {} bertambah {}. Dipakai untuk melengkapi {} >> {} increased by {}. Used to complete {}
 {} bertambah {} >> {} increased by {}
 Batas {} disimpan >> Limit for {} saved
+# Dashboard
+Cek pembayaran masuk >> Check incoming payments
+Kembalikan kelebihan bayar >> Refund overpayments
+Pesanan terlambat >> Late orders
+Target hari ini dan besok >> Due today and tomorrow
+Tagihan lewat 30 hari >> Invoices past 30 days
+Tagihan lewat 15 hari >> Invoices past 15 days
+Stok perlu diisi >> Stock to refill
+Pesan siap dikirim >> Messages ready to send
+Tekan Kirim di menu WhatsApp >> Press Send in the WhatsApp menu
+Daily closing perlu diulang >> Daily closing needs to be redone
+Daily closing belum dilakukan >> Daily closing not done yet
+Hitung uang di laci setelah toko tutup >> Count the cash drawer after the shop closes
+Tidak ada yang tertunda hari ini. >> Nothing is pending today.
+Semua stok di atas batas minimum. >> All stock is above the minimum.
+Bulan ini >> This month
+Bulan sebelumnya >> Previous month
+Bulan berikutnya >> Next month
+Sen >> Mon
+Sel >> Tue
+Rab >> Wed
+Kam >> Thu
+Jum >> Fri
+Sab >> Sat
+Min >> Sun
+tagihan >> invoices
+target >> due
+Target pesanan >> Order due
+Batas tagihan >> Invoice deadline
+Hari ke-{}, sisa {} >> Day {}, {} left
+{}. {}, terlambat {} hari >> {}. {}, {} days late
+Uang >> Cash
+Buka laporan hari ini >> Open this day's report
+Tidak ada target, tagihan, atau transaksi. >> No due orders, invoices, or transactions.
+Belum ada uang masuk atau keluar di bulan ini. >> No cash in or out this month.
+cash in bulan ini >> cash in this month
+Dibanding bulan lalu >> Compared with last month
+Belum ada catatan bulan lalu >> No records for last month
+Tanggal 1 sampai {}, bulan lalu {} >> Day 1 to {}, last month {}
+Rata-rata penerimaan >> Average receipt
+Hari paling ramai >> Busiest day
+Pelanggan kembali >> Returning customers
+Dari {} pelanggan sejak awal >> Out of {} customers since the start
+Stok paling cepat habis >> Stock running out first
+±{} hari >> ±{} days
+{}, dari pemakaian {} hari terakhir >> {}, based on the last {} days
+Belum ada barang terjual di bulan ini. >> Nothing sold this month.

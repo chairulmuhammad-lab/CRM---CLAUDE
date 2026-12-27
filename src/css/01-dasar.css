@@ -379,41 +379,6 @@ svg.i {
   min-height: 44px;
   padding: 0 16px;
 }
-.cash {
-  display: flex;
-  align-items: end;
-  gap: 10px;
-  height: 170px;
-  margin-top: 22px;
-}
-.cash button {
-  all: unset;
-  flex: 1;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--mut);
-  cursor: default;
-}
-.cash button:focus-visible {
-  outline: 3px solid var(--bar);
-  outline-offset: 2px;
-}
-.cash i {
-  width: min(100%, 34px);
-  background: var(--bar);
-  border-radius: 4px 4px 0 0;
-  opacity: 0.55;
-}
-.cash .now i,
-.cash button:hover i,
-.cash button:focus i {
-  opacity: 1;
-}
 .flow {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -657,9 +622,6 @@ td.a button {
   }
   .stacks {
     grid-template-columns: 1fr 1fr;
-  }
-  .cash {
-    gap: 5px;
   }
   .kan {
     grid-template-columns: repeat(4, 78vw);

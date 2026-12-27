@@ -1,0 +1,277 @@
+/* Dashboard: daftar kerja, kalender, dan grafik uang harian */
+#app .kj a {
+  grid-template-columns: 34px minmax(0, 1fr);
+}
+.kj b {
+  display: grid;
+  place-content: center;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--field);
+  font-weight: 600;
+}
+.kj b.gw {
+  background: var(--y);
+  color: #000;
+}
+.kj small {
+  color: var(--mut);
+  overflow-wrap: anywhere;
+}
+#app .kal {
+  margin-block: 44px;
+}
+#app main > .dua + .dua,
+.dua > div > section + section {
+  margin-top: 44px;
+}
+.kah {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+#app .kah h2 {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.kah > div {
+  display: flex;
+  gap: 8px;
+}
+.kah button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.kad {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 24px 40px;
+  align-items: start;
+  margin-top: 14px;
+}
+.ka7,
+.kag {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+}
+.ka7 span {
+  padding: 0 8px 8px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.kag {
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.ks0 {
+  background: var(--bg);
+}
+#app .kag button {
+  all: unset;
+  box-sizing: border-box;
+  background: var(--card);
+  color: var(--ink);
+  min-height: 84px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  cursor: pointer;
+}
+#app .kag b {
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 24px;
+  height: 24px;
+  display: grid;
+  place-content: center;
+  margin-left: -4px;
+  border-radius: 12px;
+}
+#app .kag [aria-current] b {
+  background: var(--btn);
+  color: var(--btni);
+}
+#app .kag button:hover {
+  background: var(--field);
+}
+#app .kag [aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--bar);
+}
+#app .kag button:focus-visible,
+#app .uh button:focus-visible {
+  outline: 3px solid var(--bar);
+  outline-offset: -3px;
+}
+.kal i {
+  font-style: normal;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.kal .kt,
+.kal .ktg {
+  padding: 0 6px;
+  border-radius: 4px;
+}
+.kal .kt {
+  background: var(--y);
+  color: #000;
+}
+.kal .kt.tl {
+  background: var(--badbg);
+  color: var(--bad);
+}
+.kal .ktg {
+  box-shadow: inset 0 0 0 1px var(--mut);
+}
+.kal .ku {
+  color: var(--mut);
+}
+#app .kak {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--mut);
+}
+.kak span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.kak .ci,
+.kak .co {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.kar h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.kar h4 {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mut);
+  margin: 16px 0 0;
+}
+.kar .bb strong,
+.kar .bb strong + small,
+.an small {
+  display: block;
+}
+.kab {
+  margin-top: 14px;
+}
+.kak .ci,
+.uh .ci {
+  background: var(--bar);
+}
+.kak .co,
+.uh .co {
+  background: #8c8c8c;
+}
+#app #cv {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 12px 0 0;
+}
+#cv small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--mut);
+}
+.uh {
+  position: relative;
+  display: flex;
+  height: 190px;
+  margin: 14px 0 44px;
+}
+.uh::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 var(--nol);
+  border-top: 1px solid var(--mut);
+  pointer-events: none;
+}
+#app .uh button {
+  all: unset;
+  position: relative;
+  flex: 1;
+  height: 100%;
+  cursor: pointer;
+}
+#app .uh button:hover {
+  background: var(--field);
+}
+.uh i {
+  position: absolute;
+  inset-inline: 1px;
+  max-width: 22px;
+  margin: auto;
+}
+.uh .ci {
+  bottom: var(--nol);
+  border-radius: 4px 4px 0 0;
+}
+.uh .co {
+  top: calc(100% - var(--nol));
+  border-radius: 0 0 4px 4px;
+}
+.uh span {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  translate: -50%;
+  font-size: 12px;
+  color: var(--mut);
+}
+.tl5 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  padding: 12px 0;
+}
+.tl5 small {
+  color: var(--mut);
+}
+.tl5 i {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 0 4px 4px 0;
+  background: var(--bar);
+}
+@media (max-width: 1000px) {
+  .kad {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .ka7 span {
+    padding: 0 0 6px;
+    text-align: center;
+  }
+  #app .kag button {
+    min-height: 62px;
+    padding: 4px 2px;
+    align-items: center;
+    gap: 2px;
+  }
+  #app .kag b {
+    margin: 0;
+  }
+  .kag i span,
+  .kag .ku,
+  .kak span:has(.ku) {
+    display: none;
+  }
+}

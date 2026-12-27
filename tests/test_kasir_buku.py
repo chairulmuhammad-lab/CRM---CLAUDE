@@ -197,4 +197,4 @@ def test_dashboard_mingguan_menghitung_kasir_dan_void_menyebut_catatan(buka):
     assert "1 rim Kertas HVS A4, Rp 72.000" in q.inner_text("#dlg")
     q.click("#dlg [data-x]")
     ke(q, "ringkasan")
-    assert q.evaluate("jt(144000)") in q.inner_text("#cv") if q.evaluate("typeof jt") != "undefined" else "0,14" in q.inner_text("#cv") or "144" in q.inner_text("#cv")
+    assert "Rp 144.000" in q.inner_text("#cv")

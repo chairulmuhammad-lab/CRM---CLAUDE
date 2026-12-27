@@ -82,12 +82,6 @@ const V = {
         ["Hari 30 ke atas", (i) => age(i) >= 30],
       ].map(([n, f]) => [n, o.filter(f).reduce((a, i) => a + left(i), 0)]),
       mx = Math.max(1, ...B.map((b) => b[1]));
-    const pays = all.flatMap((i) => i.pays || []),
-      masuk = arus(0, Infinity).filter((p) => p.n > 0),
-      wk = [7, 6, 5, 4, 3, 2, 1, 0].map((k) =>
-        masuk.filter((p) => Math.floor(gap(p.t) / 7) === k).reduce((a, p) => a + p.n, 0),
-      ),
-      wm = Math.max(1, ...wk);
     const F4 = [
       [
         rp(ltot),
@@ -120,17 +114,13 @@ const V = {
         `<button data-go="kasir">Buka Cashier</button><button class="o" data-pesan>Catat pesanan WhatsApp</button>`,
       ) +
       `<div class="ang">${F4.map(([n, t, k, go, c]) => `<a href="#${go}"><span>${t}</span><b class="num ${c}">${n}</b><small>${k}</small></a>`).join("")}</div>${lebih ? `<p class="cat">Kelebihan bayar ${rp(lebih)} harus dikembalikan. <a href="#tagihan">Buka Invoices</a></p>` : ""}
- ${stokKartu()}
+ <div class="dua">${kerjaKartu()}${stokKartu() || '<section><h2>Low stock</h2><p class="ksg">Semua stok di atas batas minimum.</p></section>'}</div>
+ ${kalender()}
+ ${bulanKartu()}
  <div class="dua"><section><h2>WhatsApp queue${Q.length > 5 ? ` <a href="#wa">Lihat semua ${Q.length}</a>` : ""}</h2><div class="due wl">${Q.slice(0, 5).map(barisWA).join("") || "<p>Semua pesan sudah terkirim.</p>"}</div></section>
- <section><h2>Receivables aging</h2><div class="age">${B.map((b, k) => `<div class="${k > 1 ? "r" : ""}"><span>${b[0]}</span><i style="width:${(b[1] / mx) * 100}%"></i><span class="num">${rp(b[1])}</span></div>`).join("")}</div>
- <h2 class="h2b">Weekly cash in</h2><p id="cv" class="num" aria-live="polite">${jt(wk[7])} <small>7 hari terakhir</small></p><div class="cash">${wk
-   .map((n, k) => {
-     const t = k == 7 ? "7 hari terakhir" : 7 - k + " minggu sebelumnya";
-     return `<button class="${k == 7 ? "now" : ""}" data-c="${jt(n)}" data-k="${t}" aria-label="${t}: ${jt(n)}"><i style="height:${(n / wm) * 80}%"></i>${k == 7 ? "Kini" : "−" + (7 - k)}</button>`;
-   })
-   .join("")}</div></section></div>
+ <section><h2>Receivables aging</h2><div class="age">${B.map((b, k) => `<div class="${k > 1 ? "r" : ""}"><span>${b[0]}</span><i style="width:${(b[1] / mx) * 100}%"></i><span class="num">${rp(b[1])}</span></div>`).join("")}</div></section></div>
  <section class="alur"><h2>Jobs by stage</h2><div class="flow">${TAHAP.map((t, k) => `<a href="#pesanan"><span>${t}</span><b>${jobs.filter((j) => j.st === k).length}</b></a>`).join("")}</div></section>
- <div class="dua">${siap ? siap + gudang : gudang}</div>`
+ ${siap}`
     );
   },
   pesanan() {

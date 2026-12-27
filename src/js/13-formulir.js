@@ -561,9 +561,3 @@ document.addEventListener("change", (e) => {
     );
   }
 });
-const tip = (e) => {
-  const b = e.target.closest?.(".cash button");
-  if (b) $("#cv").innerHTML = `${b.dataset.c} <small>${b.dataset.k}</small>`;
-};
-document.addEventListener("pointerover", tip);
-document.addEventListener("focusin", tip);
