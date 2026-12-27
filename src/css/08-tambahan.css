@@ -527,14 +527,14 @@ input[data-dl] {
   padding: 0 12px;
   font-size: var(--f0);
 }
-.kh {
+label.kh {
   display: flex;
   align-items: center;
   gap: 10px;
   width: auto;
 }
-.kh input,
-.kh select {
+label.kh input,
+label.kh select {
   width: auto;
   margin: 0;
 }

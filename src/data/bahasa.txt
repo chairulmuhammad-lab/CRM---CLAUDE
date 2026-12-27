@@ -1296,3 +1296,4 @@ Penjualan yang belum tersimpan dibatalkan >> The unsaved sale was cancelled
 Paid. Pesanan pindah ke Print, konfirmasi ke pembeli disiapkan >> Paid. The order moved to Print, buyer confirmation prepared
 Desain {} diterima, pindah ke {} >> Design from {} received, moved to {}
 Pindah ke {} otomatis, desain dan pembayaran lengkap >> Moved to {} automatically, design and payment complete
+Termasuk kode unik {} >> Includes unique code {}

@@ -1,0 +1,18 @@
+/* Saat checkout, WA dan Tanya diganti tautan di bawah tombol lanjut supaya tidak menutupinya */
+#toko.tkc .dok,
+#toko:has(#tk-hub:empty) .tw {
+  display: none;
+}
+#toko .ku {
+  display: block;
+}
+#toko .tw {
+  display: block;
+  min-height: 44px;
+  margin: 4px auto 0;
+}
+/* Tombol siang malam di kepala toko tidak terjepit saat lebar layar pas-pasan */
+#toko #tk-mode,
+#toko #tk-bhs {
+  flex: none;
+}

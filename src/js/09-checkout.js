@@ -308,7 +308,8 @@ function csum() {
   document
     .querySelectorAll("#co-item [data-jml]")
     .forEach((e) => (e.textContent = rp(tp(e.dataset.jml).price * (TQ[e.dataset.jml] || 0))));
-  $("#co-tot").textContent = `${L.length} produk, ${rp(h.t)}`;
+  $("#co-tot").innerHTML =
+    `<span>${L.length} produk, ${rp(h.t)}</span>${h.k ? `<span class="ku">Termasuk kode unik ${rp(h.k)}</span>` : ""}`;
   $("#co-sum").innerHTML =
     `<p><span>Subtotal</span><span class="num">${rp(h.s)}</span></p>${h.ppn ? `<p><span>PPN ${esc(T.ppn)}%</span><span class="num">${rp(h.ppn)}</span></p>` : ""}<p><span>Ongkir${h.r.via && TP.kr !== "ambil" ? " " + esc(h.r.via) : ""}</span><span class="num">${h.r.ok ? (h.r.o ? rp(h.r.o) : "Gratis") : "Belum pasti"}</span></p><p><span>Kode unik</span><span class="num">${rp(h.k)}</span></p><p class="jm"><span>${h.r.ok ? "Total bayar" : "Sementara"}</span><span class="num">${rp(h.t)}</span></p>`;
   const kosong = !T.norek && !T.qris;
