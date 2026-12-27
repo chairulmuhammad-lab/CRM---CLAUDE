@@ -7,8 +7,10 @@ try {
   if (m === "dark" || m === "light") AKAR.dataset.mode = m;
 } catch {}
 const iMode = () =>
-    `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${gelap() ? "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400" : "M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"}"/></svg>`,
-  tMode = () => (gelap() ? "Light mode" : "Dark mode");
+  `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${gelap() ? "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400" : "M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"}"/></svg>`;
+/* Sakelar geser: bulatannya di kiri saat terang, bergeser ke kanan saat gelap */
+const isiMode = () =>
+  `<span class="sakl"><span class="knop">${iMode()}</span></span><span class="md">Dark mode</span>`;
 function gambarMode() {
   const t = $("#tk-mode");
   t.innerHTML = iMode();
@@ -16,7 +18,10 @@ function gambarMode() {
   t.setAttribute("aria-label", mt);
   t.title = mt;
   const c = $("#nav [data-mode]");
-  if (c) c.innerHTML = iMode() + tMode();
+  if (c) {
+    c.setAttribute("aria-checked", String(gelap()));
+    c.querySelector(".knop").innerHTML = iMode();
+  }
 }
 mqG.addEventListener("change", gambarMode);
 new MutationObserver(gambarMode).observe(AKAR, {
@@ -71,7 +76,15 @@ function bukaTanya(q = "") {
 }
 /* Di HP menu bawah berisi empat langkah transaksi. Sisanya dibuka lewat More */
 const UTAMA = ["kasir", "wa", "tagihan", "pesanan"];
-let luas = false;
+let luas = false,
+  ringkas = false;
+/* Di layar lebar, halaman seperti Catalog sudah membuka semua menu, jadi More di sana melipatnya */
+const lipatMenu = (v) => {
+  ringkas = v;
+  $("#nav").classList.toggle("ringkas", v);
+  $("#nav [data-lain]")?.setAttribute("aria-expanded", String(!v));
+};
+const terbukaSendiri = () => innerWidth > 760 && $("#nav").classList.contains("dalam");
 const bukaMenu = (v) => {
   luas = v;
   $("#nav").classList.toggle("luas", v);
@@ -103,7 +116,7 @@ document.addEventListener("click", (e) => {
     b.setAttribute("aria-expanded", String(v));
     b.textContent = v ? "Tutup rincian" : "Lihat rincian";
   }
-  if (L && "lain" in L) bukaMenu(!luas);
+  if (L && "lain" in L) terbukaSendiri() ? lipatMenu(!ringkas) : bukaMenu(!luas);
   else if (luas && !(L && ("mode" in L || "bhs" in L))) bukaMenu(false);
 });
 document.addEventListener("keydown", (e) => {
@@ -143,7 +156,7 @@ function nav() {
   $("#nav").classList.toggle("dalam", v !== "akses" && !HARIAN.includes(v));
   $("#nav").innerHTML = `<div class="gm">${M.map((m) => baris(m) + (m[0] === H.at(-1) ? lagi : "")).join(
     "",
-  )}</div><div class="bw">${pemilik ? baris(MENU.find((m) => m[0] === "akses")) : ""}${pilihBahasa()}<button type="button" data-mode>${iMode()}${tMode()}</button></div>`;
+  )}</div><div class="bw">${pemilik ? baris(MENU.find((m) => m[0] === "akses")) : ""}${pilihBahasa()}<button type="button" role="switch" aria-checked="${gelap()}" title="Dark mode" data-mode>${isiMode()}</button></div>`;
   const gm = $("#nav .gm"),
     kini = gm.querySelector("[aria-current]");
   gm.scrollTop = gulir;
@@ -153,6 +166,9 @@ function nav() {
     if (r.bottom > g.bottom) gm.scrollTop += r.bottom - g.bottom + 8;
     else if (r.top < g.top) gm.scrollTop -= g.top - r.top + 8;
   }
+  if (navV !== v) ringkas = false;
+  $("#nav").classList.toggle("ringkas", ringkas);
+  if (terbukaSendiri()) $("#nav [data-lain]")?.setAttribute("aria-expanded", String(!ringkas));
   navV = v;
 }
 /* Lapis kedua: editor selain pemilik harus disetujui di menu Access. Lapis pertama adalah status Editor di menu Share */

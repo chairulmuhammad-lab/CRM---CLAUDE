@@ -1,5 +1,6 @@
+/* Nama halaman tetap terlihat saat digulir. Keterangannya ikut bergulir supaya tidak memakan layar */
 const top = (h, p, x = "") =>
-  `<header class="top"><div><h1>${h}</h1><p>${p}</p></div>${x ? `<div class="ta">${x}</div>` : ""}</header>`;
+  `<header class="top"><div><h1>${h}</h1></div>${x ? `<div class="ta">${x}</div>` : ""}</header><p class="kk">${p}</p>`;
 /* Bagian pengaturan: judul dan keterangan di kolom kiri, isian di kanan */
 const set = (h, p, x) => `<section class="set"><div><h2>${h}</h2><p>${p}</p></div><div>${x}</div></section>`;
 const opt = (o, v) =>

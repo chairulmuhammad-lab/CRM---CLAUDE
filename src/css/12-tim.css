@@ -188,10 +188,37 @@
 #app .kan h2 span {
   font-size: var(--f2);
 }
-/* Dark mode selalu di barisnya sendiri: tidak terpotong saat layar sempit, dan menu tidak meloncat saat tulisannya berganti */
+/* Panel bawah menu: Access sebaris, lalu bahasa dan mode berdampingan, tepinya rata dengan menu */
 @media (min-width: 761px) {
+  #app nav .bw {
+    gap: 8px;
+    padding: 10px 0 0;
+  }
+  #app nav .bw .bh {
+    flex: 1;
+  }
   #app nav .bw [data-mode] {
-    flex: 1 0 100%;
+    flex: none;
+    width: 76px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    background: none;
+    border-radius: 22px;
+  }
+  #app nav .md {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #app nav .bw .sakl {
+    width: 76px;
+    height: 40px;
+  }
+  #app nav.dalam.ringkas a.jr:not([aria-current]) {
+    display: none;
   }
 }
 /* Di jendela pesan, langkah pertama adalah membuka WhatsApp */
@@ -206,4 +233,122 @@
   #nav:not(:has(a.jr)) [data-lain] {
     display: none;
   }
+}
+
+/* Nama halaman diam di atas saat isi digulir */
+#main > .top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 14px 0;
+  margin: 10px 0 0;
+  background: var(--card);
+}
+#main > .top h1 {
+  margin: 0;
+}
+#main > .kk {
+  margin: 12px 0 28px;
+  max-width: 72ch;
+  color: var(--mut);
+  font-size: var(--f1);
+}
+#main {
+  --atas: 86px;
+}
+#main :is(input, select, textarea, button, a, details, tr, section) {
+  scroll-margin-top: var(--atas);
+}
+#app .kn,
+#app .co > .g {
+  top: var(--atas);
+}
+@media (max-width: 760px) {
+  /* Di HP hanya namanya yang diam, tombolnya ikut bergulir */
+  #main {
+    --atas: 60px;
+  }
+  #main > .top {
+    display: contents;
+  }
+  #main > .top > div:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 6px 0 0;
+    padding: 12px 0;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+  }
+  #main > .top > .ta {
+    margin: 14px 0 0;
+  }
+  #main > .kk {
+    margin: 12px 0 22px;
+  }
+}
+/* Menu More di HP: daftar menu, lalu satu baris bahasa dan mode yang lebarnya sama */
+@media (max-width: 760px) {
+  #app nav a {
+    text-align: center;
+  }
+  #app nav.luas::before {
+    content: "";
+    order: 2;
+    flex: 0 0 100%;
+    height: 4px;
+  }
+  #app nav.luas .bh,
+  #app nav.luas [data-mode] {
+    order: 2;
+    flex: 0 0 calc(50% - 8px);
+    height: 44px;
+    min-height: 44px;
+    margin: 0 4px 4px;
+    border-radius: 8px;
+  }
+  #app nav.luas .bh {
+    display: inline-grid;
+  }
+  #app nav.luas [data-mode] {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 8px;
+    background: var(--field);
+    font-weight: 600;
+  }
+}
+/* Sakelar Dark mode */
+#app nav .sakl {
+  flex: none;
+  display: block;
+  position: relative;
+  width: 60px;
+  height: 32px;
+  border-radius: 20px;
+  background: light-dark(#000, #f5f5f5);
+}
+#app nav .knop {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  height: calc(100% - 6px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: light-dark(#fff, #1a1a1a);
+  color: light-dark(#000, #f5f5f5);
+  transition:
+    left 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+#app nav [aria-checked="true"] .knop {
+  left: calc(100% - 3px);
+  transform: translateX(-100%);
+}
+#app nav [aria-checked="false"] .knop path {
+  fill: currentColor;
 }
