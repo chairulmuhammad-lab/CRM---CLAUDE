@@ -8,21 +8,21 @@ function pembeli() {
   buka(idHash());
   mode("toko");
   tdraw();
+  muatTutup();
   if (teksCatat()) toast("Tautan ini untuk admin. Masuk dengan akun pemilik untuk mencatat pesanan.");
 }
 async function boot() {
+  const t = setTimeout(() => {
+    if (!ready && !elMuat.hidden)
+      $("#wait").textContent =
+        "Data belum bisa dimuat. Periksa koneksi; halaman akan lanjut sendiri setelah tersambung.";
+  }, 10000);
   let api = null;
   try {
     api = await window.claude?.use?.("db");
   } catch {}
   if (!api) return pembeli();
   db = api;
-  const wait = $("#wait"),
-    t = setTimeout(() => {
-      if (!ready && wait)
-        wait.textContent =
-          "Data belum bisa dimuat. Periksa koneksi; halaman akan lanjut sendiri setelah tersambung.";
-    }, 10000);
   const got = {};
   (async () => {
     try {
@@ -61,6 +61,7 @@ async function boot() {
         localStorage.setItem("crm", "1");
       } catch {}
       draw();
+      muatTutup();
       pulihkan();
       lanjutTunda();
     }
@@ -157,6 +158,7 @@ const start = (d) => {
     buka(idHash());
     mode("toko");
     tdraw();
+    muatTutup();
   }
   boot();
 };

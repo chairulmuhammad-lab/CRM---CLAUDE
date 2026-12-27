@@ -1,0 +1,105 @@
+/* Layar tunggu. Logo setinggi 48px, sama dengan ukuran tombol di sekitarnya */
+#muat {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1);
+  animation: muat-muncul 0.2s 0.25s ease-out backwards;
+}
+#muat[hidden] {
+  display: none;
+}
+#muat.usai {
+  opacity: 0;
+  pointer-events: none;
+}
+#muat svg {
+  height: 48px;
+  width: auto;
+}
+#muat path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 24;
+  stroke-linecap: round;
+}
+#muat p {
+  margin: 0;
+  max-width: 34ch;
+  text-align: center;
+  font-weight: 600;
+  text-wrap: balance;
+}
+#muat p:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #muat path {
+    stroke-dasharray: 100 200;
+    animation: muat-garis 2.2s 0.25s cubic-bezier(0.65, 0, 0.35, 1) infinite both;
+  }
+}
+@keyframes muat-muncul {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes muat-garis {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  50%,
+  62% {
+    stroke-dashoffset: 0;
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+/* Bentuk halaman CRM sebelum datanya datang, terlihat buram di balik logo */
+#app .ker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+#app .ker i {
+  height: 130px;
+  border-radius: 10px;
+  background: var(--line);
+}
+#app .ker i:first-child {
+  grid-column: 1 / -1;
+  width: 40%;
+  height: 40px;
+  background: var(--mut);
+}
+#app .ker i:last-child {
+  grid-column: 1 / -1;
+  height: 320px;
+}
+#app .ker {
+  padding-top: 32px;
+}
+/* Di HP pemilik, tautan Dashboard menempati tempat nama usaha */
+@media (max-width: 480px) {
+  #toko .lg:has(~ #tk-balik:not([hidden])) > span {
+    display: none;
+  }
+}

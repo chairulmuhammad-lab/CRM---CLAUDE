@@ -143,6 +143,7 @@ async function terbit(b) {
   simpanLayar();
   b.disabled = true;
   b.textContent = "Memperbarui…";
+  muatBuka("Memperbarui toko…");
   try {
     await Promise.all(Object.values(chain));
     const a = await window.claude.use("artifact");
@@ -162,6 +163,7 @@ async function terbit(b) {
             : "Toko belum diperbarui. Coba lagi.",
     );
   }
+  muatTutup();
 }
 async function kecil(f) {
   const b = await createImageBitmap(f);

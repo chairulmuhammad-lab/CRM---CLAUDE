@@ -166,6 +166,7 @@ async function eksporInvoice(b) {
         t.textContent = x;
       });
   tulis("Menyimpan ke Drive…", true);
+  muatBuka("Menyimpan ke Drive…");
   let kirim = false;
   try {
     const mcp = await window.claude.use("mcp");
@@ -232,5 +233,6 @@ async function eksporInvoice(b) {
     toast(galatDrive(c, kirim));
   }
   dSibuk = false;
+  muatTutup();
   tulis(teks, false);
 }
