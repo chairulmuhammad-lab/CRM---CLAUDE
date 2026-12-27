@@ -65,8 +65,8 @@ document.addEventListener("click", (e) => {
   if (d.unduh) unduh(d.unduh);
   if ("drive" in d) eksporInvoice(b);
   if ("in" in d) formMasuk(d.in);
-  if (d.msg === "stok") {
-    const q = pesanStok()[0];
+  if (d.msg === "stok" || d.msg === "bayar") {
+    const q = (d.msg === "stok" ? pesanStok : pesanBayar)()[0];
     if (q) pesDlg(q.judul, q.teks, q.tel, q.id, q.k, "");
   } else if (d.msg) {
     const q = antre(ord(d.msg)).find((q) => q.k === d.k);
@@ -308,7 +308,18 @@ document.addEventListener("click", (e) => {
       },
     );
   }
-  if (d.sent === "stok") {
+  if (d.sent === "bayar") {
+    dlg.close();
+    aman(
+      () =>
+        save(
+          perluBayar().map((r) => ["rutin", r.id, { ...clone(S.rutin[r.id]), kb: r.t }]),
+          "Pesan ditandai terkirim",
+        ),
+      null,
+      ["rutin"],
+    );
+  } else if (d.sent === "stok") {
     dlg.close();
     aman(
       () => save([["gerak", "_kabar", { m: tingkatKini(), t: Date.now() }]], "Pesan ditandai terkirim"),

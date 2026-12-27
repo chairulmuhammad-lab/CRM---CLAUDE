@@ -128,6 +128,12 @@
   background: var(--badbg);
   color: var(--bad);
 }
+.kal .kbr {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--btn);
+  color: var(--btni);
+}
 .kal .ktg {
   box-shadow: inset 0 0 0 1px var(--mut);
 }

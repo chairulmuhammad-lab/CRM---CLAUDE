@@ -1019,7 +1019,7 @@ Hari ke-{}, sisa {} >> Day {}, {} left
 {}. {}, terlambat {} hari >> {}. {}, {} days late
 Uang >> Cash
 Buka laporan hari ini >> Open this day's report
-Tidak ada target, tagihan, atau transaksi. >> No due orders, invoices, or transactions.
+Tidak ada target, tagihan, pembayaran, atau transaksi. >> No due orders, invoices, payments, or transactions.
 Belum ada uang masuk atau keluar di bulan ini. >> No cash in or out this month.
 cash in bulan ini >> cash in this month
 Dibanding bulan lalu >> Compared with last month
@@ -1039,3 +1039,49 @@ Lihat nota >> View receipt
 Foto nota tidak bisa disimpan. Coba foto lain, atau kosongkan dulu. >> The receipt photo could not be saved. Try another photo, or leave it empty.
 Foto nota belum bisa dibuka. Coba lagi sebentar. >> The receipt photo cannot be opened yet. Try again in a moment.
 Salah catat, tidak dihitung >> Entered by mistake, not counted
+# Pembayaran rutin
+Jadwal sewa, gaji, listrik, cicilan, dan tagihan lain. Diingatkan sebelum jatuh tempo. >> Schedule rent, salaries, power, loans, and other bills. You are reminded before they are due.
+Belum ada jadwal. Tambahkan sewa, gaji, atau listrik supaya diingatkan sebelum jatuh tempo. >> No schedule yet. Add rent, salaries, or power to be reminded before they are due.
+Tambah jadwal >> Add schedule
+Jadwal pembayaran >> Payment schedule
+Nama pembayaran >> Payment name
+Misalnya: sewa ruko >> For example: shop rent
+Jumlah (Rp) >> Amount (Rp)
+Jatuh tempo berikutnya >> Next due date
+Berulang >> Repeats
+Setiap bulan >> Every month
+Setiap minggu >> Every week
+Setiap tahun >> Every year
+Sekali saja >> Once
+Ingatkan sebelumnya >> Remind before
+Hari yang sama >> Same day
+{} hari sebelumnya >> {} days before
+Jumlahnya boleh perkiraan. Saat membayar, isi jumlah yang sebenarnya. Jangan menulis nomor rekening di sini. >> The amount can be an estimate. Enter the real amount when you pay. Do not write account numbers here.
+Simpan jadwal >> Save schedule
+Hapus jadwal >> Delete schedule
+Jadwal {} disimpan >> Schedule for {} saved
+Jadwal {} dihapus >> Schedule for {} deleted
+Catat bayar {} >> Record payment for {}
+Bayar dulu dari bank atau tunai. Tombol ini hanya mencatat. >> Pay first by bank or cash. This button only records it.
+Jumlah yang dibayar (Rp) >> Amount paid (Rp)
+Sudah dibayar >> Paid
+{} keluar untuk {}. Jatuh tempo berikutnya {} >> {} paid for {}. Next due {}
+{}, {}, lewat {} hari >> {}, {}, {} days late
+{}, {}, hari ini >> {}, {}, today
+{}, {}, besok >> {}, {}, tomorrow
+{}, {}, {} hari lagi >> {}, {}, in {} days
+Pembayaran lewat jatuh tempo >> Payments past due
+Pembayaran segera jatuh tempo >> Payments due soon
+bayar >> to pay
+Pembayaran rutin >> Scheduled payment
+{}, setiap bulan >> {}, every month
+{}, setiap minggu >> {}, every week
+{}, setiap tahun >> {}, every year
+{}, sekali saja >> {}, once
+Harus dibayar 30 hari ke depan >> To pay in the next 30 days
+{} pembayaran rutin, termasuk yang lewat >> {} scheduled payments, overdue included
+Ke bendahara, tentang {} >> To treasurer, about {}
+Ke bendahara, tentang {}. Nomor bendahara belum diisi >> To treasurer, about {}. Treasurer number not set
+Nomor WhatsApp bendahara >> Treasurer WhatsApp number
+{} jadwal >> {} schedules
+Pembayaran ini baru saja dicatat orang lain. >> Someone else has just recorded this payment.

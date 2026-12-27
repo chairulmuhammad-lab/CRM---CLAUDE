@@ -46,6 +46,7 @@ async function boot() {
       got.tutup &&
       got.opname &&
       got.gerak &&
+      got.rutin &&
       got.calls &&
       got.catalog &&
       got.akses &&
@@ -90,6 +91,7 @@ async function boot() {
     "tutup",
     "opname",
     "gerak",
+    "rutin",
     "calls",
     "catalog",
     "akses",

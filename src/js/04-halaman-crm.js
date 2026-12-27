@@ -369,7 +369,7 @@ const V = {
       `<div class="grid">${set(
         "Business info",
         "Dipakai di invoice dan penawaran.",
-        `<div class="f"><label>Nama usaha<input id="c-usaha" data-c="usaha" maxlength="60" value="${esc(c.usaha)}"></label><label>Nomor WhatsApp admin<input id="c-adm" data-c="adm" inputmode="tel" maxlength="20" value="${esc(c.adm || "")}"></label><label>Status PKP<select id="c-pkp" data-c="pkp">${opt(
+        `<div class="f"><label>Nama usaha<input id="c-usaha" data-c="usaha" maxlength="60" value="${esc(c.usaha)}"></label><label>Nomor WhatsApp admin<input id="c-adm" data-c="adm" inputmode="tel" maxlength="20" value="${esc(c.adm || "")}"></label><label>Nomor WhatsApp bendahara<input id="c-bdh" data-c="bdh" inputmode="tel" maxlength="20" value="${esc(c.bdh || "")}"></label><label>Status PKP<select id="c-pkp" data-c="pkp">${opt(
           [
             ["", "Belum ditentukan"],
             ["ya", "Sudah PKP"],

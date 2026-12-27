@@ -131,9 +131,53 @@ function antre(i) {
   });
   return Q;
 }
-const semua = () => [...orders().flatMap(antre), ...pesanStok()].sort((a, b) => a.sejak - b.sejak);
+/* Pembayaran rutin: t jatuh tempo berikutnya, h tanggal asalnya supaya tanggal 31 kembali ke 31 setelah bulan pendek */
+const ULANG = {
+    bulan: "Setiap bulan",
+    minggu: "Setiap minggu",
+    tahun: "Setiap tahun",
+    sekali: "Sekali saja",
+  },
+  tempoBerikut = (r) => {
+    if (r.u === "sekali") return 0;
+    const d = new Date(r.t),
+      n = r.u === "tahun" ? 12 : 1;
+    if (r.u === "minggu") return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7, 12).getTime();
+    const akhir = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate();
+    return new Date(d.getFullYear(), d.getMonth() + n, Math.min(r.h || d.getDate(), akhir), 12).getTime();
+  },
+  rutin = () =>
+    Object.entries(S.rutin || {})
+      .map(([id, r]) => ({ id, ...r }))
+      .filter((r) => r.t > 0)
+      .sort((a, b) => a.t - b.t),
+  /* Sudah waktunya diingatkan: lewat, hari ini, atau dalam beberapa hari yang dipilih */
+  perluBayar = () => rutin().filter((r) => gap(r.t) >= -(r.g ?? 3)),
+  kapanBayar = (r) => {
+    const n = gap(r.t);
+    return n > 0 ? `lewat ${n} hari` : n === 0 ? "hari ini" : n === -1 ? "besok" : `${-n} hari lagi`;
+  };
+const pesanBayar = () => {
+  if (typeof bolehMenu === "function" && !bolehMenu("keluar")) return [];
+  const L = perluBayar();
+  if (!L.some((r) => r.kb !== r.t)) return [];
+  return [
+    {
+      id: "bayar",
+      k: "bayar",
+      ke: "bendahara",
+      judul: "Payment due",
+      c: `${L.length} pembayaran`,
+      tel: cfg().bdh || cfg().adm,
+      sejak: Math.min(Date.now(), L[0].t),
+      teks: `*Pembayaran yang perlu disiapkan*\n${nama()}, ${tgl(Date.now())}\n\n${L.map((r) => `- ${r.n}: ${rp(r.j)}, ${tgl(r.t)}, ${kapanBayar(r)}`).join("\n")}\n\nTotal ${rp(L.reduce((s, r) => s + r.j, 0))}\n\nSetelah dibayar, catat di menu Expenses, tombol Catat bayar.`,
+    },
+  ];
+};
+const semua = () =>
+  [...orders().flatMap(antre), ...pesanStok(), ...pesanBayar()].sort((a, b) => a.sejak - b.sejak);
 const barisWA = (q) =>
-  `<div class="wq"><span><strong>${esc(q.judul)}</strong><small>${q.ke === "admin" ? "Ke admin, tentang " : "Ke "}${esc(q.c)}${q.tel ? "" : q.ke === "admin" ? ". Nomor admin belum diisi" : ". Nomor WhatsApp belum ada"}</small></span><small>${tgl(q.sejak)}</small><button data-msg="${esc(q.id)}" data-k="${q.k}">Kirim</button></div>`;
+  `<div class="wq"><span><strong>${esc(q.judul)}</strong><small>${q.ke === "admin" ? "Ke admin, tentang " : q.ke === "bendahara" ? "Ke bendahara, tentang " : "Ke "}${esc(q.c)}${q.tel ? "" : q.ke === "bendahara" ? ". Nomor bendahara belum diisi" : q.ke === "admin" ? ". Nomor admin belum diisi" : ". Nomor WhatsApp belum ada"}</small></span><small>${tgl(q.sejak)}</small><button data-msg="${esc(q.id)}" data-k="${q.k}">Kirim</button></div>`;
 const view = () => {
   const h = location.hash.slice(1);
   return MENU.some((m) => m[0] === h) && bolehMenu(h) ? h : "ringkasan";

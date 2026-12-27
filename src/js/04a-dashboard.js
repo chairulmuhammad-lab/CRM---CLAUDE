@@ -27,13 +27,18 @@ function kerjaan() {
     t30 = all.filter((o) => left(o) && age(o) >= TOL[1]),
     t15 = all.filter((o) => left(o) && age(o) >= TOL[0] && age(o) < TOL[1]),
     stok = perluStok().filter((x) => x.lv > 1),
-    c = tutupStatus(hariIsi(Date.now()));
+    c = tutupStatus(hariIsi(Date.now())),
+    byr = perluBayar(),
+    lewat = byr.filter((r) => gap(r.t) > 0),
+    dekat = byr.filter((r) => gap(r.t) <= 0);
   tambah(cek.length, "Cek pembayaran masuk", nama3(cek), "tagihan", 1);
   tambah(lebih.length, "Kembalikan kelebihan bayar", nama3(lebih), "tagihan", 1);
   tambah(telat.length, "Pesanan terlambat", nama3(telat), "pesanan", 1);
   tambah(kini.length, "Target hari ini dan besok", nama3(kini), "pesanan");
   tambah(t30.length, "Tagihan lewat 30 hari", nama3(t30), "tagihan", 1);
   tambah(t15.length, "Tagihan lewat 15 hari", nama3(t15), "tagihan");
+  tambah(lewat.length, "Pembayaran lewat jatuh tempo", nama3(lewat), "keluar", 1);
+  tambah(dekat.length, "Pembayaran segera jatuh tempo", nama3(dekat), "keluar");
   tambah(stok.length, "Stok perlu diisi", nama3(stok), "stok", 1);
   tambah(semua().length, "Pesan siap dikirim", "Tekan Kirim di menu WhatsApp", "wa");
   tambah(
@@ -58,7 +63,7 @@ function isiKalender(a, b) {
   const m = {},
     di = (t) => {
       const h = hariIsi(t);
-      return (m[h] = m[h] || { target: [], tagih: [], i: 0, o: 0, trx: 0 });
+      return (m[h] = m[h] || { target: [], tagih: [], bayar: [], i: 0, o: 0, trx: 0 });
     };
   for (const o of orders()) {
     if (o.st < 4 && o.by >= a && o.by < b) di(o.by).target.push(o);
@@ -68,6 +73,10 @@ function isiKalender(a, b) {
         if (t >= a && t < b) di(t).tagih.push({ o, n });
       }
   }
+  if (bolehMenu("keluar"))
+    for (const r of rutin())
+      for (let x = { ...r }, n = 0; x.t && x.t < b && n < 400; x = { ...x, t: tempoBerikut(x) }, n++)
+        if (x.t >= a) di(x.t).bayar.push(x);
   if (lihatUang())
     for (const x of arus(a, b)) {
       const d = di(x.t);
@@ -95,12 +104,13 @@ function kalender() {
       kata = [
         x?.target.length ? `${x.target.length} target` : "",
         x?.tagih.length ? `${x.tagih.length} tagihan` : "",
+        x?.bayar.length ? `${x.bayar.length} bayar` : "",
         x?.i ? `cash in ${rp(x.i)}` : "",
         x?.o ? `cash out ${rp(x.o)}` : "",
       ].filter(Boolean);
-    return `<button data-kalh="${h}" aria-pressed="${h === KAL.h}"${h === kini ? ' aria-current="date"' : ""} aria-label="${[tgl(tHari(h)), ...kata].join(", ")}"><b>${k + 1}</b>${x?.target.length ? `<i class="kt${telat ? " tl" : ""}">${x.target.length}<span> target</span></i>` : ""}${x?.tagih.length ? `<i class="ktg">${x.tagih.length}<span> tagihan</span></i>` : ""}${x?.i ? `<i class="ku">${jtk(x.i)}</i>` : ""}</button>`;
+    return `<button data-kalh="${h}" aria-pressed="${h === KAL.h}"${h === kini ? ' aria-current="date"' : ""} aria-label="${[tgl(tHari(h)), ...kata].join(", ")}"><b>${k + 1}</b>${x?.target.length ? `<i class="kt${telat ? " tl" : ""}">${x.target.length}<span> target</span></i>` : ""}${x?.tagih.length ? `<i class="ktg">${x.tagih.length}<span> tagihan</span></i>` : ""}${x?.bayar.length ? `<i class="kbr">${x.bayar.length}<span> bayar</span></i>` : ""}${x?.i ? `<i class="ku">${jtk(x.i)}</i>` : ""}</button>`;
   }).join("");
-  return `<section class="kal"><div class="kah"><h2>${namaBulan(a)}</h2><div>${awalBulan(Date.now()) === a ? "" : '<button class="o" data-kalb="0">Bulan ini</button>'}<button class="o" data-kalb="-1" aria-label="Bulan sebelumnya">‹</button><button class="o" data-kalb="1" aria-label="Bulan berikutnya">›</button></div></div><div class="kad"><div><div class="ka7" aria-hidden="true">${HARI7.map((x) => `<span>${x}</span>`).join("")}</div><div class="kag">${'<span class="ks0"></span>'.repeat(geser)}${kotak}${'<span class="ks0"></span>'.repeat((7 - ((geser + n) % 7)) % 7)}</div><p class="kak"><span><i class="kt">2</i>Target pesanan</span><span><i class="ktg">1</i>Batas tagihan</span>${lihatUang() ? '<span><i class="ku">1,5 jt</i>Cash in</span>' : ""}</p></div><div class="kar" aria-live="polite">${hariRinci(KAL.h, M[KAL.h])}</div></div></section>`;
+  return `<section class="kal"><div class="kah"><h2>${namaBulan(a)}</h2><div>${awalBulan(Date.now()) === a ? "" : '<button class="o" data-kalb="0">Bulan ini</button>'}<button class="o" data-kalb="-1" aria-label="Bulan sebelumnya">‹</button><button class="o" data-kalb="1" aria-label="Bulan berikutnya">›</button></div></div><div class="kad"><div><div class="ka7" aria-hidden="true">${HARI7.map((x) => `<span>${x}</span>`).join("")}</div><div class="kag">${'<span class="ks0"></span>'.repeat(geser)}${kotak}${'<span class="ks0"></span>'.repeat((7 - ((geser + n) % 7)) % 7)}</div><p class="kak"><span><i class="kt">2</i>Target pesanan</span><span><i class="ktg">1</i>Batas tagihan</span>${bolehMenu("keluar") ? '<span><i class="kbr">1</i>Pembayaran rutin</span>' : ""}${lihatUang() ? '<span><i class="ku">1,5 jt</i>Cash in</span>' : ""}</p></div><div class="kar" aria-live="polite">${hariRinci(KAL.h, M[KAL.h])}</div></div></section>`;
 }
 function hariRinci(h, x) {
   const t = tHari(h),
@@ -115,10 +125,14 @@ function hariRinci(h, x) {
       ? `<h4>Batas tagihan</h4>${x.tagih.map(({ o, n }) => baris(o, `Hari ke-${n}, sisa ${rp(left(o))}`)).join("")}`
       : ""
   }${
+    x?.bayar.length
+      ? `<h4>Pembayaran rutin</h4>${x.bayar.map((r) => `<div class="bb"><span><strong>${esc(r.n)}</strong><small>${rp(r.j)}, ${ULANG[r.u].toLowerCase()}</small></span>${r.t === S.rutin[r.id]?.t ? `<button class="o" data-rtb="${esc(r.id)}">Catat bayar</button>` : ""}</div>`).join("")}`
+      : ""
+  }${
     x?.i || x?.o
       ? `<h4>Uang</h4><div class="bb"><span>Cash in <small>${x.trx} penerimaan</small></span><span class="num">${rp(x.i)}</span></div><div class="bb"><span>Cash out</span><span class="num">${rp(x.o)}</span></div><button class="o kab" data-kalk="${t}">Buka laporan hari ini</button>`
       : ""
-  }${x ? "" : '<p class="ksg">Tidak ada target, tagihan, atau transaksi.</p>'}`;
+  }${x ? "" : '<p class="ksg">Tidak ada target, tagihan, pembayaran, atau transaksi.</p>'}`;
 }
 /* Cash in ke atas, cash out ke bawah, dengan skala yang sama */
 function uangHarian(a, b, R) {
@@ -179,6 +193,13 @@ function analisa(a, b, R) {
         `Dari ${nf(Object.keys(beli).length)} pelanggan sejak awal`,
       ],
     ];
+  const maju = rutin().filter((r) => gap(r.t) >= -30);
+  if (maju.length)
+    L.push([
+      "Harus dibayar 30 hari ke depan",
+      rp(maju.reduce((s, r) => s + r.j, 0)),
+      `${nf(maju.length)} pembayaran rutin, termasuk yang lewat`,
+    ]);
   if (h)
     L.push([
       "Stok paling cepat habis",

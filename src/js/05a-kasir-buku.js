@@ -4,7 +4,17 @@ const hariIsi = (t) => new Date(t).toLocaleDateString("sv-SE"),
   jam = (t) => new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
   uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
   BAYAR = ["Cash", "Transfer", "QRIS"],
-  BEBAN = ["Stock purchase", "Salary", "Rent", "Utilities", "Transport", "Maintenance", "Other"],
+  BEBAN = [
+    "Stock purchase",
+    "Salary",
+    "Rent",
+    "Utilities",
+    "Transport",
+    "Maintenance",
+    "Loan",
+    "Tax",
+    "Other",
+  ],
   caraBayar = (m) =>
     /qris/i.test(m || "")
       ? "QRIS"
@@ -146,6 +156,7 @@ V.keluar = () => {
       "Catat setiap uang keluar. Belanja barang sekaligus menambah stok.",
       pemilik && L.length ? `<button class="o" data-kelsimpan="${b}">Simpan ke Drive</button>` : "",
     ) +
+    rutinKartu() +
     `<section><h2>New expense</h2><form id="fkel" style="margin-top:16px"><div class="f f3"><label>Amount (Rp)<input id="ke-n" type="number" inputmode="numeric" min="1" required></label><label>Category<select id="ke-k">${opt(
       BEBAN.map((x) => [x, x]),
       "",
@@ -219,6 +230,9 @@ function evoid(id, b) {
     o[f] = Math.max(0, (+o[f] || 0) - x.st[2]);
     w.push([x.st[0], x.st[1], o]);
   }
+  /* Pembayaran rutin yang dibatalkan kembali ke jatuh tempo semula */
+  const r = S.rutin[x.rt];
+  if (r && r.t === tempoBerikut({ ...r, t: x.rd })) w.push(["rutin", x.rt, { ...clone(r), t: x.rd, kb: 0 }]);
   save([["keluar", b, d], ...w], "");
   toast("Expense dibatalkan");
 }
@@ -559,7 +573,7 @@ document.addEventListener("click", (e) => {
     const a = bacaAlasan();
     if (a) aman(() => kvoid(d.kvoidya, a), b, ["catalog", "papers", "kasir"]);
   }
-  if (d.evoidya) aman(() => evoid(d.evoidya, d.b), b, ["catalog", "papers", "keluar", "orders"]);
+  if (d.evoidya) aman(() => evoid(d.evoidya, d.b), b, ["catalog", "papers", "keluar", "orders", "rutin"]);
   if (d.bj) {
     BK.j = d.bj;
     draw();

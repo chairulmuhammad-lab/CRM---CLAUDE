@@ -59,7 +59,7 @@ function bolehSimpan(w) {
         !!d &&
         samaKecuali(a, d, ["pays", "refund", "wa", "klaim", "tolak", "stok", "habis", "ambil", "kurang"])
       );
-    return ["keluar", "tutup"].includes(k);
+    return ["keluar", "tutup", "rutin"].includes(k);
   });
 }
 /* Tombol di luar peran dibuang sebelum layar tampil */
