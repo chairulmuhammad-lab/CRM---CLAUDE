@@ -188,3 +188,9 @@
 #app .kan h2 span {
   font-size: var(--f2);
 }
+/* Tulisan Dark mode turun ke barisnya sendiri kalau menu samping sempit, jadi tidak terpotong */
+@media (min-width: 761px) {
+  #app nav .bw [data-mode] {
+    min-width: max-content;
+  }
+}
