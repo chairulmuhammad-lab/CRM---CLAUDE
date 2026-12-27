@@ -192,10 +192,14 @@ function teksCatat() {
     return "";
   }
 }
+/* Barang yang dicetak perlu desain dari pembeli. Kertas polos tidak */
+const perluDesain = () =>
+  tpilih().filter((p) => p.jenis !== "kertas" || p.spek.some(([k]) => /^cetak$/i.test(k)));
 const tpesan = () => {
   const h = hitung(),
-    L = tpilih();
-  return `Halo${T.usaha ? " " + T.usaha : ""}, saya sudah membayar pesanan ini.\n\nKode pesanan: ${TP.ref}\nNama: ${TB.nama.trim()}\nWhatsApp: ${TB.tel.trim()}\n\n${L.map((p) => `${p.n} [${p.sku}]\nJumlah: ${nf(TQ[p.id])} ${p.u} × ${rp(p.price)} = ${rp(p.price * TQ[p.id])}`).join("\n\n")}\n\nPengiriman: ${h.r.via}${teksKirim(h.r)}\n\nTotal item: ${L.length} produk\nSubtotal: ${rp(h.s)}${h.ppn ? `\nPPN ${T.ppn}%: ${rp(h.ppn)}` : ""}${TP.kr === "ambil" ? "" : `\nOngkir: ${rp(h.r.o)}${h.r.man ? " (dari admin)" : ""}`}\nKode unik: ${h.k}\nTotal bayar: ${rp(h.t)}\nMetode: ${METODE[TP.m]}\nBukti pembayaran: fotonya saya kirim di chat ini${catatanTk() ? `\n\nCatatan: ${catatanTk()}` : ""}\n\nUntuk admin, catat di CRM:\n${tautCatat(h)}`;
+    L = tpilih(),
+    ds = perluDesain();
+  return `Halo${T.usaha ? " " + T.usaha : ""}, saya sudah membayar pesanan ini.\n\nKode pesanan: ${TP.ref}\nNama: ${TB.nama.trim()}\nWhatsApp: ${TB.tel.trim()}\n\n${L.map((p) => `${p.n} [${p.sku}]\nJumlah: ${nf(TQ[p.id])} ${p.u} × ${rp(p.price)} = ${rp(p.price * TQ[p.id])}`).join("\n\n")}\n\nPengiriman: ${h.r.via}${teksKirim(h.r)}\n\nTotal item: ${L.length} produk\nSubtotal: ${rp(h.s)}${h.ppn ? `\nPPN ${T.ppn}%: ${rp(h.ppn)}` : ""}${TP.kr === "ambil" ? "" : `\nOngkir: ${rp(h.r.o)}${h.r.man ? " (dari admin)" : ""}`}\nKode unik: ${h.k}\nTotal bayar: ${rp(h.t)}\nMetode: ${METODE[TP.m]}\nBukti pembayaran: fotonya saya kirim di chat ini${ds.length ? `\nDesain untuk ${ds.map((p) => p.n).join(", ")}: saya kirim di chat ini` : ""}${catatanTk() ? `\n\nCatatan: ${catatanTk()}` : ""}\n\nUntuk admin, catat di CRM:\n${tautCatat(h)}`;
 };
 const ingat = () => {
   clearTimeout(ingat.t);
@@ -354,7 +358,17 @@ function csum() {
     ? `Lengkapi dulu: ${kur.join(", ")}.`
     : !n
       ? "Nomor WhatsApp toko belum dipasang."
-      : "WhatsApp terbuka dengan rincian pesanan. Lampirkan foto bukti di chat itu, lalu kirim.";
+      : perluDesain().length
+        ? "WhatsApp terbuka dengan rincian pesanan. Lampirkan foto bukti dan desain Anda di chat itu, lalu kirim."
+        : "WhatsApp terbuka dengan rincian pesanan. Lampirkan foto bukti di chat itu, lalu kirim.";
+  const ds = perluDesain();
+  $("#co-ds").hidden = !ds.length;
+  $("#co-ds").textContent = ds.length
+    ? `Siapkan desain untuk ${ds.map((p) => p.n).join(", ")}. Belum punya? Kirim tulisan, logo, atau contohnya. Semua dikirim di chat WhatsApp setelah memesan.`
+    : "";
+  $("#co-ok p").textContent = ds.length
+    ? "Pastikan foto bukti dan desainnya sudah ikut terkirim di chat. Pengerjaan dimulai setelah desain diterima."
+    : "Pastikan foto bukti sudah ikut terkirim di chat.";
   $("#co-ok").hidden = !TP.kirim;
 }
 async function salinFoto() {

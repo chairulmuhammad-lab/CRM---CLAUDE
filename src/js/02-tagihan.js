@@ -84,7 +84,7 @@ function antre(i) {
       buka +
         (L
           ? `Pembayaran ${rp(p.n)} untuk invoice ${i.no} sudah kami terima. Masih ada kekurangan ${rp(L)}.\n\n${rinci(i)}\nKekurangan: ${rp(L)}\n\n${rek()}\n\nKekurangannya bisa dilunasi sampai ${tgl(plus(i.made, TOL[1]))}. Balas dengan bukti transfer setelah membayar.`
-          : `Pembayaran invoice ${i.no} sudah lunas.\n\n${rinci(i)}\n\nPesanan Anda: ${i.job}.`) +
+          : `Pembayaran invoice ${i.no} sudah lunas.\n\n${rinci(i)}\n\nPesanan Anda: ${i.job}.${i.st === 0 && !i.desain && !i.batal ? "\n\nDesainnya belum kami terima. Kirim desain, logo, atau tulisannya di chat ini supaya pengerjaan bisa dimulai." : ""}`) +
         tutup,
       p.t,
     );

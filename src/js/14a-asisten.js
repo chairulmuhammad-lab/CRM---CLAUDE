@@ -165,39 +165,128 @@ const jumlahDi = (s) =>
   s
     .replace(/\b[af]\d\b/g, " ")
     .match(/\b(\d{1,6})\s*(rim|box|dus|lembar|buku|set|pcs|buah|kotak|ream|books?|sheets?|boxes|pieces)\b/);
-/* Beberapa barang dalam satu kalimat dijumlahkan. Jika satu saja tidak jelas, tidak ditebak */
+/* Ukuran seperti 3x1 meter atau 300 x 100 cm */
+const ukuranDi = (s) => {
+  const m = s.match(/(\d+(?:\.\d+)?)\s*(?:m|meter)?\s*(?:x|×|kali|by)\s*(\d+(?:\.\d+)?)\s*(m\b|meter|cm)?/),
+    k = m?.[3] === "cm" ? 100 : 1;
+  return (
+    m && {
+      p: +m[1] / k,
+      l: +m[2] / k,
+      n: +(s.match(/(\d+)\s*(?:lembar|pcs|buah|pieces)/) || [0, 1])[1],
+      t: "",
+    }
+  );
+};
+/* Bahan yang sering ditanyakan. Kalau tidak dijual, katakan begitu; jangan menawarkan kertas lain seolah-olah sama */
+const BAHAN = [
+  [/\bart\s*(paper|kertas)\b/, "Art paper"],
+  [/\bart\s*cart?on\b/, "Art carton"],
+  [/\bivory\b/, "Ivory"],
+  [/\bduplex\b/, "Duplex"],
+  [/\b(stiker|sticker|vinyl)\b/, "Stiker"],
+  [/\b(kertas|cetak) (foto|photo)\b|\bphoto paper\b/, "Kertas foto"],
+  [/\bkarton\b/, "Karton"],
+  [/\bbuffalo\b/, "Buffalo"],
+  [/\bconcord\w*\b/, "Concorde"],
+  [/\bamplop\b/, "Amplop"],
+  [/\bkalender\b/, "Kalender"],
+  [/\ba3\b/, "Ukuran A3"],
+  [/\ba5\b/, "Ukuran A5"],
+  [/\ba6\b/, "Ukuran A6"],
+];
+/* asing: bahan yang disebut pembeli tetapi tidak ada pada barang yang cocok. pakai: barang jadi yang memakai bahan itu */
+function cekBahan(q, P) {
+  const s = q.toLowerCase();
+  for (const [re, n] of BAHAN) {
+    if (!re.test(s)) continue;
+    const punyaB = (p) => re.test([p.n, ...p.spek.map((x) => x.join(" "))].join(" ").toLowerCase());
+    if (P.some(punyaB)) continue;
+    return { n, pakai: T.produk.filter(punyaB) };
+  }
+  return null;
+}
+const tidakAda = (n) => `${n} ${/^Ukuran/.test(n) ? "belum ada" : "tidak dijual lepas"} di toko ini.`;
+const jawabBahan = ({ n, pakai }) => ({
+  t: [
+    tidakAda(n),
+    ...(pakai.length
+      ? [
+          `${/^Ukuran/.test(n) ? "Yang tersedia:" : "Bahan itu dipakai untuk"} ${pakai
+            .slice(0, 4)
+            .map((p) => p.n)
+            .join(", ")}.`,
+        ]
+      : []),
+    "Kalau tetap perlu, tanyakan ke admin.",
+  ],
+  b: [...pakai.slice(0, 2).map((p) => ({ t: p.n, d: `data-lihat="${esc(p.id)}"` })), tbl.wa],
+});
+/* Beberapa barang dalam satu kalimat dijumlahkan. Barang yang tidak jelas disebutkan, tidak dilewatkan dan tidak ditebak */
 function borongan(q) {
-  const B = q
-    .split(/\s*(?:[;\n+&]|,(?!\d)|\bdan\b|\bsama\b|\bserta\b|\band\b)\s*/i)
-    .map(luruskan)
-    .filter((x) => jumlahDi(x));
-  if (B.length < 2) return null;
-  const L = B.map((x) => {
-    const P = produkDitanya(x);
-    return { x, P, p: P.length === 1 && !meter(P[0]) ? P[0] : null, n: +jumlahDi(x)[1] };
-  });
+  const B = [];
+  for (const mentah of q.split(/\s*(?:[;\n+&]|,(?!\d)|\bdan\b|\bsama\b|\bserta\b|\band\b)\s*/i)) {
+    const x = luruskan(mentah),
+      P = produkDitanya(x),
+      asing = cekBahan(mentah, P),
+      angka = !!(jumlahDi(x) || ukuranDi(x)),
+      dulu = B.at(-1);
+    /* "kartu nama, 2 box" ditulis terpisah: jumlahnya milik barang sebelumnya */
+    if (angka && !P.length && !asing && dulu && !dulu.angka) Object.assign(dulu, { x: dulu.x + x, angka });
+    else if (angka || P.length || asing) B.push({ x, P, asing, angka });
+  }
+  if (B.length < 2 || !B.some((x) => x.angka)) return null;
+  const L = B.map((b) => {
+      const u = ukuranDi(b.x),
+        m = b.P.find(meter) || (u && !b.P.length && !b.asing && T.produk.find(meter));
+      if (b.asing) return { ...b, ket: tidakAda(b.asing.n) };
+      if (m && b.P.length < 2)
+        return u && luasTagih(m, u) > 0
+          ? { ...b, p: m, u, n: luasTagih(m, u) }
+          : { ...b, P: [m], ket: `${m.n}: sebutkan ukurannya, misalnya 3 x 1 meter.` };
+      const j = jumlahDi(b.x);
+      if (b.P.length === 1)
+        return j
+          ? { ...b, p: b.P[0], n: +j[1] }
+          : { ...b, ket: `${b.P[0].n}: sebutkan jumlahnya, misalnya ${nf(mn(b.P[0]))} ${b.P[0].u}.` };
+      return {
+        ...b,
+        ket: b.P.length
+          ? `Untuk "${b.x.trim()}", pilih yang mana: ${b.P.slice(0, 4)
+              .map((y) => y.n)
+              .join(", ")}?`
+          : `"${b.x.trim()}" tidak ada di toko.`,
+      };
+    }),
+    tulisan = (x) => (x.u ? `${x.p.n} ${teksUkuran(x.u)}` : `${nf(x.n)} ${x.p.u} ${x.p.n}`);
   const ragu = L.filter((x) => !x.p);
   if (ragu.length)
     return {
       t: [
-        ...L.filter((x) => x.p).map((x) => `${nf(x.n)} ${x.p.u} ${x.p.n}: ${rp(x.p.price * x.n)}.`),
-        ...ragu.map((x) =>
-          x.P.length
-            ? `Untuk "${x.x.trim()}", pilih yang mana: ${x.P.slice(0, 4)
-                .map((y) => y.n)
-                .join(", ")}?`
-            : `"${x.x.trim()}" tidak ada di toko.`,
-        ),
+        ...L.filter((x) => x.p).map((x) => `${tulisan(x)}: ${rp(x.p.price * x.n)}.`),
+        ...ragu.map((x) => x.ket),
+        ...(L.some((x) => x.p) ? ["Jumlahnya belum lengkap sampai semua barang jelas."] : []),
       ],
-      b: [tbl.wa],
+      b: [
+        ...ragu
+          .flatMap((x) => x.P)
+          .slice(0, 4)
+          .map((p) => ({ t: p.n, d: `data-lihat="${esc(p.id)}"` })),
+        tbl.wa,
+      ],
     };
+  /* Dua ukuran berbeda untuk barang yang sama tidak bisa sekaligus di keranjang */
+  const duaUkuran = L.some((x, n) => x.u && L.findIndex((y) => y.p === x.p) !== n);
   const G = {};
-  for (const x of L) (G[x.p.id] = G[x.p.id] || { p: x.p, n: 0 }).n += x.n;
+  for (const x of L) {
+    const y = (G[x.p.id + (x.u ? teksUkuran(x.u) : "")] ||= { p: x.p, u: x.u, n: 0 });
+    y.n += x.n;
+  }
   const M = Object.values(G),
     sulit = M.filter((x) => x.n < mn(x.p) || x.n > maks(x.p));
   return {
     t: [
-      ...M.map((x) => `${nf(x.n)} ${x.p.u} ${x.p.n}: ${rp(x.p.price * x.n)}.`),
+      ...M.map((x) => `${tulisan(x)}: ${rp(x.p.price * x.n)}.`),
       `Jumlah: ${rp(M.reduce((a, x) => a + x.p.price * x.n, 0))}.`,
       ...sulit.map((x) =>
         x.n < mn(x.p)
@@ -207,15 +296,16 @@ function borongan(q) {
       "Belum termasuk ongkir dan kode unik.",
     ],
     b: [
-      ...(sulit.length
+      ...(sulit.length || duaUkuran
         ? []
         : [
             {
               t: "Masukkan semua ke keranjang",
-              d: `data-asbor="${esc(M.map((x) => x.p.id + ":" + x.n).join(","))}"`,
+              d: `data-asbor="${esc(M.map((x) => [x.p.id, x.n, ...(x.u ? [x.u.p, x.u.l, x.u.n] : [])].join(":")).join(","))}"`,
             },
           ]),
       ...(AS.kat === "buyer" ? [{ t: "Minta penawaran", d: 'data-aswat="buyer"' }] : []),
+      ...(duaUkuran ? [tbl.produk(M.find((x) => x.u).p)] : []),
       ...(sulit.length ? [tbl.wa] : []),
     ],
   };
@@ -289,12 +379,10 @@ function jawab(q) {
     P = produkDitanya(s),
     p = P.length === 1 ? P[0] : null,
     ada1 = (re) => re.test(s),
-    uk = s.match(/(\d+(?:\.\d+)?)\s*(?:m|meter)?\s*(?:x|×|kali|by)\s*(\d+(?:\.\d+)?)\s*(m\b|meter|cm)?/),
+    uk = ukuranDi(s),
     sp = P.find(meter) || (uk && !P.length && T.produk.find(meter));
   if (uk && sp) {
-    const k = uk[3] === "cm" ? 100 : 1,
-      n = +(s.match(/(\d+)\s*(?:lembar|pcs|buah|pieces)/) || [0, 1])[1],
-      u = { p: +uk[1] / k, l: +uk[2] / k, n },
+    const u = uk,
       a = luasTagih(sp, u);
     if (a > 0 && a <= 2000)
       return {
@@ -351,6 +439,8 @@ function jawab(q) {
       t: ["Kirim desain atau contoh yang Anda punya ke admin lewat WhatsApp, nanti dibantu dari sana."],
       b: [tbl.wa],
     };
+  const asing = cekBahan(q, P);
+  if (asing) return jawabBahan(asing);
   const jml = p && !meter(p) && jumlahDi(s);
   if (jml) {
     const n = +jml[1],
@@ -403,7 +493,7 @@ function jawab(q) {
       t: [
         "1. Pilih produk dan jumlahnya.",
         "2. Checkout, pilih pengiriman, lalu bayar sesuai total.",
-        "3. Kirim pesanannya lewat WhatsApp bersama foto bukti.",
+        "3. Kirim pesanannya lewat WhatsApp bersama foto bukti dan desain Anda.",
         "4. Admin mengecek pembayaran, lalu mengabari Anda.",
       ],
       b: [tbl.semua],
@@ -428,7 +518,7 @@ function jawab(q) {
 const CONTOH_AS = {
   "": ["Harga spanduk 3 x 1 meter", "Kartu nama berapa?", "Cara pesan", "Ongkir"],
   satuan: ["Harga spanduk 3 x 1 meter", "Kartu nama berapa?", "Cara pesan", "Ongkir"],
-  ritel: ["10 rim HVS dan 10 buku nota", "Cara pesan", "Ongkir"],
+  ritel: ["10 rim HVS A4 80 gsm dan 10 buku nota 2 rangkap", "Cara pesan", "Ongkir"],
   buyer: ["Harga jumlah besar", "Invoice dan faktur pajak", "Cara bayar"],
 };
 /* Satu pesan: kotak kalimat, lalu tombolnya di luar kotak. Dipakai toko dan menu Ask */
@@ -502,7 +592,11 @@ document.addEventListener("click", (e) => {
   if (d.aswat) bukaPenawaran(d.aswat);
   if (d.asbor) {
     const B = d.asbor.split(",").map((x) => x.split(":"));
-    B.forEach(([id, n]) => tp(id) && tset(tp(id), +n, true));
+    B.forEach(([id, n, p, l, lb]) => {
+      if (!tp(id)) return;
+      if (p) TB.uk = { ...TB.uk, [id]: { t: "", ...TB.uk?.[id], p: +p, l: +l, n: +lb } };
+      tset(tp(id), +n, true);
+    });
     AS.L.push({ t: ["Sudah masuk keranjang."], b: [{ t: "Checkout", d: "data-checkout" }] });
     gambarAsisten();
   }

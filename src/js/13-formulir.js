@@ -413,7 +413,8 @@ document.addEventListener("input", (e) => {
     $("#uk-h").classList.toggle("bad", luasTagih(p, UK) > maks(p));
     $("#td-s").textContent = rp(p.price * luasTagih(p, UK));
   }
-  if (t.dataset.tq)
+  /* Kotak jumlah yang sedang dikosongkan untuk diganti tidak membuang barang. Nol baru berlaku setelah selesai mengetik */
+  if (t.dataset.tq && +t.value >= 1)
     tset(
       T.produk.find((p) => p.id === t.dataset.tq),
       t.value,
@@ -477,7 +478,7 @@ document.addEventListener("change", (e) => {
   }
   if (d.tq) {
     const p = T.produk.find((p) => p.id === d.tq);
-    tset(p, t.value, true);
+    if (t.value !== "") tset(p, t.value, true);
     t.value = TQ[p.id];
     setTimeout(tsum);
   }

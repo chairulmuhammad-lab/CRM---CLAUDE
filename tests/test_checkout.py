@@ -196,3 +196,19 @@ def test_pilihan_kota_bisa_diganti_langsung_dan_ikut_mode(buka, toko_html):
     gelap = latar("#pd")
     q.evaluate("document.documentElement.dataset.mode='light'")
     assert latar("#pd") == "rgb(255, 255, 255)" and gelap != latar("#pd")
+
+
+def test_pesan_wa_meminta_desain(buka, toko_html, foto):
+    q = buka(toko_html())
+    tambah(q, "sp") if q.locator("article [data-tp=sp]").count() else tambah(q, "nt")
+    q.click("[data-keranjang]") if q.locator("[data-keranjang]:visible").count() else q.click("#tk-kb")
+    q.click("#tk-go")
+    isi_pembeli(q)
+    q.click('[data-kr="ambil"]')
+    q.click('[data-lanjut="3"]')
+    q.click('[data-met="transfer"]')
+    q.set_input_files("#co-file", foto)
+    q.wait_for_timeout(400)
+    t = teks_wa(q)
+    assert "Desain untuk Nota NCR 2 rangkap: saya kirim di chat ini" in t
+    assert "desain Anda" in q.inner_text("#co-ket")

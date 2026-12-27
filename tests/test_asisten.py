@@ -101,3 +101,85 @@ def test_wa_dan_tanya_sepasang_kuning_tanpa_kembaran(buka, toko_html, lebar):
     warna = q.evaluate("['#tk-hub a','#tk-asb'].map(x=>getComputedStyle(document.querySelector(x)).backgroundColor)")
     assert warna[0] == warna[1]
     assert q.locator("footer.kf button, footer.kf a").count() == 0
+
+
+def toko_uji(toko_html):
+    """Toko dengan harga dan stok tetap, supaya hitungan di tes ini tidak ikut berubah dengan produk contoh."""
+    import build
+
+    P = build.data_toko()["produk"]
+    for p in P:
+        p["contoh"] = False
+        if p["id"] == "kn":
+            p.update(price=40000, sisa=1000)
+        if p["id"] == "nt":
+            p.update(price=12000, sisa=None)
+        if p["id"] == "sp":
+            p.update(price=25000, sisa=None)
+        if p["id"] == "hv":
+            p.update(price=72000, sisa=60)
+    return toko_html(produk=P)
+
+
+@pytest.mark.parametrize(
+    "t,ada,tidak",
+    [
+        ("kartu nama 2 box, spanduk 3x1 meter", ["Rp 80.000", "3 × 1 m", "Rp 75.000", "Rp 155.000"], []),
+        ("spanduk 3x1 meter dan kartu nama 2 box", ["Rp 155.000"], []),
+        ("kartu nama 2 box dan spanduk", ["Rp 80.000", "sebutkan ukurannya", "belum lengkap"], ["Jumlah: Rp"]),
+        ("kartu nama 2 box dan nota", ["Rp 80.000", "sebutkan jumlahnya"], ["Jumlah: Rp"]),
+        ("kartu nama, 2 box", ["Rp 80.000"], []),
+        ("ada art paper?", ["Art paper tidak dijual lepas"], ["HVS"]),
+        ("kertas a3 ada?", ["Ukuran A3 belum ada"], ["HVS"]),
+        ("2 box kartu nama dan 100 lembar ivory", ["Rp 80.000", "Ivory tidak dijual lepas"], ["Jumlah: Rp"]),
+        ("10 rim HVS A4 80 gsm dan 10 buku nota 2 rangkap", ["Rp 720.000", "Rp 120.000", "Rp 840.000"], []),
+        ("brosur art paper", ["Brosur"], ["tidak dijual"]),
+    ],
+)
+def test_semua_barang_ikut_dan_kertas_salah_tidak_ditawarkan(buka, toko_html, t, ada, tidak):
+    q = buka(toko_uji(toko_html))
+    j = tanya(q, t)
+    assert all(x in j for x in ada), j
+    assert not any(x in j for x in tidak), j
+
+
+def test_campuran_dengan_spanduk_masuk_keranjang(buka, toko_html):
+    q = buka(toko_uji(toko_html))
+    tanya(q, "kartu nama 2 box, spanduk 3x1 meter 2 lembar")
+    q.click("[data-asbor]")
+    q.click("#as-isi [data-checkout]")
+    t = q.inner_text("#co-item").replace("\xa0", " ")
+    assert "3 × 1 m, 2 lembar" in t and "Rp 150.000" in t and "Rp 80.000" in t
+
+
+def test_mengganti_jumlah_tidak_membuang_barang(buka, toko_html):
+    q = buka(toko_uji(toko_html))
+    tanya(q, "kertas hvs 3 rim")
+    q.click("[data-asisi]")
+    q.click("#as-isi [data-checkout]")
+    k = q.locator('#co-item [data-tq="hv"]')
+    k.fill("")
+    assert k.is_visible() and q.inner_text("#tk-n") == "1"
+    k.type("5")
+    assert "360." in q.inner_text("#co-item")
+    k.fill("")
+    k.blur()
+    q.wait_for_timeout(100)
+    assert q.input_value('#co-item [data-tq="hv"]') == "5"
+    k = q.locator('#co-item [data-tq="hv"]')
+    k.fill("0")
+    assert k.is_visible()
+    k.blur()
+    q.wait_for_timeout(100)
+    assert q.locator('#co-item [data-tq="hv"]').count() == 0 or not k.is_visible()
+
+
+def test_pembeli_diminta_mengirim_desain(buka, toko_html):
+    q = buka(toko_uji(toko_html))
+    tanya(q, "kertas hvs 3 rim")
+    q.click("[data-asisi]")
+    q.click("#as-isi [data-checkout]")
+    assert q.locator("#co-ds").is_hidden()
+    tanya(q, "kartu nama 2 box")
+    q.locator("[data-asisi]").last.click()
+    assert "Kartu nama 2 sisi" in q.inner_text("#co-ds")

@@ -955,7 +955,7 @@ Pembayaran online belum dipasang. Tanyakan ke admin dulu. >> Online payment is n
 Tiap pesanan punya kode unik. Bayar persis sampai angka terakhir, lalu unggah buktinya di checkout. >> Every order has a unique code. Pay the exact amount, then upload the proof at checkout.
 1. Pilih produk dan jumlahnya. >> 1. Choose products and quantities.
 2. Checkout, pilih pengiriman, lalu bayar sesuai total. >> 2. Check out, choose delivery, then pay the exact total.
-3. Kirim pesanannya lewat WhatsApp bersama foto bukti. >> 3. Send the order on WhatsApp with the proof photo.
+3. Kirim pesanannya lewat WhatsApp bersama foto bukti dan desain Anda. >> 3. Send the order on WhatsApp with the proof photo and your design.
 4. Admin mengecek pembayaran, lalu mengabari Anda. >> 4. The shop checks the payment, then contacts you.
 Ini yang kami jual: >> This is what we sell:
 Sama-sama. Senang bisa membantu. >> You are welcome. Glad to help.
@@ -1122,7 +1122,6 @@ Hubungi admin dari nomor yang dipakai memesan, dan sertakan kode pesanan yang di
 Sebutkan ukurannya, misalnya 3 x 1 meter, nanti kami hitung harganya. >> Tell us the size, for example 3 x 1 meters, and we will work out the price.
 Halo, ada yang bisa kami bantu? Sebutkan barang atau ukuran yang Anda cari. >> Hello, how can we help? Tell us the item or size you need.
 Untuk pertanyaan ini, admin yang bisa menjawab dengan pasti. >> Our staff can answer this one for certain.
-10 rim HVS dan 10 buku nota >> 10 reams of HVS and 10 receipt books
 Harga pembelian rutin >> Wholesale price
 Invoice dan faktur pajak >> Invoice and tax
 Cara bayar >> How to pay
@@ -1248,3 +1247,18 @@ Belum tersimpan. Barangnya masih ada di sini. Setelah koneksi kembali, tekan car
 Penjualan dibatalkan, stoknya dikembalikan. Closing {} perlu diulang >> Sale voided, stock returned. The closing for {} must be redone
 Expense tadi sudah tersimpan, tidak dicatat dua kali. Periksa daftarnya di bawah. >> The earlier expense is already saved, not recorded twice. Check the list below.
 Stoknya dikembalikan. Pakai ini hanya kalau penjualannya salah catat atau barangnya kembali. >> The stock is returned. Use this only when the sale was recorded by mistake or the goods came back.
+
+# Chat Tanya dan desain
+{} tidak dijual lepas di toko ini. >> {} is not sold separately in this shop.
+{} belum ada di toko ini. >> {} is not available in this shop yet.
+Bahan itu dipakai untuk {}. >> That material is used for {}.
+Yang tersedia: {}. >> Available: {}.
+Kalau tetap perlu, tanyakan ke admin. >> If you still need it, ask the shop.
+Ukuran {} >> Size {}
+{}: sebutkan ukurannya, misalnya 3 x 1 meter. >> {}: tell us the size, for example 3 x 1 meters.
+{}: sebutkan jumlahnya, misalnya {}. >> {}: tell us the quantity, for example {}.
+Jumlahnya belum lengkap sampai semua barang jelas. >> The total is not complete until every item is clear.
+10 rim HVS A4 80 gsm dan 10 buku nota 2 rangkap >> 10 reams of HVS A4 80 gsm and 10 books of nota 2 ply
+Siapkan desain untuk {}. Belum punya? Kirim tulisan, logo, atau contohnya. Semua dikirim di chat WhatsApp setelah memesan. >> Prepare the design for {}. Do not have one? Send the text, logo, or an example. Send everything in the WhatsApp chat after you order.
+WhatsApp terbuka dengan rincian pesanan. Lampirkan foto bukti dan desain Anda di chat itu, lalu kirim. >> WhatsApp opens with your order details. Attach the payment proof and your design in that chat, then send.
+Pastikan foto bukti dan desainnya sudah ikut terkirim di chat. Pengerjaan dimulai setelah desain diterima. >> Make sure the payment proof and the design were sent in the chat. Work starts once the design is received.
