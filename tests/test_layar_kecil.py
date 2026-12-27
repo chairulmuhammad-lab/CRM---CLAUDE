@@ -52,7 +52,7 @@ def test_ikon_wa_dan_asisten_ke_whatsapp(buka):
     q.fill("#as-q", "bisa cetak mug?")
     q.press("#as-q", "Enter")
     assert "admin yang bisa menjawab" in q.inner_text("#as-isi")
-    q.click("[data-aswa]")
+    q.click("#as-isi [data-aswa]")
     tautan = q.eval_on_selector_all("#tk-topik a", "e=>e.map(x=>decodeURIComponent(x.href))")
     assert len(tautan) == 6 and "Saya mau bertanya: bisa cetak mug?" in tautan[0]
     assert all(x.startswith("https://wa.me/6281200000000?text=Halo Pallontara.") and "Nota NCR 2 rangkap" in x for x in tautan)
@@ -114,3 +114,14 @@ def test_logo_dan_access_diam_saat_menu_digulir(buka):
     q.evaluate("scrollTo(0,500)")
     q.wait_for_timeout(200)
     assert letak() == awal
+
+
+def test_isi_more_terlihat_di_layar_pendek(buka):
+    q = buka(dok=dokumen_awal(), hash="#kasir")
+    q.set_viewport_size({"width": 1366, "height": 640})
+    q.click("#nav [data-lain]")
+    assert q.evaluate(
+        "[...document.querySelectorAll('#nav a.jr')].every((e) => {"
+        "const r = e.getBoundingClientRect();"
+        "return e.contains(document.elementFromPoint(r.left + 40, r.top + r.height / 2)); })"
+    )

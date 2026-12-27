@@ -75,7 +75,15 @@ let luas = false;
 const bukaMenu = (v) => {
   luas = v;
   $("#nav").classList.toggle("luas", v);
-  $("#nav [data-lain]")?.setAttribute("aria-expanded", String(v));
+  const b = $("#nav [data-lain]"),
+    gm = $("#nav .gm");
+  b?.setAttribute("aria-expanded", String(v));
+  /* Di layar pendek isinya jatuh di bawah batas menu. Gulir sampai terlihat, More tetap di layar */
+  if (v && b && gm) {
+    const sisa = gm.scrollHeight - gm.clientHeight - gm.scrollTop,
+      naik = b.getBoundingClientRect().top - gm.getBoundingClientRect().top;
+    if (sisa > 0) gm.scrollTop += Math.min(sisa, Math.max(0, naik));
+  }
 };
 document.addEventListener("click", (e) => {
   const t = e.target,

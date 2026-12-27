@@ -200,3 +200,10 @@
   border-color: var(--ink);
   color: var(--card);
 }
+
+/* Di layar lebar, More hanya tampil kalau ada menu tambahan untuk peran itu */
+@media (min-width: 761px) {
+  #nav:not(:has(a.jr)) [data-lain] {
+    display: none;
+  }
+}
