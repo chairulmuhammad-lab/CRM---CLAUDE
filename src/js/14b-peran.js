@@ -379,10 +379,8 @@ const contohAk = () =>
     .filter(([k]) => !k || bolehTopik(k))
     .map((x) => x[1]);
 const isiAk = () =>
-  AK.L.map(
-    (m) =>
-      `<div class="am${m.s ? " saya" : ""}">${m.t.map((x) => `<p${m.s ? " data-asli" : ""}>${esc(x).replace(/Rp (?=\d)/g, "Rp&nbsp;")}</p>`).join("")}${(m.b || []).map(([k, t]) => `<a class="bt" href="#${k}">${t}</a>`).join("")}</div>`,
-  ).join("") || '<p class="ksg">Pilih contoh di bawah, atau tulis pertanyaan Anda sendiri.</p>';
+  AK.L.map((m) => pesanChat(m, ([k, t]) => `<a class="bt o" href="#${k}">${t}</a>`)).join("") ||
+  '<p class="ksg">Pilih contoh di bawah, atau tulis pertanyaan Anda sendiri.</p>';
 V.tanya = () => {
   const p = peran();
   /* Peran berganti: jawaban lama dibuang */

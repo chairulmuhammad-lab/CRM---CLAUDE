@@ -4,56 +4,121 @@
   display: grid;
   gap: 14px;
 }
+/* Percakapan: 4px antarkalimat, 8px ke tombolnya, 20px ke pesan berikutnya */
+#as-isi,
 #ak-isi {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  max-height: max(260px, calc(100dvh - 440px));
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
-#ak-isi .am {
-  max-width: 92%;
-  padding: 12px 16px;
-  border-radius: 12px 12px 12px 3px;
+#as-isi {
+  padding: 16px;
+}
+#ak-isi {
+  max-height: max(260px, calc(100dvh - 440px));
+}
+:is(#as-isi, #ak-isi) > * {
+  flex: none;
+}
+:is(#as-isi, #ak-isi) > * + .am {
+  margin-top: 20px;
+}
+:is(#as-isi, #ak-isi) > .saya + .am {
+  margin-top: 12px;
+}
+:is(#as-isi, #ak-isi) .am {
+  max-width: min(100%, 60ch);
+  padding: 10px 14px;
+  border-radius: 14px 14px 14px 4px;
   background: var(--field);
   display: grid;
-  gap: 6px;
-  justify-items: start;
+  gap: 4px;
   overflow-wrap: anywhere;
 }
-#ak-isi .am p {
+:is(#as-isi, #ak-isi) .am p {
   margin: 0;
   line-height: 1.45;
 }
-#ak-isi .saya {
+:is(#as-isi, #ak-isi) .saya {
   align-self: flex-end;
-  border-radius: 12px 12px 3px 12px;
+  max-width: 85%;
+  border-radius: 14px 14px 4px 14px;
   background: light-dark(#000, #555);
   color: #fff;
 }
-#ak-isi .bt {
-  margin-top: 4px;
-  background: var(--card);
-}
-#ak-f {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-}
-#app #ak-f input,
-#app #ak-f button {
-  min-height: 46px;
-  margin: 0;
-}
-#app #ak-f input {
-  font-size: 16px;
-}
+/* Tombol jawaban: di luar kotak pesan, garis tipis */
+:is(#as-isi, #ak-isi) .ap,
+#as-isi .ac,
 #app .ak .ac {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+:is(#as-isi, #ak-isi) .ap {
+  margin-top: 8px;
+}
+#as-isi .ac {
+  margin-top: 12px;
+}
+#toko #as-isi button,
+#app .ak .ap .bt,
+#app .ak .ac button {
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  line-height: 1.25;
+  text-align: left;
+  font-weight: 500;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px light-dark(#bdbdbd, #5c5c5c);
+}
+@media (hover: hover) {
+  #toko #as-isi button:hover,
+  #app .ak .ap .bt:hover,
+  #app .ak .ac button:hover {
+    background: var(--field);
+  }
+}
+/* Isian dan tombol kirim jadi satu kotak */
+#toko #as-f,
+#ak-f {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+#toko #as-f {
+  margin: 0 12px 12px;
+}
+#toko #as-f:focus-within,
+#app #ak-f:focus-within {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+#toko #as-f input,
+#app #ak-f input {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  font-size: 16px;
+  background: none;
+  box-shadow: none;
+  outline: 0;
+}
+#toko #as-f button,
+#app #ak-f button {
+  min-height: 44px;
+  margin: 0;
+  border-radius: 9px;
+  background: light-dark(#000, #f5f5f5);
+  color: light-dark(#fff, #000);
 }
 #app .gt {
   overflow-x: auto;
@@ -84,4 +149,11 @@
 }
 #app table.bts .tdk {
   color: var(--mut);
+}
+/* Garis fokus cukup satu, di kotak luarnya */
+#toko #as-f input:is(:focus, :focus-visible),
+#app .ak #ak-f input:is(:focus, :focus-visible) {
+  outline: 0 !important;
+  border: 0;
+  box-shadow: none !important;
 }

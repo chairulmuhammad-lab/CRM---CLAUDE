@@ -381,7 +381,7 @@ input[data-dl] {
   right: 18px;
   bottom: calc(18px + env(safe-area-inset-bottom));
   width: min(390px, calc(100vw - 24px));
-  height: min(580px, calc(100dvh - 90px));
+  max-height: min(600px, calc(100dvh - 90px));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   border-radius: 14px;
@@ -411,71 +411,16 @@ input[data-dl] {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 10px 12px 18px;
+  padding: 12px 8px 12px 16px;
   border-bottom: 1px solid var(--line);
 }
 #toko #tk-as h2 {
+  outline: 0;
   font-size: var(--f2);
   margin: 0;
 }
 #toko #tk-as .tt {
   position: static;
-}
-#as-isi {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-}
-#as-isi .am {
-  max-width: 92%;
-  padding: 10px 14px;
-  border-radius: 12px 12px 12px 3px;
-  background: var(--field);
-  display: grid;
-  gap: 6px;
-  overflow-wrap: anywhere;
-}
-#as-isi .am p {
-  margin: 0;
-  line-height: 1.4;
-}
-#as-isi .saya {
-  align-self: flex-end;
-  border-radius: 12px 12px 3px 12px;
-  background: var(--g);
-  color: #fff;
-}
-#toko #as-isi button {
-  min-height: 44px;
-  padding: 8px 14px;
-  line-height: 1.25;
-  text-align: left;
-  background: var(--card);
-}
-#as-isi .ac {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-#toko #as-f {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  padding: 12px;
-  border-top: 1px solid var(--line);
-}
-#toko #as-f input {
-  min-height: 46px;
-  font-size: 16px;
-}
-#toko #as-f button {
-  min-height: 46px;
-  background: var(--g);
-  color: #fff;
 }
 @media (max-width: 760px) {
   #toko.isi:not(.tkd):not(.tkc) #tk-asb {

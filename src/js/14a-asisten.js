@@ -428,27 +428,34 @@ function jawab(q) {
 const CONTOH_AS = {
   "": ["Harga spanduk 3 x 1 meter", "Kartu nama berapa?", "Cara pesan", "Ongkir"],
   satuan: ["Harga spanduk 3 x 1 meter", "Kartu nama berapa?", "Cara pesan", "Ongkir"],
-  ritel: ["10 rim HVS A4 80 gsm dan 10 buku nota 2 rangkap", "Harga pembelian rutin", "Ongkir"],
+  ritel: ["10 rim HVS dan 10 buku nota", "Cara pesan", "Ongkir"],
   buyer: ["Harga jumlah besar", "Invoice dan faktur pajak", "Cara bayar"],
 };
+/* Satu pesan: kotak kalimat, lalu tombolnya di luar kotak. Dipakai toko dan menu Ask */
+const pesanChat = (m, tombol) =>
+  `<div class="am${m.s ? " saya" : ""}">${m.t.map((x) => `<p${m.s ? " data-asli" : ""}>${esc(x).replace(/Rp (?=\d)/g, "Rp&nbsp;")}</p>`).join("")}</div>${m.b?.length ? `<div class="ap">${m.b.map(tombol).join("")}</div>` : ""}`;
 function gambarAsisten() {
   $("#as-isi").innerHTML =
-    AS.L.map(
-      (m) =>
-        `<div class="${m.s ? "am saya" : "am"}">${m.t.map((x) => `<p${m.s ? " data-asli" : ""}>${esc(x).replace(/Rp (?=\d)/g, "Rp&nbsp;")}</p>`).join("")}${(m.b || []).map((b) => `<button type="button" class="o" ${b.d}>${esc(b.t)}</button>`).join("")}</div>`,
-    ).join("") +
-    (AS.L.length < 2 || AS.baru
+    AS.L.map((m) => pesanChat(m, (b) => `<button type="button" class="o" ${b.d}>${esc(b.t)}</button>`)).join(
+      "",
+    ) +
+    (AS.baru
       ? `<div class="ac">${CONTOH_AS[AS.kat].map((x) => `<button type="button" class="o" data-ascontoh="${esc(x)}">${esc(x)}</button>`).join("")}</div>`
       : "");
   const e = $("#as-isi");
-  e.scrollTop = e.scrollHeight;
+  /* Jawaban panjang dibaca dari pertanyaannya, bukan dari ujung bawah */
+  const s = e.querySelectorAll(".saya");
+  e.scrollTop = s.length ? s[s.length - 1].offsetTop - 16 : 0;
 }
+/* Pilihan pembeli cukup sekali: setelah dipakai, tombolnya hilang */
+const lepasPilihan = () => AS.L.forEach((m) => m.pk && delete m.b);
 function tanyaAsisten(q) {
   q = q.trim().slice(0, 300);
   if (!q) return;
   AS.tanya = q;
   AS.baru = false;
   AS.kat = tebakKat(q) || AS.kat;
+  lepasPilihan();
   AS.L.push({ s: 1, t: [q] }, jawab(q));
   AS.L = AS.L.slice(-40);
   gambarAsisten();
@@ -462,14 +469,15 @@ function bukaAsisten(v) {
   if (!AS.L.length)
     AS.L.push({
       t: [
-        "Selamat datang di Pallontara.",
-        "Sebutkan barang, ukuran, dan jumlahnya. Kami hitungkan harganya.",
+        "Selamat datang. Tulis barang dan jumlahnya, kami hitungkan harganya.",
         "Anda membeli untuk siapa?",
       ],
+      pk: 1,
       b: pilihKat(),
     });
   gambarAsisten();
-  $("#as-q").focus();
+  /* Di HP papan ketik jangan langsung menutupi pilihan */
+  $(matchMedia("(pointer: coarse)").matches ? "#as-j" : "#as-q").focus();
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("button");
@@ -487,6 +495,7 @@ document.addEventListener("click", (e) => {
   if (d.askat) {
     AS.kat = d.askat;
     AS.baru = true;
+    lepasPilihan();
     AS.L.push({ s: 1, t: [KATP[d.askat].t] }, { t: KATP[d.askat].j, b: KATP[d.askat].b() });
     gambarAsisten();
   }

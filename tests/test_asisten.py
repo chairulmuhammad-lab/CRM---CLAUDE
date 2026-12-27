@@ -9,7 +9,7 @@ def tanya(q, t):
         q.click("#tk-asb")
     q.fill("#as-q", t)
     q.press("#as-q", "Enter")
-    return q.inner_text("#as-isi .am:last-of-type").replace("\xa0", " ")
+    return q.locator("#as-isi .am").last.inner_text().replace("\xa0", " ")
 
 
 @pytest.mark.parametrize(
@@ -73,3 +73,21 @@ def test_jumlah_di_bawah_minimum_diperingatkan_di_crm(buka):
     q.click("[data-pesan]")
     q.fill('[data-q="nt"]', "3")
     assert "Nota NCR 2 rangkap minimum 10 buku" in q.inner_text("#wtot")
+
+
+@pytest.mark.parametrize("lebar", [320, 390, 1440])
+def test_sapaan_chat_utuh_dan_jaraknya_teratur(buka, toko_html, lebar):
+    q = buka(toko_html(), lebar=lebar)
+    q.click("#tk-asb")
+    q.wait_for_timeout(400)
+    isi = q.locator("#as-isi")
+    assert isi.evaluate("e=>e.scrollTop===0&&e.scrollHeight<=e.clientHeight")
+    assert q.locator("#as-isi button").count() == 3
+    q.click("[data-askat=ritel]")
+    # Pilihan pembeli hilang setelah dipakai, tombol berada di luar kotak pesan
+    assert q.locator("[data-askat]").count() == 0 and q.locator("#as-isi .am button").count() == 0
+    assert isi.evaluate("e=>e.scrollWidth<=e.clientWidth")
+    tanya(q, "10 rim HVS dan 10 buku nota")
+    assert isi.evaluate(
+        "e=>{const s=[...e.querySelectorAll('.saya')].pop().getBoundingClientRect(),r=e.getBoundingClientRect();return s.top>=r.top&&s.bottom<=r.bottom}"
+    )

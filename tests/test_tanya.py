@@ -21,7 +21,7 @@ SEMUA = ["INV-2612-077", "Rahma", "siapa yang belum lunas", "alamat Rahma", "cas
 def ask(q, t):
     q.fill("#ak-q", t)
     q.press("#ak-q", "Enter")
-    return q.inner_text("#ak-isi .am:last-of-type").replace("\xa0", " ")
+    return q.locator("#ak-isi .am").last.inner_text().replace("\xa0", " ")
 
 
 @pytest.mark.parametrize(
