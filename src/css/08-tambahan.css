@@ -382,6 +382,7 @@ input[data-dl] {
 }
 #toko .dok :is(a, button) {
   min-width: 96px;
+  text-decoration: none;
   padding: 0 20px 0 16px;
 }
 #toko .dok svg {
