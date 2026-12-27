@@ -32,6 +32,7 @@ Berkas digabung menurut nomor urut ke dalam satu blok kode, jadi fungsi di satu 
 | `10-terbit` | Penerbitan toko, termasuk stok dan nama toko otomatis |
 | `11-dialog` sampai `13-formulir` | Dialog, tombol, dan isian |
 | `12a-ubah-pesanan` | Penyimpanan bergiliran antaradmin, ubah dan batalkan pesanan, riwayat, unduhan |
+| `12b-ekspor-drive`, `12c-invoice-pdf` | Spreadsheet dan invoice PDF A4 ke Google Drive pemilik. Nama berkas diawali tanggal, misalnya 20261227 |
 | `14b-peran` | Peran admin, bendahara, dan PCL: menu, tombol, dan batas penyimpanan |
 | `14-tampilan`, `15-mulai` | Mode terang dan gelap, gambar ulang, izin akses, mulai |
 

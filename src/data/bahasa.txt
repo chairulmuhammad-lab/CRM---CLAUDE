@@ -738,6 +738,11 @@ Uang tunai masuk >> Cash received
 Uang tunai keluar >> Cash paid out
 Transfer {} dan QRIS {} tidak masuk laci. Cocokkan dengan mutasi. >> Transfers {} and QRIS {} are not in the drawer. Check them against your statement.
 Transfer {} dan QRIS {} tidak masuk laci. Cocokkan dengan mutasi. Ada {} yang cara bayarnya tidak tercatat dan tidak dihitung di laci. >> Transfers {} and QRIS {} are not in the drawer. Check them against your statement. {} has no recorded payment method and is not counted in the drawer.
+Simpan {} PDF ke Drive >> Save {} PDF to Drive
+Simpan PDF ke Drive >> Save PDF to Drive
+Unduh PDF >> Download PDF
+PDF tersimpan di Google Drive {} >> PDF saved to Google Drive {}
+{} invoice tersimpan di Google Drive >> {} invoices saved to Google Drive
 Aktif sejak {} >> Active since {}
 Peran {} >> Role of {}
 Bendahara >> Treasurer

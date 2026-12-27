@@ -232,7 +232,7 @@ const V = {
       top(
         "Invoices",
         "Kurang bayar ditagih di hari ke-15 dan ke-30 sejak invoice terbit.",
-        `<input class="find" id="cari" type="search" placeholder="Cari nama, nomor, nominal" aria-label="Cari tagihan" value="${esc(U.q)}"><button class="o" data-drive>Ekspor ke Spreadsheet</button>`,
+        `<input class="find" id="cari" type="search" placeholder="Cari nama, nomor, nominal" aria-label="Cari tagihan" value="${esc(U.q)}"><button class="o" data-drive>Ekspor ke Spreadsheet</button>${pemilik && perluArsip().length ? `<button data-pdfsemua>Simpan ${perluArsip().length} PDF ke Drive</button>` : ""}`,
       ) +
       `<section class="card"><div class="tabs">${X.map((x) => `<button data-f="${x}" aria-pressed="${U.flt === x}">${x} ${x == "Semua" ? A.length : A.filter((i) => status(i) === x).length}</button>`).join("")}</div><div id="rows"></div></section>`
     );

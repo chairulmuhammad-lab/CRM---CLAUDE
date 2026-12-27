@@ -1,0 +1,351 @@
+/* Invoice PDF A4 tanpa pustaka, disimpan ke Google Drive atau diunduh.
+   Huruf Helvetica bawaan PDF; lebar hurufnya dipakai untuk rata kanan dan memotong baris */
+const LEBAR = {
+    a: [
+      278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556,
+      556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722,
+      278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278,
+      469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333,
+      500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
+    ],
+    b: [
+      278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556,
+      556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278,
+      556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584,
+      556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611, 389, 556,
+      333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584,
+    ],
+  },
+  LOGO_PDF =
+    "118 210 m 40 210 l 17.91 210 0 192.09 0 170 c 0 80 l 0 35.82 35.82 0 80 0 c 124.18 0 160 35.82 160 80 c 160 115.35 131.35 144 96 144 c 60.65 144 32 115.35 32 80 c 32 61.1 43.09 43.96 60.34 36.21 c 77.58 28.47 97.76 31.57 111.89 44.12 c 116.8 48.54 117.22 56.09 112.84 61.02 c 108.45 65.96 100.9 66.42 95.94 62.06 c 88.88 55.78 78.79 54.23 70.17 58.11 c 61.55 61.98 56 70.55 56 80 c 56 102.09 73.91 120 96 120 c 118.09 120 136 102.09 136 80 c 136 49.07 110.93 24 80 24 c 49.07 24 24 49.07 24 80 c 24 170 l 24 178.84 31.16 186 40 186 c 118 186 l 124.63 186 130 191.37 130 198 c 130 204.63 124.63 210 118 210 c f";
+const latin = (x) =>
+  String(x ?? "")
+    .normalize("NFC")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201c\u201d]/g, '"')
+    .replace(/[\u2012-\u2015\u2212]/g, "-")
+    .replace(/[\u00a0\s]+/g, " ")
+    .replace(/\p{Extended_Pictographic}|\ufe0f|\u200d/gu, "")
+    .replace(/[^\x20-\x7e\xa1-\xff]/g, "?");
+const lebarPdf = (x, u, b) =>
+  ([...x].reduce((a, c) => a + (LEBAR[b ? "b" : "a"][c.charCodeAt(0) - 32] ?? 556), 0) * u) / 1000;
+/* Memotong teks menjadi baris. Kata yang lebih panjang dari kolomnya ikut dipotong */
+function barisPdf(x, u, b, w) {
+  const L = [];
+  let k = "";
+  for (let s of latin(x).trim().split(" ")) {
+    if (k && lebarPdf(k + " " + s, u, b) <= w) k += " " + s;
+    else {
+      if (k) L.push(k);
+      while (lebarPdf(s, u, b) > w) {
+        let n = s.length;
+        while (n > 1 && lebarPdf(s.slice(0, n), u, b) > w) n--;
+        L.push(s.slice(0, n));
+        s = s.slice(n);
+      }
+      k = s;
+    }
+  }
+  return k || !L.length ? [...L, k] : L;
+}
+const statusPdf = (i) =>
+  i.batal
+    ? "Dibatalkan"
+    : over(i)
+      ? "Lebih bayar"
+      : !left(i)
+        ? "Lunas"
+        : paid(i)
+          ? "Dibayar sebagian"
+          : "Belum dibayar";
+function invoicePdf(i) {
+  const KI = 48,
+    KA = 547,
+    H = [];
+  let o,
+    y = 0;
+  const n = (v) => (+v).toFixed(2),
+    baru = () => H.push((o = [])),
+    T = (x, yy, s, u = 10, { b, r, c = 0 } = {}) => {
+      const t = latin(s);
+      o.push(
+        `BT ${c} g /F${b ? 2 : 1} ${u} Tf ${n(r ? x - lebarPdf(t, u, b) : x)} ${n(842 - yy)} Td (${t.replace(/[\\()]/g, "\\$&")}) Tj ET`,
+      );
+    },
+    garis = (yy, a = KI, z = KA, c = 0.86, t = 0.7) =>
+      o.push(`${c} G ${t} w ${n(a)} ${n(842 - yy)} m ${n(z)} ${n(842 - yy)} l S`),
+    blok = (x, s, u, w, ps) => {
+      for (const l of barisPdf(s, u, ps?.b, w)) {
+        T(x, y, l, u, ps);
+        y += u * 1.45;
+      }
+    },
+    c = cfg(),
+    abu = { c: 0.35 },
+    tg = (t) => new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const lunas = !left(i) && i.pays?.length;
+  baru();
+  o.push(`q 0 g 0.19 0 0 -0.19 ${KI} 800 cm ${LOGO_PDF} Q`);
+  T(88, 66, nama(), 20, { b: 1 });
+  T(88, 81, "Percetakan dan kertas, Makassar", 10, abu);
+  T(KA, 66, "Invoice", 24, { b: 1, r: 1 });
+  T(KA, 81, i.no, 11, { r: 1 });
+  o.push(`0.98 0.882 0.129 rg ${KI} ${842 - 103} ${KA - KI} 3 re f`);
+  y = 132;
+  T(KI, y, "Kepada", 9, abu);
+  T(330, y, "Tanggal terbit", 9, abu);
+  T(KA, y, tg(i.made), 10, { r: 1 });
+  T(330, y + 18, i.batal ? "Dibatalkan" : lunas ? "Tanggal lunas" : "Batas pelunasan", 9, abu);
+  T(KA, y + 18, tg(i.batal || (lunas ? i.pays.at(-1).t : plus(i.made, TOL[1]))), 10, { r: 1 });
+  T(330, y + 36, "Status", 9, abu);
+  T(KA, y + 36, statusPdf(i), 10, { b: 1, r: 1 });
+  if (i.ref) {
+    T(330, y + 54, "Kode pesanan", 9, abu);
+    T(KA, y + 54, i.ref, 10, { r: 1 });
+  }
+  y += 17;
+  blok(KI, i.c, 12, 250, { b: 1 });
+  if (i.tel) blok(KI, "WhatsApp " + i.tel, 10, 250);
+  if (i.kirim?.via)
+    blok(KI, i.kirim.via + (dikirim(i) && i.kirim.alamat ? ": " + i.kirim.alamat : ""), 10, 250);
+  y = Math.max(y, 204) + 18;
+  const kepala = () => {
+    T(KI, y, "Barang", 9, abu);
+    T(350, y, "Jumlah", 9, { ...abu, r: 1 });
+    T(450, y, "Harga", 9, { ...abu, r: 1 });
+    T(KA, y, "Total", 9, { ...abu, r: 1 });
+    garis(y + 8, KI, KA, 0, 1);
+    y += 26;
+  };
+  kepala();
+  const harga = i.price ?? i.total,
+    I = (i.items || []).length
+      ? i.items.map((x) => [
+          `${x.n}${x.sku ? ` (${x.sku})` : ""}`,
+          `${nf(x.q)} ${x.u || ""}`,
+          rp(x.p),
+          rp(x.p * x.q),
+        ])
+      : [[i.job, "", "", rp(harga)]],
+    beda = (i.items || []).length ? harga - i.items.reduce((a, x) => a + x.p * x.q, 0) : 0;
+  if (beda) I.push(["Penyesuaian harga", "", "", (beda < 0 ? "-" : "") + rp(Math.abs(beda))]);
+  for (const [a, q, h, t] of I) {
+    const L = barisPdf(a, 10, 0, 235);
+    if (y + L.length * 15 > 770) {
+      baru();
+      y = 60;
+      kepala();
+    }
+    T(350, y, q, 10, { r: 1 });
+    T(450, y, h, 10, { r: 1 });
+    T(KA, y, t, 10, { r: 1 });
+    for (const l of L) {
+      T(KI, y, l);
+      y += 15;
+    }
+    garis(y - 5);
+    y += 11;
+  }
+  const J = [
+    ["Subtotal", rp(harga)],
+    ...(i.ppn ? [["PPN", rp(i.ppn)]] : []),
+    ...(i.kirim?.ongkir ? [[`Ongkir ${i.kirim.via}`, rp(i.kirim.ongkir)]] : []),
+    ...(i.kode ? [["Kode unik", rp(i.kode)]] : []),
+    ["Total", rp(i.total), 1],
+    ...(i.pays || []).map((p) => [`Dibayar ${tgl(p.t)}${p.m ? `, ${p.m}` : ""}`, "-" + rp(p.n)]),
+    ...(i.refund || []).map((p) => [`Dikembalikan ${tgl(p.t)}`, rp(p.n)]),
+    [over(i) ? "Kelebihan bayar" : "Sisa tagihan", rp(over(i) || left(i)), 1],
+  ];
+  if (y + J.length * 19 + 110 > 800) {
+    baru();
+    y = 60;
+  }
+  y += 6;
+  const atas = y;
+  for (const [a, h, b] of J) {
+    if (b) garis(y - 13, 330, KA, 0, 0.8);
+    T(330, y, a, b ? 11 : 10, b ? { b } : abu);
+    T(KA, y, h, b ? 11 : 10, { b, r: 1 });
+    y += b ? 22 : 18;
+  }
+  const bawah = y;
+  y = atas;
+  if (i.catatan) {
+    T(KI, y, "Catatan", 9, abu);
+    y += 15;
+    barisPdf(i.catatan, 10, 0, 240)
+      .slice(0, 8)
+      .forEach((l) => {
+        T(KI, y, l);
+        y += 14.5;
+      });
+    y += 10;
+  }
+  if (!i.batal && left(i) && c.norek) {
+    T(KI, y, "Pembayaran", 9, abu);
+    y += 15;
+    blok(KI, `${c.bank || ""} ${c.norek}`, 11, 240, { b: 1 });
+    if (c.anrek) blok(KI, "a.n. " + c.anrek, 10, 240);
+    blok(KI, "Bayar persis sampai angka terakhir supaya mudah dicocokkan.", 9, 240, abu);
+  }
+  y = Math.max(y, bawah);
+  H.forEach((h, k) => {
+    o = h;
+    garis(790);
+    T(KI, 806, `Terima kasih atas pesanan Anda.${c.watoko ? ` WhatsApp ${c.watoko}` : ""}`, 9, abu);
+    T(KA, 806, `Halaman ${k + 1} dari ${H.length}`, 9, { ...abu, r: 1 });
+  });
+  const O = [
+    "<</Type/Catalog/Pages 2 0 R>>",
+    `<</Type/Pages/Count ${H.length}/Kids[${H.map((_, k) => `${6 + k * 2} 0 R`).join(" ")}]>>`,
+    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>",
+    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>",
+    `<</Title(Invoice ${latin(i.no).replace(/[\\()]/g, "\\$&")})/Producer(Pallontara CRM)>>`,
+    ...H.flatMap((h, k) => {
+      const s = h.join("\n");
+      return [
+        `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${7 + k * 2} 0 R>>`,
+        `<</Length ${s.length}>>\nstream\n${s}\nendstream`,
+      ];
+    }),
+  ];
+  let f = "%PDF-1.4\n";
+  const at = O.map((x, k) => {
+    const a = f.length;
+    f += `${k + 1} 0 obj\n${x}\nendobj\n`;
+    return a;
+  });
+  const xr = f.length;
+  f += `xref\n0 ${O.length + 1}\n0000000000 65535 f \n${at.map((a) => String(a).padStart(10, "0") + " 00000 n \n").join("")}trailer<</Size ${O.length + 1}/Root 1 0 R/Info 5 0 R>>\nstartxref\n${xr}\n%%EOF`;
+  return f;
+}
+/* Semua berkas di Drive diawali tahun, bulan, dan tanggal, misalnya 20261227 */
+const kodeTgl = (t) => tglIsi(t).replaceAll("-", ""),
+  berkasInv = (i) =>
+    `${kodeTgl(i.made)} ${i.no} ${latin(i.c)
+      .replace(/[\\/:*?"<>|]/g, " ")
+      .replace(/ +/g, " ")
+      .trim()
+      .slice(0, 60)}`;
+/* Sidik isi invoice. Kalau isinya berubah setelah disimpan, versi baru disimpan sebagai revisi */
+const sidik = (i) =>
+  [
+    i.total,
+    paid(i),
+    JSON.stringify(i.refund || []),
+    i.c,
+    i.job,
+    i.price,
+    i.catatan || "",
+    i.batal ? 1 : 0,
+  ].join("|");
+const perluArsip = () =>
+  orders()
+    .filter((i) => (i.arsip ? i.arsip.v !== sidik(i) : !i.batal && !left(i)))
+    .sort((a, b) => a.made - b.made);
+async function dBulan(mcp, t) {
+  const w = new Date(t);
+  let induk = "";
+  for (const f of [
+    "Pallontara CRM",
+    "01 Invoices",
+    String(w.getFullYear()),
+    `${String(w.getMonth() + 1).padStart(2, "0")} ${w.toLocaleDateString("id-ID", { month: "long" })}`,
+  ])
+    induk = await dFolder(mcp, f, induk);
+  return induk;
+}
+async function simpanInv(mcp, id) {
+  const i = ord(id),
+    v = sidik(i),
+    ke = (i.arsip?.n || 0) + 1,
+    title = `${berkasInv(i)}${ke > 1 ? ` revisi ${ke - 1}` : ""}.pdf`,
+    induk = await dBulan(mcp, i.made);
+  /* Dicari dulu: percobaan sebelumnya bisa saja sudah berhasil walaupun jawabannya hilang */
+  const ada = dIsi(
+    await mcp.callTool(DRIVE, "search_files", {
+      query: `title = '${title.replace(/[\\']/g, "\\$&")}' and trashed = false and parentId = '${induk}'`,
+      excludeContentSnippets: true,
+      pageSize: 5,
+    }),
+  );
+  if (!(ada.files || []).some((f) => f.title === title)) {
+    const f = dIsi(
+      await mcp.callTool(DRIVE, "create_file", {
+        title,
+        parentId: induk,
+        contentMimeType: "application/pdf",
+        disableConversionToGoogleType: true,
+        base64Content: btoa(invoicePdf(i)),
+      }),
+    );
+    if (!f.id) throw { code: "kosong" };
+  }
+  await aman(() => save([upd(id, (o) => (o.arsip = { v, n: ke, t: Date.now() }))], ""), null, ["orders"]);
+}
+let dJeda = 0,
+  dNanti = 0;
+/* Dari tombol: semua yang belum tersimpan, atau satu invoice. Setelah berhasil sekali, berikutnya otomatis */
+async function simpanDrive(L, diam) {
+  if (dSibuk || !pemilik || demo) return;
+  dSibuk = true;
+  let n = 0;
+  if (!diam) toast("Menyimpan ke Drive…");
+  try {
+    const mcp = await window.claude.use("mcp");
+    if (!mcp) throw { code: "not_granted" };
+    for (const id of L) {
+      if (!S.orders[id]) continue;
+      await simpanInv(mcp, id);
+      n++;
+    }
+    if (!cfg().arsip) save([["config", "", { ...clone(cfg()), arsip: true }]], "");
+    if (n) toast(`${n} invoice tersimpan di Google Drive`);
+  } catch (e) {
+    for (const k in dIngat) delete dIngat[k];
+    dJeda = Date.now() + 6e5;
+    toast(galatDrive(e?.code || ""));
+  }
+  dSibuk = false;
+  sched();
+}
+function arsipOtomatis() {
+  if (!pemilik || demo || !ready || dSibuk || dNanti || !cfg().arsip || Date.now() < dJeda) return;
+  if (!perluArsip().length) return;
+  dNanti = setTimeout(() => {
+    dNanti = 0;
+    if (dlg.open || typing()) return sched();
+    simpanDrive(
+      perluArsip().map((i) => i.id),
+      true,
+    );
+  }, 4000);
+}
+async function unduhInv(id) {
+  const i = ord(id);
+  try {
+    const u = await window.claude.use("downloads");
+    if (!u) throw 0;
+    await u.save({
+      filename: berkasInv(i) + ".pdf",
+      data: Uint8Array.from(invoicePdf(i), (x) => x.charCodeAt(0)),
+    });
+    toast("Berkas diunduh");
+  } catch (e) {
+    toast(
+      /declin|cancel|den/.test(e?.code || "")
+        ? "Unduhan dibatalkan"
+        : "Unduhan tidak tersedia di sini. Coba dari browser komputer.",
+    );
+  }
+}
+document.addEventListener("click", (e) => {
+  const d = e.target.closest?.("button")?.dataset;
+  if (!d) return;
+  if (d.pdf) unduhInv(d.pdf);
+  if (d.pdfdrive) {
+    dlg.close();
+    simpanDrive([d.pdfdrive]);
+  }
+  if ("pdfsemua" in d) simpanDrive(perluArsip().map((i) => i.id));
+});

@@ -145,6 +145,14 @@ async function dFolder(mcp, nama, induk) {
   dIngat[k] = { id, t: Date.now() };
   return id;
 }
+const galatDrive = (c, kirim) =>
+  /server_not|needs_reauth|selection_required/.test(c)
+    ? "Google Drive belum tersambung. Sambungkan di Settings, Connectors di claude.ai, lalu coba lagi."
+    : /not_|consent|approval|blocked|capability/.test(c)
+      ? "Akses Google Drive belum diizinkan. Buka halaman ini di claude.ai, lalu pilih izinkan."
+      : kirim
+        ? "Belum ada kepastian dari Google Drive. Periksa foldernya sebelum mengekspor lagi."
+        : "Belum tersimpan ke Google Drive. Coba lagi.";
 let dSibuk = false;
 async function eksporInvoice(b) {
   if (dSibuk) return;
@@ -163,7 +171,6 @@ async function eksporInvoice(b) {
     if (!mcp) throw { code: "not_granted" };
     const w = new Date(),
       dua = (x) => String(x).padStart(2, "0"),
-      bulan = `${dua(w.getMonth() + 1)} ${w.toLocaleDateString("id-ID", { month: "long" })}`,
       data = xlsx(
         "Invoices",
         [
@@ -195,15 +202,13 @@ async function eksporInvoice(b) {
             i.catatan,
           ]),
       );
-    let induk = "";
-    for (const f of ["Pallontara CRM", "01 Invoices", String(w.getFullYear()), bulan])
-      induk = await dFolder(mcp, f, induk);
+    const induk = await dBulan(mcp, w);
     let biner = "";
     for (let i = 0; i < data.length; i += 8192) biner += String.fromCharCode(...data.subarray(i, i + 8192));
     kirim = true;
     const f = dIsi(
       await mcp.callTool(DRIVE, "create_file", {
-        title: `Invoices ${tglIsi(w)} ${dua(w.getHours())}.${dua(w.getMinutes())}`,
+        title: `${kodeTgl(w)} Invoices ${dua(w.getHours())}.${dua(w.getMinutes())}`,
         parentId: induk,
         contentMimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         base64Content: btoa(biner),
@@ -223,15 +228,7 @@ async function eksporInvoice(b) {
   } catch (e) {
     const c = e?.code || "";
     for (const k in dIngat) delete dIngat[k];
-    toast(
-      /server_not|needs_reauth|selection_required/.test(c)
-        ? "Google Drive belum tersambung. Sambungkan di Settings, Connectors di claude.ai, lalu coba lagi."
-        : /not_|consent|approval|blocked|capability/.test(c)
-          ? "Akses Google Drive belum diizinkan. Buka halaman ini di claude.ai, lalu pilih izinkan."
-          : kirim
-            ? "Belum ada kepastian dari Google Drive. Periksa foldernya sebelum mengekspor lagi."
-            : "Belum tersimpan ke Google Drive. Coba lagi.",
-    );
+    toast(galatDrive(c, kirim));
   }
   dSibuk = false;
   tulis(teks, false);

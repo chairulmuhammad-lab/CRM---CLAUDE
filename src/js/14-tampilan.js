@@ -197,6 +197,7 @@ function draw() {
     ({ tagihan: rows, checkout: quote, kontak: klist, tarif: plist, kasir: kisi, keluar: beliTampil })[v] ||
     (() => {})
   )();
+  arsipOtomatis();
 }
 document.addEventListener(
   "toggle",
