@@ -46,18 +46,21 @@ def peramban():
 
 @pytest.fixture
 def buka(peramban, tmp_path):
-    """buka(html=None, dok=None, user=None, hash='') mengembalikan halaman; galat JavaScript menggagalkan tes."""
+    """buka(html=None, dok=None, user=None, hash='') mengembalikan halaman; galat JavaScript menggagalkan tes.
+    user kosong berarti pemilik; user=False berarti identitasnya tidak terbaca."""
     galat, konteks = [], []
 
     def _buka(html=None, dok=None, user=None, hash="", lebar=1440):
         berkas = tmp_path / f"halaman{len(konteks)}.html"
         berkas.write_text(html or build.rakit())
+        if user is None:
+            user = {"pemilik": True, "id": "u1"}
         c = peramban.new_context(viewport={"width": lebar, "height": 900})
         konteks.append(c)
         q = c.new_page()
         q.on("pageerror", lambda e: galat.append(str(e)))
         if dok is not None:
-            q.add_init_script(TIRUAN.replace("__DOK__", json.dumps(dok)).replace("__USER__", json.dumps(user)))
+            q.add_init_script(TIRUAN.replace("__DOK__", json.dumps(dok)).replace("__USER__", json.dumps(user or None)))
         q.goto(berkas.as_uri() + hash)
         q.wait_for_timeout(400)
         return q

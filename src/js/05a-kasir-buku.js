@@ -26,6 +26,9 @@ const hariIsi = (t) => new Date(t).toLocaleDateString("sv-SE"),
 const kosongKS = () => ({ q: {}, hp: {}, l: [], ct: "", ut: "", nm: "" });
 let KS = kosongKS(),
   KC = "",
+  KEID = "",
+  KH = "",
+  KB = "",
   BK = { j: "day", t: Date.now() };
 const jualHari = (h) => S.kasir[h]?.s || [],
   semuaKeluar = () => Object.entries(S.keluar).flatMap(([b, d]) => (d.s || []).map((x) => ({ ...x, b })));
@@ -42,25 +45,30 @@ const totKS = () => {
     ppn = cfg().pkp === "ya" ? Math.round((s * cfg().ppn) / 100) : 0;
   return { s, ppn, t: s + ppn };
 };
+const olehK = (x) => (x.o ? `, oleh ${esc(x.o)}` : "");
 V.kasir = () => {
-  const h = hariIsi(Date.now()),
+  const kini = hariIsi(Date.now()),
+    h = KH && KH < kini ? KH : kini,
     L = jualHari(h),
     sah = L.filter((x) => !x.batal);
   return (
     top(
       "Cashier",
       "Ketuk barang, lalu ketuk cara bayarnya. Stok langsung berkurang.",
-      `<button class="o" data-tutup2="${h}">Daily closing</button>`,
+      bolehMenu("buku")
+        ? `<button class="o" data-tutup2="${kini}">Daily closing</button>`
+        : "<small>Daily closing dikerjakan bendahara.</small>",
     ) +
     `<div class="ks"><section><input class="find" id="kc" type="search" placeholder="Cari barang" aria-label="Cari barang" value="${esc(KC)}"><div class="kb2" id="kg"></div></section><section class="kn"><h2>Current sale</h2><div id="kr"></div></section></div>
- <section><h2>Today's sales <small>${sah.length} transaksi, ${rp(sah.reduce((a, x) => a + x.tot, 0))}</small></h2>${
+ <section><div class="top" style="margin:0"><h2>${h === kini ? "Today's sales" : "Earlier sales"} <small>${sah.length} transaksi, ${rp(sah.reduce((a, x) => a + x.tot, 0))}</small></h2><label class="kh">Tanggal<input id="kh" type="date" max="${kini}" value="${h}"></label></div>${
    [...L]
      .reverse()
      .map(
        (x) =>
-         `<div class="wq rw${x.batal ? " vd" : ""}"><span><strong>${esc(x.it.map((i) => `${nf(i.q)} ${i.u || "×"} ${i.n}`).join(", "))}</strong><small>${jam(x.t)}, ${esc(x.m)}${x.c ? `, ${esc(x.c)}` : ""}${x.ct ? `, ${esc(x.ct)}` : ""}</small></span><span class="num">${x.batal ? "Void" : rp(x.tot)}</span><span class="ta">${x.batal ? "" : `<button class="o" data-pdf="kasir/${h}/${esc(x.id)}">PDF</button><button class="o" data-kvoid="${esc(x.id)}">Void</button>`}</span></div>`,
+         `<div class="wq rw${x.batal ? " vd" : ""}"><span><strong>${esc(x.it.map((i) => `${nf(i.q)} ${i.u || "×"} ${i.n}`).join(", "))}</strong><small>${jam(x.t)}, ${esc(x.m)}${x.c ? `, ${esc(x.c)}` : ""}${x.ct ? `, ${esc(x.ct)}` : ""}${olehK(x)}</small></span><span class="num">${x.batal ? "Void" : rp(x.tot)}</span><span class="ta">${x.batal ? "" : `<button class="o" data-pdf="kasir/${h}/${esc(x.id)}">PDF</button><button class="o" data-kvoid="${esc(x.id)}">Void</button>`}</span></div>`,
      )
-     .join("") || '<p style="padding:14px 0">Belum ada penjualan hari ini.</p>'
+     .join("") ||
+   `<p style="padding:14px 0">${h === kini ? "Belum ada penjualan hari ini." : "Tidak ada penjualan di tanggal ini."}</p>`
  }</section>`
   );
 };
@@ -105,15 +113,31 @@ const ktotal = () => {
     if (e) e.textContent = rp(x.p * x.q);
   }
 };
-function kjual(m) {
+/* Setiap keranjang punya satu nomor. Kalau koneksi putus lalu ditekan lagi, penjualan yang sama tidak tercatat dua kali */
+async function kjual(m) {
   const it = barisKS().map(({ id, n, u, p, q }) => ({ ...(id ? { id } : {}), n, u, p, q })),
     h = totKS(),
     hr = hariIsi(Date.now());
   if (!it.length || !(h.t > 0)) return toast("Harga atau jumlahnya masih kosong.");
+  const id = (KS.id ||= uid()),
+    dulu = Object.values(S.kasir)
+      .flatMap((x) => x.s || [])
+      .find((x) => x.id === id);
+  if (dulu && !(sama(dulu.it, it) && dulu.m === m)) {
+    KS.id = "";
+    return toast("Penjualan tadi sudah tersimpan. Periksa daftar penjualan hari ini sebelum mencatat lagi.");
+  }
   const pk = pakai(it.filter((x) => x.id)),
     d = clone(S.kasir[hr] || { s: [] });
+  if (dulu) {
+    /* Penjualannya sudah tersimpan saat koneksi putus. Yang dilengkapi hanya stoknya */
+    const beres = Object.values(S.gerak).some((g) => g.s?.some((x) => x.i === id));
+    KS = kosongKS();
+    if (!beres && pk.w.length && !(await save(pk.w, "", { j: "Cashier", i: id }))) return;
+    return toast(`${rp(dulu.tot)} masuk, ${m}. Penjualan ini sudah tersimpan tadi, tidak dicatat dua kali`);
+  }
   d.s.push({
-    id: uid(),
+    id,
     t: Date.now(),
     it,
     tot: h.t,
@@ -122,32 +146,45 @@ function kjual(m) {
     ct: KS.ct.trim(),
     c: (KS.nm || "").trim(),
     stok: pk.log,
+    o: oleh(),
   });
-  const kembali = +KS.ut >= h.t ? `. Kembalian ${rp(KS.ut - h.t)}` : "";
+  const kembali = +KS.ut >= h.t ? `. Kembalian ${rp(KS.ut - h.t)}` : "",
+    lama = KS,
+    ns = SUSUL.length;
   KS = kosongKS();
   document.activeElement?.blur();
-  save([["kasir", hr, d], ...pk.w], "");
+  if (!(await save([["kasir", hr, d], ...pk.w], ""))) {
+    KS = lama;
+    kstruk();
+    return toast(
+      "Belum tersimpan. Barangnya masih ada di sini. Setelah koneksi kembali, tekan cara bayarnya lagi.",
+    );
+  }
+  if (SUSUL.length > ns) return;
   if (pk.w.length) stokAuto(60000);
   toast(
     `${rp(h.t)} masuk, ${m}${kembali}${pk.kurang.length ? `. Stok tercatat kurang ${pk.kurang.join(", ")}` : ""}`,
   );
 }
-function kvoid(id, a) {
-  const hr = hariIsi(Date.now()),
+async function kvoid(id, a) {
+  const hr = Object.keys(S.kasir).find((h) => S.kasir[h].s?.some((x) => x.id === id)) || hariIsi(Date.now()),
     d = clone(S.kasir[hr] || { s: [] }),
     x = d.s.find((x) => x.id === id);
   if (dlg.open) dlg.close();
   if (!x || x.batal) return;
   const w = kembali({ stok: x.stok });
   Object.assign(x, a, { batal: Date.now() });
-  save([["kasir", hr, d], ...w], "");
+  if (!(await save([["kasir", hr, d], ...w], ""))) return;
   if (w.length) stokAuto(60000);
-  toast("Penjualan dibatalkan, stoknya dikembalikan");
+  toast(
+    `Penjualan dibatalkan, stoknya dikembalikan${tutupStatus(hr).basi ? `. Closing ${tgl(tHari(hr))} perlu diulang` : ""}`,
+  );
 }
 
 /* ----- Expenses ----- */
 V.keluar = () => {
-  const b = hariIsi(Date.now()).slice(0, 7),
+  const bln = hariIsi(Date.now()).slice(0, 7),
+    b = KB && S.keluar[KB] ? KB : bln,
     L = (S.keluar[b]?.s || []).slice().sort((a, x) => x.t - a.t),
     sah = L.filter((x) => !x.batal);
   return (
@@ -173,17 +210,31 @@ V.keluar = () => {
       ],
       "",
     )}</select></label><label data-beli>Jumlah masuk stok<input id="ke-q" type="number" inputmode="numeric" min="0"></label><label class="w">Note<input id="ke-c" maxlength="160" placeholder="Misalnya: listrik Desember"></label><label class="w">Foto nota (boleh kosong)<input id="ke-f" type="file" accept="image/*"></label></div><div class="act" style="margin-top:14px"><button>Simpan expense</button></div></form></section>
- <section><h2>This month <small>${sah.length} catatan, ${rp(sah.reduce((a, x) => a + x.n, 0))}</small></h2>${
+ <section><div class="top" style="margin:0"><h2>${b === bln ? "This month" : "Earlier month"} <small>${sah.length} catatan, ${rp(sah.reduce((a, x) => a + x.n, 0))}</small></h2>${
+   Object.keys(S.keluar).some((x) => x !== bln)
+     ? `<label class="kh">Bulan<select id="kb-b">${opt(
+         [...new Set([bln, ...Object.keys(S.keluar)])]
+           .sort()
+           .reverse()
+           .map((x) => [
+             x,
+             new Date(tHari(x + "-01")).toLocaleDateString("id-ID", { month: "long", year: "numeric" }),
+           ]),
+         b,
+       )}</select></label>`
+     : ""
+ }</div>${
    L.map(
      (x) =>
-       `<div class="wq rw${x.batal ? " vd" : ""}"><span><strong>${esc(x.k)}</strong><small>${tgl(x.t)}, ${esc(x.m)}${x.ct ? `, ${esc(x.ct)}` : ""}${x.st ? `, stok +${nf(x.st[2])} ${esc(x.st[3])}` : ""}</small></span><span class="num">${x.batal ? "Void" : rp(x.n)}</span><span class="ta">${x.ft ? tombolNota(x) : ""}${x.batal ? "" : `<button class="o" data-evoid="${esc(x.id)}" data-b="${b}">Void</button>`}</span></div>`,
-   ).join("") || '<p style="padding:14px 0">Belum ada uang keluar bulan ini.</p>'
+       `<div class="wq rw${x.batal ? " vd" : ""}"><span><strong>${esc(x.k)}</strong><small>${tgl(x.t)}, ${esc(x.m)}${x.ct ? `, ${esc(x.ct)}` : ""}${x.st ? `, stok +${nf(x.st[2])} ${esc(x.st[3])}` : ""}${olehK(x)}${x.vo ? `, dibatalkan ${esc(x.vo)}` : ""}</small></span><span class="num">${x.batal ? "Void" : rp(x.n)}</span><span class="ta">${x.ft ? tombolNota(x) : ""}${x.batal ? "" : `<button class="o" data-evoid="${esc(x.id)}" data-b="${b}">Void</button>`}</span></div>`,
+   ).join("") ||
+   `<p style="padding:14px 0">${b === bln ? "Belum ada uang keluar bulan ini." : "Tidak ada uang keluar di bulan ini."}</p>`
  }</section>`
   );
 };
 const beliTampil = () =>
   document.querySelectorAll("[data-beli]").forEach((e) => (e.hidden = $("#ke-k").value !== "Stock purchase"));
-function simpanKeluar(foto) {
+async function simpanKeluar(foto) {
   const [y, m, h] = $("#ke-t").value.split("-").map(Number),
     t = new Date(y, m - 1, h, 12).getTime(),
     n = Math.round(+$("#ke-n").value),
@@ -191,15 +242,24 @@ function simpanKeluar(foto) {
     q = Math.floor(+$("#ke-q").value || 0),
     [kol, id] = k === "Stock purchase" ? $("#ke-b").value.split("/") : [];
   if (!(n > 0) || !(t > 0)) return;
+  KEID ||= uid();
+  if (semuaKeluar().some((x) => x.id === KEID)) {
+    KEID = "";
+    $("#fkel").reset();
+    beliTampil();
+    return toast("Expense tadi sudah tersimpan, tidak dicatat dua kali. Periksa daftarnya di bawah.");
+  }
   const b = hariIsi(t).slice(0, 7),
     d = clone(S.keluar[b] || { s: [] }),
     x = {
-      id: uid(),
+      id: KEID,
       t,
       k,
       n,
       m: $("#ke-m").value,
       ct: $("#ke-c").value.trim(),
+      w: Date.now(),
+      o: oleh(),
       ...(foto ? { ft: { id: foto } } : {}),
     },
     w = [];
@@ -212,17 +272,21 @@ function simpanKeluar(foto) {
   }
   d.s.push(x);
   document.activeElement?.blur();
-  $("#fkel").reset();
-  save([["keluar", b, d], ...w], "");
+  const ns = SUSUL.length;
+  if (!(await save([["keluar", b, d], ...w], ""))) return;
+  KEID = "";
+  $("#fkel")?.reset();
+  if (SUSUL.length > ns) return;
   const pk = x.st ? penuhiPesanan(kol, id) : "";
   toast(`${rp(n)} keluar untuk ${k}${x.st ? `, stok ${x.st[3]} bertambah ${nf(q)}${pk}` : ""}`);
 }
-function evoid(id, b) {
+async function evoid(id, b) {
   const d = clone(S.keluar[b] || { s: [] }),
     x = d.s.find((x) => x.id === id);
   if (dlg.open) dlg.close();
   if (!x || x.batal) return;
   x.batal = Date.now();
+  x.vo = oleh();
   const w = [];
   if (x.st && S[x.st[0]]?.[x.st[1]]) {
     const o = clone(S[x.st[0]][x.st[1]]),
@@ -233,8 +297,7 @@ function evoid(id, b) {
   /* Pembayaran rutin yang dibatalkan kembali ke jatuh tempo semula */
   const r = S.rutin[x.rt];
   if (r && r.t === tempoBerikut({ ...r, t: x.rd })) w.push(["rutin", x.rt, { ...clone(r), t: x.rd, kb: 0 }]);
-  save([["keluar", b, d], ...w], "");
-  toast("Expense dibatalkan");
+  if (await save([["keluar", b, d], ...w], "")) toast("Expense dibatalkan");
 }
 
 /* ----- Bookkeeping: dihitung dari catatan, tidak ada angka yang diketik ulang ----- */
@@ -274,19 +337,34 @@ function arus(a, b) {
           n: x.tot,
           j: "Cashier",
           m: x.m,
+          w: x.t,
           k: x.it.map((i) => `${nf(i.q)} ${i.u || "×"} ${i.n}`).join(", "),
         });
   for (const o of orders()) {
     for (const p of o.pays || [])
-      if (di(p.t))
-        L.push({ t: p.t, n: p.n, j: "Orders", m: caraBayar(p.m || o.metode), k: `${o.no}, ${o.c}` });
+      if (p.n && di(p.t))
+        L.push({ t: p.t, w: p.w, n: p.n, j: "Orders", m: caraBayar(p.m || o.metode), k: `${o.no}, ${o.c}` });
     for (const p of o.refund || [])
       if (di(p.t))
-        L.push({ t: p.t, n: -p.n, j: "Refund", m: caraBayar(p.m || "Transfer"), k: `${o.no}, ${o.c}` });
+        L.push({
+          t: p.t,
+          w: p.w,
+          n: -p.n,
+          j: "Refund",
+          m: caraBayar(p.m || "Transfer"),
+          k: `${o.no}, ${o.c}`,
+        });
   }
   for (const x of semuaKeluar())
     if (!x.batal && di(x.t))
-      L.push({ t: x.t, n: -x.n, j: x.k, m: x.m, k: x.ct || (x.st ? `${x.st[3]}, ${nf(x.st[2])}` : "") });
+      L.push({
+        t: x.t,
+        w: x.w,
+        n: -x.n,
+        j: x.k,
+        m: x.m,
+        k: x.ct || (x.st ? `${x.st[3]}, ${nf(x.st[2])}` : ""),
+      });
   return L.sort((x, y) => x.t - y.t);
 }
 function rekap(j, t) {
@@ -374,7 +452,9 @@ const tHari = (h) => {
   const [y, m, d] = h.split("-").map(Number);
   return new Date(y, m - 1, d, 12).getTime();
 };
-const tutupAkhir = (h) => (S.tutup[h]?.s || []).at(-1);
+const tutupAkhir = (h) => (S.tutup[h]?.s || []).at(-1),
+  /* amb: uang yang sudah diambil sebelum hitungan terakhir. setor: yang diambil saat hitungan terakhir */
+  ambilHari = (x) => (x?.amb || 0) + (x?.setor || 0);
 function laci(h) {
   const r = rentang("day", tHari(h)),
     L = arus(r.a, r.b),
@@ -383,9 +463,20 @@ function laci(h) {
       .filter((x) => x < h && tutupAkhir(x))
       .sort()
       .at(-1),
-    p = lalu && tutupAkhir(lalu);
+    p = lalu && tutupAkhir(lalu),
+    x = tutupAkhir(h),
+    /* Uang tunai sejak closing terakhir sampai pagi ini: hari yang tidak closing, dan transaksi sesudah closing di hari itu */
+    Z = p
+      ? arus(rentang("day", tHari(lalu)).a, r.a).filter(
+          (z) => z.m === "Cash" && (hariIsi(z.t) > lalu || (z.w > p.t && hariIsi(z.w) === lalu)),
+        )
+      : [],
+    sela = Z.reduce((s, z) => s + z.n, 0);
   return {
-    awal: tutupAkhir(h)?.awal ?? (p ? p.hit - (p.setor || 0) : 0),
+    /* Angka pagi yang diketik sendiri dipertahankan. Selain itu selalu mengikuti closing sebelumnya */
+    awal: x && (x.man || !p) ? x.awal : p ? p.hit - (p.setor || 0) + sela : 0,
+    sela,
+    selaHari: [...new Set(Z.map((z) => hariIsi(z.t)))].filter((z) => z > lalu),
     lalu,
     masuk: jml((x) => x.m === "Cash" && x.n > 0),
     keluar: Math.abs(jml((x) => x.m === "Cash" && x.n < 0)),
@@ -399,7 +490,7 @@ function laci(h) {
 const tutupStatus = (h) => {
   const x = tutupAkhir(h),
     l = laci(h);
-  return { x, ada: l.ada, basi: !!x && x.awal + l.masuk - l.keluar !== x.exp };
+  return { x, ada: l.ada, basi: !!x && l.awal + l.masuk - l.keluar - (x.amb || 0) !== x.exp };
 };
 function tutupRekap(r) {
   const H = new Set();
@@ -415,7 +506,7 @@ function tutupRekap(r) {
       n: x.x.hit - x.x.exp,
       ct: x.x.ct || "",
     })),
-    setor: Z.reduce((s, x) => s + (x.x?.setor || 0), 0),
+    setor: Z.reduce((s, x) => s + ambilHari(x.x), 0),
     akhir: Z.at(-1),
   };
 }
@@ -434,7 +525,8 @@ const teksTutup = (r) => {
   if (r.j !== "day")
     for (const x of c.beda) B.push(`- ${tgl(tHari(x.h))}: kas ${beda(x.n)}${x.ct ? `, ${x.ct}` : ""}`);
   if (c.setor) B.push(`Cash deposit: ${rp(c.setor)}`);
-  if (r.j === "day" && c.setor && !c.akhir.basi) B.push(`Sisa di laci: ${rp(c.akhir.x.hit - c.setor)}`);
+  if (r.j === "day" && c.setor && !c.akhir.basi)
+    B.push(`Sisa di laci: ${rp(c.akhir.x.hit - (c.akhir.x.setor || 0))}`);
   return `\n\n*Daily closing*\n${B.join("\n")}`;
 };
 const teksOpname = (r) => {
@@ -566,7 +658,7 @@ document.addEventListener("click", (e) => {
           : `${x.k}${x.ct ? `, ${x.ct}` : ""}, ${rp(x.n)}`
         : "";
     show(
-      `<h2 id="dT">Batalkan catatan ini?</h2><p style="margin:10px 0"><strong>${esc(ini)}</strong></p><p style="margin:10px 0">Catatannya tetap tersimpan dengan tanda Void dan tidak dihitung di Bookkeeping.${kas ? " Stoknya dikembalikan." : " Stok yang masuk lewat catatan ini dikurangi lagi."}</p>${kas ? pilihAlasan() : ""}<div class="act"><button ${kas ? `data-kvoidya="${esc(d.kvoid)}"` : `data-evoidya="${esc(d.evoid)}" data-b="${esc(d.b)}"`}>Void</button><button class="o" data-x>Tutup</button></div>`,
+      `<h2 id="dT">Batalkan catatan ini?</h2><p style="margin:10px 0"><strong>${esc(ini)}</strong></p><p style="margin:10px 0">Catatannya tetap tersimpan dengan tanda Void dan tidak dihitung di Bookkeeping.${kas ? " Stoknya dikembalikan. Pakai ini hanya kalau penjualannya salah catat atau barangnya kembali." : " Stok yang masuk lewat catatan ini dikurangi lagi."}</p>${kas ? pilihAlasan() : ""}<div class="act"><button ${kas ? `data-kvoidya="${esc(d.kvoid)}"` : `data-evoidya="${esc(d.evoid)}" data-b="${esc(d.b)}"`}>Void</button><button class="o" data-x>Tutup</button></div>`,
     );
   }
   if (d.kvoidya) {
@@ -619,7 +711,14 @@ document.addEventListener("input", (e) => {
   if (d.kq || d.kp || d.kl || d.klp || t.id === "kut") ktotal();
 });
 document.addEventListener("change", (e) => {
-  if (e.target.id === "ke-k") beliTampil();
+  const { id, value } = e.target;
+  if (id === "kh" || id === "kb-b") {
+    if (id === "kh") KH = value;
+    else KB = value;
+    draw();
+    $("#" + id)?.focus();
+  }
+  if (id === "ke-k") beliTampil();
 });
 document.addEventListener("submit", (e) => {
   if (e.target.id === "flain") {

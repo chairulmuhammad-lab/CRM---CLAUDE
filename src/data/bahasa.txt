@@ -728,7 +728,6 @@ Isi nilainya dulu sebelum dikonfirmasi >> Enter the value before confirming it
 Isi harganya dulu sebelum dikonfirmasi >> Enter the price before confirming it
 Hanya Anda, sebagai pemilik, yang melihat menu ini. >> Only you, as the owner, can see this menu.
 Hitung semua uang tunai di laci. Ada berapa? (Rp) >> Count all the cash in the drawer. How much is there? (Rp)
-Uang yang Anda ambil dari laci (Rp), boleh kosong >> Money you take out of the drawer (Rp), optional
 Uang kembalian di laci tadi pagi (Rp) >> Change in the drawer this morning (Rp)
 Lihat hitungannya >> See the calculation
 Uang tunai masuk >> Cash received
@@ -1202,3 +1201,50 @@ Pesan 30 hari terakhir. Tulis nomor invoice, misalnya INV-2612-001, supaya bisa 
 Bukan anggota lagi >> No longer a member
 Hari ini >> Today
 Kemarin >> Yesterday
+# Perbaikan uang, closing, dan jejak
+Sudah tercatat, jangan diulang. Stoknya menyusul saat koneksi kembali. >> Already recorded, do not repeat it. The stock will catch up when the connection returns.
+Tidak diurungkan, karena catatan ini baru saja diubah orang lain. >> Not undone, because someone else has just changed this record.
+Stok yang tertinggal sudah disusulkan >> The pending stock change has been saved
+Pesanan ini baru saja diubah orang lain. Periksa lagi. >> Someone else has just changed this order. Check it again.
+Kelebihan pesanan ini sudah dikembalikan. Periksa lagi di Invoices. >> The excess on this order has already been returned. Check it in Invoices.
+Riwayat perubahan ({}) >> Change history ({})
+Koreksi >> Correct
+Koreksi pembayaran >> Correct payment
+{}, tercatat {} pada {}. Dipakai kalau angkanya salah ketik. Kalau uangnya memang dikembalikan ke pembeli, pakai Catat pengembalian. >> {}, recorded {} on {}. Use this when the amount was mistyped. If the money was returned to the buyer, use Record refund.
+Jumlah yang benar (Rp) >> Correct amount (Rp)
+Kenapa dikoreksi? >> Why is it corrected?
+Isi 0 kalau uangnya ternyata tidak pernah masuk. >> Enter 0 if the money never arrived.
+Simpan koreksi >> Save correction
+Pembayaran ini baru saja diubah orang lain. Periksa lagi di Invoices. >> Someone else has just changed this payment. Check it in Invoices.
+Jumlah ini lebih kecil dari uang yang sudah dikembalikan ke pembeli. >> This amount is lower than what was already returned to the buyer.
+Pembayaran {} dikoreksi menjadi {} >> Payment {} corrected to {}
+Pembayaran {} dikoreksi menjadi {}. {} >> Payment {} corrected to {}. {}
+Pembayaran {} diurungkan >> Payment {} undone
+Harga {} menjadi {} >> Price {} changed to {}
+Total {} menjadi {} >> Total {} changed to {}
+Pindah ke {} >> Moved to {}
+Dikirim, belum lunas {} >> Sent, unpaid {}
+Diambil, belum lunas {} >> Picked up, unpaid {}
+Dikembalikan ke Ready >> Returned to Ready
+Diurungkan >> Undone
+oleh {} >> by {}
+diambil {} >> taken {}
+dibatalkan {} >> voided by {}
+Akun Anda belum terbaca >> Your account could not be read
+CRM dikunci dulu supaya tidak ada yang masuk memakai nama orang lain. Muat ulang halaman ini. Kalau masih sama, keluar lalu masuk lagi ke Claude. >> The CRM is locked so nobody can enter under another name. Reload this page. If it stays the same, sign out of Claude and sign in again.
+Muat ulang >> Reload
+{} hari sebelumnya belum closing. Uang tunainya, {}, ikut dihitung di sini. >> {} earlier days have no closing. Their cash, {}, is included here.
+Ada transaksi tunai setelah closing terakhir. Uang tunainya, {}, ikut dihitung di sini. >> There were cash transactions after the last closing. Their cash, {}, is included here.
+Uang yang sudah diambil dari laci sebelum hitungan ini (Rp) >> Cash already taken from the drawer before this count (Rp)
+Uang yang Anda ambil dari laci sekarang (Rp), boleh kosong >> Cash you take from the drawer now (Rp), optional
+Daily closing dikerjakan bendahara. >> The treasurer does the daily closing.
+Tidak ada penjualan di tanggal ini. >> No sales on this date.
+Tidak ada uang keluar di bulan ini. >> No expenses in this month.
+Tanggal >> Date
+Bulan >> Month
+Penjualan tadi sudah tersimpan. Periksa daftar penjualan hari ini sebelum mencatat lagi. >> The earlier sale is already saved. Check today's sales before recording again.
+{} masuk, {}. Penjualan ini sudah tersimpan tadi, tidak dicatat dua kali >> {} received, {}. This sale was already saved, so it is not recorded twice
+Belum tersimpan. Barangnya masih ada di sini. Setelah koneksi kembali, tekan cara bayarnya lagi. >> Not saved yet. The items are still here. When the connection returns, press the payment method again.
+Penjualan dibatalkan, stoknya dikembalikan. Closing {} perlu diulang >> Sale voided, stock returned. The closing for {} must be redone
+Expense tadi sudah tersimpan, tidak dicatat dua kali. Periksa daftarnya di bawah. >> The earlier expense is already saved, not recorded twice. Check the list below.
+Stoknya dikembalikan. Pakai ini hanya kalau penjualannya salah catat atau barangnya kembali. >> The stock is returned. Use this only when the sale was recorded by mistake or the goods came back.

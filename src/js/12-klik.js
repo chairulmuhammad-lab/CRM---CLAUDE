@@ -1,3 +1,11 @@
+/* Perubahan satu pesanan selalu dihitung dari isi terbaru, bukan dari layar yang mungkin sudah lama */
+let majuT = 0;
+const ubahPesanan = (id, tombol, f) =>
+  aman(
+    () => (S.orders[id] ? f(S.orders[id]) : toast("Pesanan ini baru saja diubah orang lain. Periksa lagi.")),
+    tombol,
+    ["orders"],
+  );
 document.addEventListener("click", (e) => {
   const w = e.target.closest?.("#co-wa");
   if (w && w.hasAttribute("href")) {
@@ -33,29 +41,61 @@ document.addEventListener("click", (e) => {
     F.tel = /^(\+?62|0)8/.test((c.t || "").replace(/[^\d+]/g, "")) ? c.t : "";
     location.hash = "checkout";
   }
-  if (d.next) {
+  /* Ketukan kedua yang terlalu cepat diabaikan: daftar sudah bergeser dan tombol di bawah jari milik pesanan lain */
+  if (d.next && ("paksa" in d || Date.now() - majuT > 700)) {
     const j = S.orders[d.next];
     if (!("paksa" in d) && left(j) && (j.st === 3 || (j.st === 0 && !paid(j)))) serahDlg(d.next);
     else if (!("paksa" in d) && j.st === 0 && !j.desain) serahDlg(d.next);
-    else {
-      if (dlg.open) dlg.close();
-      save(
-        [
-          upd(d.next, (o) => {
-            if ("dsn" in d) o.desain = Date.now();
-            o.st++;
-            if (o.st === 4) o.selesai = Date.now();
-          }),
-        ],
-        j.st < 3
-          ? `${j.c} pindah ke ${TAHAP[j.st + 1]}`
-          : `${j.c} sudah ${dikirim(j) ? "dikirim" : "diambil"}`,
-      );
-    }
+    else
+      ubahPesanan(d.next, b, (k) => {
+        majuT = Date.now();
+        if (k.st !== j.st || k.batal) return toast("Pesanan ini baru saja diubah orang lain. Periksa lagi.");
+        if (dlg.open) dlg.close();
+        return save(
+          [
+            upd(d.next, (o) => {
+              if ("dsn" in d) o.desain = Date.now();
+              o.st++;
+              if (o.st === 4) o.selesai = Date.now();
+              jejak(
+                o,
+                o.st < 4
+                  ? `Pindah ke ${TAHAP[o.st]}`
+                  : `${dikirim(o) ? "Dikirim" : "Diambil"}${left(o) ? `, belum lunas ${rp(left(o))}` : ""}`,
+              );
+            }),
+          ],
+          k.st < 3
+            ? `${k.c} pindah ke ${TAHAP[k.st + 1]}`
+            : `${k.c} sudah ${dikirim(k) ? "dikirim" : "diambil"}`,
+        );
+      });
   }
   if (d.desain)
-    save([upd(d.desain, (o) => (o.desain = Date.now()))], `Desain ${S.orders[d.desain].c} diterima`);
-  if (d.mundur) save([upd(d.mundur, (o) => (o.st = 3))], "Dikembalikan ke tahap Ready");
+    ubahPesanan(d.desain, b, (k) =>
+      save(
+        [
+          upd(d.desain, (o) => {
+            o.desain = Date.now();
+            jejak(o, "Desain diterima");
+          }),
+        ],
+        `Desain ${k.c} diterima`,
+      ),
+    );
+  if (d.mundur)
+    ubahPesanan(d.mundur, b, () =>
+      save(
+        [
+          upd(d.mundur, (o) => {
+            o.st = 3;
+            jejak(o, "Dikembalikan ke Ready");
+          }),
+        ],
+        "Dikembalikan ke tahap Ready",
+      ),
+    );
+  if (d.kpay) formKoreksi(d.kpay, +d.n);
   if (d.ubahp) formUbah(d.ubahp);
   if (d.batal) batalDlg(d.batal);
   if (d.batalya) {
@@ -94,6 +134,7 @@ document.addEventListener("click", (e) => {
     } catch {}
   }
   if ("terbit" in d) terbit(b);
+  if ("ulang" in d) location.reload();
   if (d.ke) {
     e.preventDefault();
     const x = $("#" + d.ke);
@@ -215,16 +256,21 @@ document.addEventListener("click", (e) => {
     if (p < 0 || p > innerHeight * 0.6) $("#tk-produk").scrollIntoView();
   }
   if (d.tolak) {
-    dlg.close();
-    save(
-      [
-        upd(d.tolak, (o) => {
-          o.klaim = false;
-          o.tolak = Date.now();
-        }),
-      ],
-      "Pemberitahuan ke pembeli disiapkan",
-    );
+    ubahPesanan(d.tolak, b, (k) => {
+      dlg.close();
+      if ((k.pays || []).length)
+        return toast("Pembayaran pesanan ini baru saja dicatat orang lain. Periksa lagi di Invoices.");
+      return save(
+        [
+          upd(d.tolak, (o) => {
+            o.klaim = false;
+            o.tolak = Date.now();
+            jejak(o, "Dana belum masuk");
+          }),
+        ],
+        "Pemberitahuan ke pembeli disiapkan",
+      );
+    });
   }
   if ("taut" in d)
     navigator.clipboard?.writeText(TAUTAN).then(
@@ -328,7 +374,9 @@ document.addEventListener("click", (e) => {
     );
   } else if (d.sent) {
     dlg.close();
-    save([upd(d.sent, (o) => ((o.wa = o.wa || {})[d.k] = Date.now()))], "Pesan ditandai terkirim");
+    ubahPesanan(d.sent, null, () =>
+      save([upd(d.sent, (o) => ((o.wa = o.wa || {})[d.k] = Date.now()))], "Pesan ditandai terkirim"),
+    );
   }
   if (d.pay) {
     const i = ord(d.pay);
@@ -346,7 +394,7 @@ document.addEventListener("click", (e) => {
   if (d.inv) {
     const i = ord(d.inv);
     show(
-      `<h2 id="dT">Invoice ${esc(i.no)}</h2><p style="margin-top:8px">${esc(nama())}</p><small>Untuk ${esc(i.c)}, terbit ${tgl(i.made)}, ${i.batal ? `dibatalkan ${tgl(i.batal)}` : `batas pelunasan ${tgl(plus(i.made, TOL[1]))}`}</small>${i.catatan ? `<p style="margin-top:10px">Catatan pembeli: ${esc(i.catatan)}</p>` : ""}<table><tbody><tr><td>${esc(i.job)}</td><td class="num">${rp(i.price ?? i.total)}</td></tr>${i.ppn ? `<tr><td>PPN</td><td class="num">${rp(i.ppn)}</td></tr>` : ""}${i.kirim?.ongkir ? `<tr><td>Ongkir ${esc(i.kirim.via)}</td><td class="num">${rp(i.kirim.ongkir)}</td></tr>` : ""}${i.kode ? `<tr><td>Kode unik</td><td class="num">${rp(i.kode)}</td></tr>` : ""}${(i.pays || []).map((p) => `<tr><td>Pembayaran ${tgl(p.t)}</td><td class="num">−${rp(p.n)}</td></tr>`).join("")}${(i.refund || []).map((p) => `<tr><td>Pengembalian ${tgl(p.t)}</td><td class="num">${rp(p.n)}</td></tr>`).join("")}<tr><td><strong>${over(i) ? "Kelebihan" : "Sisa tagihan"}</strong></td><td class="num"><strong>${rp(over(i) || left(i))}</strong></td></tr></tbody></table>${i.arsip ? `<small>PDF tersimpan di Google Drive ${tgl(i.arsip.t)}</small>` : ""}<div class="act"><button data-x>Tutup</button><button class="o" data-pdf="${esc(i.id)}">Unduh PDF</button>${pemilik && i.arsip?.v !== sidik(i) ? `<button class="o" data-pdfdrive="${esc(i.id)}">Simpan PDF ke Drive</button>` : ""}${i.batal ? "" : `<button class="o" data-ubahp="${esc(i.id)}">Ubah pesanan</button><button class="o" data-batal="${esc(i.id)}">Batalkan pesanan</button>`}</div>`,
+      `<h2 id="dT">Invoice ${esc(i.no)}</h2><p style="margin-top:8px">${esc(nama())}</p><small>Untuk ${esc(i.c)}, terbit ${tgl(i.made)}, ${i.batal ? `dibatalkan ${tgl(i.batal)}` : `batas pelunasan ${tgl(plus(i.made, TOL[1]))}`}</small>${i.catatan ? `<p style="margin-top:10px">Catatan pembeli: ${esc(i.catatan)}</p>` : ""}<table><tbody><tr><td>${esc(i.job)}</td><td class="num">${rp(i.price ?? i.total)}</td></tr>${i.ppn ? `<tr><td>PPN</td><td class="num">${rp(i.ppn)}</td></tr>` : ""}${i.kirim?.ongkir ? `<tr><td>Ongkir ${esc(i.kirim.via)}</td><td class="num">${rp(i.kirim.ongkir)}</td></tr>` : ""}${i.kode ? `<tr><td>Kode unik</td><td class="num">${rp(i.kode)}</td></tr>` : ""}${(i.pays || []).map((p, n) => `<tr><td>Pembayaran ${tgl(p.t)}${p.o ? `<small> oleh ${esc(p.o)}</small>` : ""}<button type="button" class="o kr" data-kpay="${esc(i.id)}" data-n="${n}">Koreksi</button></td><td class="num">−${rp(p.n)}</td></tr>`).join("")}${(i.refund || []).map((p) => `<tr><td>Pengembalian ${tgl(p.t)}${p.o ? `<small> oleh ${esc(p.o)}</small>` : ""}</td><td class="num">${rp(p.n)}</td></tr>`).join("")}<tr><td><strong>${over(i) ? "Kelebihan" : "Sisa tagihan"}</strong></td><td class="num"><strong>${rp(over(i) || left(i))}</strong></td></tr></tbody></table>${jejakTeks(i)}${i.arsip ? `<small>PDF tersimpan di Google Drive ${tgl(i.arsip.t)}</small>` : ""}<div class="act"><button data-x autofocus>Tutup</button><button class="o" data-pdf="${esc(i.id)}">Unduh PDF</button>${pemilik && i.arsip?.v !== sidik(i) ? `<button class="o" data-pdfdrive="${esc(i.id)}">Simpan PDF ke Drive</button>` : ""}${i.batal ? "" : `<button class="o" data-ubahp="${esc(i.id)}">Ubah pesanan</button><button class="o" data-batal="${esc(i.id)}">Batalkan pesanan</button>`}</div>`,
     );
   }
 });

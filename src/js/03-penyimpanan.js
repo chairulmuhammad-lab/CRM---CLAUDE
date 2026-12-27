@@ -10,26 +10,151 @@ const apply = (w) =>
     else if (d) S[k][id] = d;
     else delete S[k][id];
   });
+/* Basis data tidak punya transaksi: tulisan terakhir menang. Karena itu tiap tulisan dicoba ulang dan dipastikan sampai,
+   dokumen pertama (pesanan, kasir, pengeluaran) harus tersimpan dulu, dan stok yang tertinggal disusulkan sendiri */
+const urut = (x) =>
+    Array.isArray(x)
+      ? x.map(urut)
+      : x && typeof x === "object"
+        ? Object.fromEntries(
+            Object.keys(x)
+              .sort()
+              .filter((k) => x[k] !== undefined)
+              .map((k) => [k, urut(x[k])]),
+          )
+        : x,
+  sama = (a, b) => JSON.stringify(urut(a ?? null)) === JSON.stringify(urut(b ?? null));
+async function tulis([k, id, d]) {
+  const r = db.doc(path(k, id));
+  for (let i = 0; i < 3; i++) {
+    if (i) {
+      await new Promise((x) => setTimeout(x, 500 * i + acak(200)));
+      /* Kunci diperpanjang dulu. Kalau sudah dipegang orang lain, tulisan ini berhenti supaya tidak menimpa */
+      try {
+        if (sibuk && !(await pegangKunci(8000)).acquired) return false;
+      } catch {
+        continue;
+      }
+    }
+    try {
+      await (d ? r.set(clone(d)) : r.delete());
+      return true;
+    } catch (e) {
+      try {
+        const s = await r.get();
+        if (!s.metadata?.fromCache && sama(s.exists ? s.data() : null, d)) return true;
+      } catch {}
+      if (/invalid_argument|quota_exceeded/.test(e?.code || "")) return false;
+    }
+  }
+  return false;
+}
+/* Menerapkan perubahan a ke d di atas isi terbaru. Bagian yang diubah orang lain tetap; undefined berarti bertabrakan */
+function gabung(kini, a, d) {
+  if (sama(kini, a)) return d;
+  if (!a || !d || !kini) return undefined;
+  const o = clone(kini);
+  for (const f of new Set([...Object.keys(a), ...Object.keys(d)])) {
+    if (sama(a[f], d[f]) || sama(kini[f], d[f]) || f === "jejak") continue;
+    if (sama(kini[f], a[f])) {
+      if (d[f] === undefined) delete o[f];
+      else o[f] = d[f];
+    } else if (/^(s|stok)$/.test(f) && [kini, a, d].every((x) => typeof x[f] === "number"))
+      o[f] = Math.max(0, kini[f] + d[f] - a[f]);
+    else return undefined;
+  }
+  return o;
+}
+/* false: ditolak karena peran. Selain itu janji yang selesai dengan true jika sudah tersimpan */
 function save(w, msg, ket) {
-  if (!bolehSimpan(w)) return toast("Belum tersimpan. Bagian ini di luar peran Anda.");
-  const prev = w.map(([k, id]) => [k, id, cur(k, id) ? clone(cur(k, id)) : null]);
+  if (!w.length) return Promise.resolve(true);
+  if (!bolehSimpan(w)) {
+    toast("Belum tersimpan. Bagian ini di luar peran Anda.");
+    return false;
+  }
+  const lama = ([k, id]) => (cur(k, id) ? clone(cur(k, id)) : null),
+    prev = w.map((x) => [x[0], x[1], lama(x), x[2] ? clone(x[2]) : null]),
+    seb = { ...sebabGerak(w), ...ket };
   w = [...w, ...catatGerak(w, ket)];
+  const asal = w.map(lama);
   apply(w);
   sched();
-  if (!demo)
-    w.forEach(([k, id, d]) => {
-      const p = path(k, id);
-      pend[p] = (pend[p] || 0) + 1;
-      chain[p] = (chain[p] || Promise.resolve())
-        .then(() => (d ? db.doc(p).set(clone(d)) : db.doc(p).delete()))
-        .catch(() => toast("Belum tersimpan. Periksa koneksi, lalu ulangi."))
-        .then(() => {
-          if (!--pend[p]) terima(k);
-        });
+  let hasil = Promise.resolve(true);
+  if (!demo) {
+    const P = w.map(([k, id]) => path(k, id));
+    P.forEach((p) => (pend[p] = (pend[p] || 0) + 1));
+    const antri = (n, dulu) =>
+      (chain[P[n]] = Promise.all([chain[P[n]], dulu]).then(([, ok]) => ok !== false && tulis(w[n])));
+    const utama = antri(0),
+      R = [utama, ...w.slice(1).map((_, n) => antri(n + 1, utama))];
+    hasil = Promise.all(R).then((ok) => {
+      if (ok[0] && ok.includes(false)) {
+        w.forEach(([k, id, d], n) => ok[n] || susulkan({ k, id, a: asal[n], d, seb }));
+        toast("Sudah tercatat, jangan diulang. Stoknya menyusul saat koneksi kembali.");
+      } else if (!ok[0]) toast("Belum tersimpan. Periksa koneksi, lalu ulangi.");
+      P.forEach((p) => --pend[p]);
+      new Set(w.map((x) => x[0])).forEach(terima);
+      return ok[0];
     });
+  }
   if (!demo && w.some((x) => /^(papers|catalog|config)$/.test(x[0]))) stokAuto();
   if (msg) toast(msg, prev);
+  return hasil;
 }
+/* Tulisan yang tertinggal saat koneksi putus. Disimpan di browser ini supaya tidak hilang kalau halamannya tertutup */
+let SUSUL = [],
+  susulJalan = false;
+try {
+  SUSUL = JSON.parse(localStorage.getItem("crm-susul") || "[]");
+} catch {}
+const simpanSusul = () => {
+  try {
+    localStorage.setItem("crm-susul", JSON.stringify(SUSUL));
+  } catch {}
+};
+function susulkan(x) {
+  SUSUL.push(x);
+  simpanSusul();
+}
+async function kirimSusul() {
+  if (susulJalan || !SUSUL.length || !ready || demo || sibuk || !punyaIzin()) return;
+  susulJalan = true;
+  try {
+    const L = SUSUL,
+      kol = [...new Set(L.map((x) => x.k))].filter((k) => k !== "config");
+    await aman(
+      async () => {
+        const w = [];
+        for (const { k, id, a, d, seb } of L) {
+          const kini = cur(k, id);
+          if (k === "gerak" && id[0] !== "_") {
+            /* Baris gerak yang belum ada ditambahkan, yang sudah ada tidak dobel */
+            const ada = new Set((kini?.s || []).map((x) => JSON.stringify(urut(x)))),
+              B = (d?.s || []).filter((x) => !ada.has(JSON.stringify(urut(x))));
+            if (B.length) w.push([k, id, { ...clone(kini || {}), s: [...(kini?.s || []), ...B] }]);
+            continue;
+          }
+          const o = gabung(kini, a, d);
+          if (o !== undefined && !sama(o, kini) && !sama(kini, d)) w.push([k, id, o, seb]);
+        }
+        SUSUL = SUSUL.filter((x) => !L.includes(x));
+        simpanSusul();
+        /* Perubahan stok ditulis tanpa baris gerak baru, karena barisnya sudah ada di daftar susulan */
+        apply(w);
+        const ok = await Promise.all(w.map((x) => tulis(x)));
+        w.forEach(([k, id, d], n) => ok[n] || susulkan({ k, id, a: RAW[k]?.[id] || null, d }));
+        if (w.length && ok.every(Boolean)) toast("Stok yang tertinggal sudah disusulkan");
+        sched();
+      },
+      null,
+      kol,
+    );
+  } finally {
+    susulJalan = false;
+  }
+}
+addEventListener("online", () => setTimeout(kirimSusul, 500));
+setInterval(kirimSusul, 5000);
 /* Snapshot tidak boleh menimpa perubahan lokal yang masih antre disimpan */
 function terima(k) {
   const raw = RAW[k];
@@ -57,11 +182,27 @@ function toast(m, prev) {
   clearTimeout(tm);
   tm = setTimeout(() => (t.hidden = true), 8000);
 }
-$("#toast button").onclick = () => {
+/* Mengurungkan hanya bagian yang tadi diubah. Catatan orang lain yang masuk sesudahnya tidak ikut hilang */
+$("#toast button").onclick = (e) => {
   const p = undo;
   undo = null;
   $("#toast").hidden = true;
-  if (p) save(p, "", { j: "Diurungkan" });
+  if (!p) return;
+  const jalan = () => {
+      const w = p.map(([k, id, a, d]) => [k, id, gabung(cur(k, id) || null, d, a)]);
+      if (w.some((x) => x[2] === undefined))
+        return toast("Tidak diurungkan, karena catatan ini baru saja diubah orang lain.");
+      for (const x of w)
+        if (x[0] === "orders" && x[2]) {
+          const k = S.orders[x[1]],
+            n = (k?.pays || []).slice((x[2].pays || []).length);
+          x[2] = { ...clone(x[2]), jejak: clone(k?.jejak || []) };
+          jejak(x[2], n.length ? `Pembayaran ${rp(sum(n))} diurungkan` : "Diurungkan");
+        }
+      return save(w, "", { j: "Diurungkan" });
+    },
+    kol = [...new Set(p.map((x) => x[0]))].filter((k) => k !== "config");
+  aman(jalan, e.currentTarget, kol);
 };
 let pilih = null;
 /* Isian yang belum disimpan tidak boleh terhapus saat perubahan orang lain masuk */
@@ -72,7 +213,11 @@ const typing = () => {
     sibuk ||
     adaIsian() ||
     !!pilih?.isConnected ||
-    (a && a.id !== "tm-q" && $("#main").contains(a) && a.type !== "file" && /INPUT|SELECT|TEXTAREA/.test(a.tagName))
+    (a &&
+      a.id !== "tm-q" &&
+      $("#main").contains(a) &&
+      a.type !== "file" &&
+      /INPUT|SELECT|TEXTAREA/.test(a.tagName))
   );
 };
 /* change terjadi saat fokus berpindah, jadi gambar ulang selalu ditunda sebentar */

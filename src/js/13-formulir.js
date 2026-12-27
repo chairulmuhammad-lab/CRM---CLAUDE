@@ -31,7 +31,9 @@ document.addEventListener("submit", (e) => {
       }
       if (!(n > 0)) return;
       dlg.close();
-      const w = upd(id, (o) => (o.pays = o.pays || []).push({ t: day(0), n, m: $("#am-m").value })),
+      const w = upd(id, (o) =>
+          (o.pays = o.pays || []).push({ t: day(0), n, m: $("#am-m").value, w: Date.now(), o: oleh() }),
+        ),
         x = w[2];
       save(
         [w],
@@ -43,17 +45,22 @@ document.addEventListener("submit", (e) => {
       );
     }, e.submitter);
   if (t.id == "fub") aman(() => simpanUbah(t.dataset.id), e.submitter);
-  if (t.id == "fref") {
-    const id = t.dataset.id,
-      n = Math.min(over(S.orders[id]), Math.round(+$("#rn").value));
-    if (n > 0) {
+  if (t.id == "fkor") aman(() => simpanKoreksi(t), e.submitter, ["orders"]);
+  if (t.id == "fref")
+    ubahPesanan(t.dataset.id, e.submitter, (k) => {
+      const id = t.dataset.id,
+        n = Math.min(over(k), Math.round(+$("#rn").value));
+      if (!(n > 0)) {
+        dlg.close();
+        return toast("Kelebihan pesanan ini sudah dikembalikan. Periksa lagi di Invoices.");
+      }
       const ref = $("#rr").value.trim(),
         m = $("#rm").value;
       dlg.close();
-      save(
+      return save(
         [
           upd(id, (o) => {
-            (o.refund = o.refund || []).push({ t: day(0), n, ref, m });
+            (o.refund = o.refund || []).push({ t: day(0), n, ref, m, w: Date.now(), o: oleh() });
             (o.wa = o.wa || {})["l" + (o.pays.length - 1)] = o.wa?.["l" + (o.pays.length - 1)] || Date.now();
           }),
         ],
@@ -61,8 +68,7 @@ document.addEventListener("submit", (e) => {
           ? "Pengembalian tunai dicatat dan mengurangi isi laci"
           : "Pengembalian dicatat. Kirim buktinya ke pembeli",
       );
-    }
-  }
+    });
   if (t.id == "fkat") {
     const id = t.dataset.id || "k" + Date.now().toString(36),
       sku = $("#ks").value.trim(),
@@ -109,8 +115,19 @@ document.addEventListener("submit", (e) => {
           }),
       };
     const beres = () => {
-      dlg.close();
-      save([["catalog", id, k]], "Produk disimpan");
+      /* Stok yang tidak disentuh di formulir ini mengikuti angka terbaru, supaya penjualan yang baru masuk tidak hilang */
+      const tetap = $("#kq")?.value === $("#kq")?.defaultValue;
+      return aman(
+        () => {
+          const a = S.catalog[id];
+          if (a) k.bts = +a.bts || 0;
+          if (a && tetap && tipe === "jadi" && (a.tipe || "jadi") === "jadi") k.stok = +a.stok || 0;
+          dlg.close();
+          return save([["catalog", id, k]], "Produk disimpan");
+        },
+        e.submitter,
+        ["catalog"],
+      );
     };
     if (f)
       kecil(f).then(
@@ -253,7 +270,7 @@ document.addEventListener("submit", (e) => {
               total: r.tot + kode,
               biaya: r.miss.length ? null : Math.round(r.cost),
               made: day(0),
-              pays: dp ? [{ t: day(0), n: dp, m: f.dm || "Cash" }] : [],
+              pays: dp ? [{ t: day(0), n: dp, m: f.dm || "Cash", w: Date.now(), o: oleh() }] : [],
               refund: [],
               wa: {},
               pap: pid,
@@ -544,20 +561,25 @@ document.addEventListener("change", (e) => {
       p[d.pf] = Math.max(0, Math.round(num() ?? 0));
       save([["papers", d.p, p]], "Kertas disimpan");
     }, t);
-  else if (d.p) {
-    const p = clone(S.papers[d.p]),
-      k = d.pf;
-    if (k === "ok") p.ok = t.checked = t.checked && p.p != null;
-    else if (k === "src") p.src = t.value.trim();
-    else if (k === "p") {
-      p.p = num();
-      p.ok = false;
-      const ck = $("#k-" + d.p);
-      if (ck) ck.checked = false;
-    }
-    save(
-      [["papers", d.p, p]],
-      k === "ok" && p.p == null ? "Isi harganya dulu sebelum dikonfirmasi" : "Kertas disimpan",
+  else if (d.p)
+    aman(
+      () => {
+        const p = clone(S.papers[d.p]),
+          k = d.pf;
+        if (k === "ok") p.ok = t.checked = t.checked && p.p != null;
+        else if (k === "src") p.src = t.value.trim();
+        else if (k === "p") {
+          p.p = num();
+          p.ok = false;
+          const ck = $("#k-" + d.p);
+          if (ck) ck.checked = false;
+        }
+        save(
+          [["papers", d.p, p]],
+          k === "ok" && p.p == null ? "Isi harganya dulu sebelum dikonfirmasi" : "Kertas disimpan",
+        );
+      },
+      t,
+      ["papers"],
     );
-  }
 });

@@ -302,7 +302,8 @@ function laporanPdf(h) {
     baris("Uang yang dihitung", rp(s.x.hit));
     baris(`Hasil: kas ${beda(s.x.hit - s.x.exp)}`, "", { t: 1 });
     if (s.x.ct) baris(`Penyebab: ${s.x.ct}`);
-    if (s.x.setor) baris("Diambil dari laci", rp(s.x.setor));
+    if (ambilHari(s.x)) baris("Diambil dari laci", rp(ambilHari(s.x)));
+    if (s.x.o) baris("Dihitung oleh", s.x.o);
   }
   if (r.src.length || r.met.length) {
     bagian("Cash in");

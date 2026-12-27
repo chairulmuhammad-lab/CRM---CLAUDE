@@ -151,6 +151,11 @@ function nav() {
 function pagar() {
   const a = S.minta[saya];
   $("#nav").innerHTML = "";
+  if (!saya) {
+    $("#main").innerHTML =
+      '<section class="card" style="max-width:520px"><h1>Akun Anda belum terbaca</h1><p style="margin:12px 0 18px">CRM dikunci dulu supaya tidak ada yang masuk memakai nama orang lain. Muat ulang halaman ini. Kalau masih sama, keluar lalu masuk lagi ke Claude.</p><div class="act"><button data-ulang>Muat ulang</button></div><p style="margin-top:18px"><a href="#toko" style="color:inherit">Buka toko</a></p></section>';
+    return;
+  }
   $("#main").innerHTML =
     `<section class="card" style="max-width:520px"><h1>${a ? "Menunggu izin admin" : "Akses CRM perlu izin admin"}</h1><p style="margin:12px 0 18px">${a ? `Permintaan atas nama ${esc(a.n)} sudah terkirim. Halaman ini terbuka sendiri setelah disetujui.` : "Tulis nama Anda supaya admin tahu siapa yang meminta."}</p>${a ? "" : '<form id="fakses"><label>Nama<input id="an" required maxlength="60"></label><div class="act" style="margin-top:14px"><button>Minta akses</button></div></form>'}<p style="margin-top:18px"><a href="#toko" style="color:inherit">Buka toko</a></p></section>`;
 }
@@ -172,7 +177,7 @@ function draw() {
   dirty = false;
   if (!ready) return;
   gantiHari();
-  izin = pemilik || !saya || !!S.akses[saya]?.ok;
+  izin = punyaIzin();
   if (diToko()) {
     T = tokoKini();
     mode("toko");

@@ -58,7 +58,7 @@ function simpanRutin(id) {
   save([["rutin", id || uid(), d]], `Jadwal ${d.n} disimpan`);
 }
 /* Dua orang yang menekan bersamaan tidak boleh mencatat dua kali, jadi jatuh temponya dicocokkan lagi */
-function bayarRutin(id, tempo) {
+async function bayarRutin(id, tempo) {
   const r = S.rutin[id],
     n = Math.round(+$("#rb-j").value),
     t = tHari($("#rb-t").value),
@@ -69,15 +69,15 @@ function bayarRutin(id, tempo) {
   const b = hariIsi(t).slice(0, 7),
     d = clone(S.keluar[b] || { s: [] }),
     lanjut = tempoBerikut(r);
-  d.s.push({ id: uid(), t, k: r.k, n, m, ct: r.n, rt: id, rd: r.t });
-  save(
+  d.s.push({ id: uid(), t, k: r.k, n, m, ct: r.n, rt: id, rd: r.t, w: Date.now(), o: oleh() });
+  const ok = await save(
     [
       ["keluar", b, d],
       ["rutin", id, { ...clone(r), t: lanjut }],
     ],
     "",
   );
-  toast(`${rp(n)} keluar untuk ${r.n}${lanjut ? `. Jatuh tempo berikutnya ${tgl(lanjut)}` : ""}`);
+  if (ok) toast(`${rp(n)} keluar untuk ${r.n}${lanjut ? `. Jatuh tempo berikutnya ${tgl(lanjut)}` : ""}`);
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("button"),

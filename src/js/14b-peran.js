@@ -5,7 +5,8 @@ const PERAN = {
     n: "Admin",
     k: "Pesanan, kasir, stok, dan pengiriman",
     menu: ["ringkasan", "tanya", "tim", "kasir", "wa", "pesanan", "stok", "kirim", "checkout", "kontak"],
-    tanpa: "[data-pay],[data-ref],[data-tolak],[data-kat],[data-hkat],[data-sah],[data-sahya]",
+    tanpa:
+      "[data-pay],[data-kpay],[data-tutup2],[data-ref],[data-tolak],[data-kat],[data-hkat],[data-sah],[data-sahya]",
   },
   bendahara: {
     n: "Bendahara",
@@ -427,8 +428,10 @@ const samaKecuali = (a, b, kec) => {
     );
   return f(a) === f(b);
 };
-/* Dipanggil save(): perubahan di luar peran ditolak walaupun tombolnya sempat terlihat */
+const punyaIzin = () => pemilik || (!!saya && !!S.akses[saya]?.ok);
+/* Dipanggil save(): perubahan di luar peran ditolak walaupun tombolnya sempat terlihat, termasuk setelah izinnya dicabut */
 function bolehSimpan(w) {
+  if (!punyaIzin()) return !!saya && w.every(([k, id]) => k === "minta" && id === saya);
   const p = peran();
   if (!p) return true;
   return w.every(([k, id, d]) => {
@@ -450,7 +453,18 @@ function bolehSimpan(w) {
       return (
         !!a &&
         !!d &&
-        samaKecuali(a, d, ["pays", "refund", "wa", "klaim", "tolak", "stok", "habis", "ambil", "kurang"])
+        samaKecuali(a, d, [
+          "pays",
+          "refund",
+          "wa",
+          "klaim",
+          "tolak",
+          "stok",
+          "habis",
+          "ambil",
+          "kurang",
+          "jejak",
+        ])
       );
     return ["keluar", "tutup", "rutin"].includes(k);
   });

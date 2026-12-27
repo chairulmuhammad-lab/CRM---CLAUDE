@@ -32,28 +32,31 @@ async function aman(kerja, tombol, kol = ["orders", "papers", "catalog"]) {
   let dapat = false;
   try {
     await Promise.all(Object.values(chain));
-    let ada = true;
-    for (let i = 0; i < 16 && !dapat && ada; i++) {
+    let putus = 0;
+    for (let i = 0; i < 16 && !dapat && putus < 3; i++) {
       try {
         dapat = (await pegangKunci(8000)).acquired;
+        putus = 0;
       } catch {
-        ada = false;
+        putus++;
       }
-      if (!dapat && ada) await new Promise((r) => setTimeout(r, 500 + acak(300)));
+      if (!dapat) await new Promise((r) => setTimeout(r, 500 + acak(300)));
     }
-    if (!dapat && ada) {
-      toast("Admin lain sedang menyimpan. Coba lagi sebentar.");
+    /* Tanpa kunci dan data terbaru tidak ada yang ditulis, supaya catatan orang lain tidak tertimpa */
+    try {
+      if (dapat) await segarkan(kol.some((k) => /papers|catalog/.test(k)) ? [...kol, "gerak"] : kol);
+    } catch {
+      putus = 3;
+    }
+    if (!dapat || putus) {
+      toast(
+        putus
+          ? "Belum tersimpan. Periksa koneksi, lalu ulangi."
+          : "Admin lain sedang menyimpan. Coba lagi sebentar.",
+      );
       return;
     }
-    try {
-      await segarkan(kol.some((k) => /papers|catalog/.test(k)) ? [...kol, "gerak"] : kol);
-    } catch {
-      if (dapat) {
-        toast("Belum tersimpan. Periksa koneksi, lalu ulangi.");
-        return;
-      }
-    }
-    kerja();
+    await kerja();
     await Promise.all(Object.values(chain));
   } finally {
     if (dapat) pegangKunci(1000).catch(() => {});
@@ -65,6 +68,49 @@ async function aman(kerja, tombol, kol = ["orders", "papers", "catalog"]) {
     sibuk = false;
     flush();
   }
+}
+/* Riwayat pesanan: siapa mengubah apa, dan kapan. Tidak bisa dihapus lewat layar */
+const jejak = (o, x) => (o.jejak = [...(o.jejak || []), { t: Date.now(), o: oleh(), x }].slice(-30)),
+  jejakTeks = (o) =>
+    o.jejak?.length
+      ? `<details class="jj"><summary>Riwayat perubahan (${o.jejak.length})</summary>${[...o.jejak]
+          .reverse()
+          .map(
+            (x) =>
+              `<div class="bb"><span>${esc(x.x)}</span><small>${esc(x.o)}, ${tgl(x.t)}, ${jam(x.t)}</small></div>`,
+          )
+          .join("")}</details>`
+      : "";
+/* Koreksi pembayaran yang salah ketik. Angka lama tetap tersimpan di riwayat */
+function formKoreksi(id, n) {
+  const i = ord(id),
+    p = i.pays?.[n];
+  if (!p) return;
+  show(
+    `<form id="fkor" data-id="${esc(id)}" data-n="${n}" data-lama="${p.n}"><h2 id="dT">Koreksi pembayaran</h2><p style="margin:8px 0 14px">${esc(i.c)}, tercatat ${rp(p.n)} pada ${tgl(p.t)}. Dipakai kalau angkanya salah ketik. Kalau uangnya memang dikembalikan ke pembeli, pakai Catat pengembalian.</p><div class="f"><label>Jumlah yang benar (Rp)<input id="kr-n" type="number" inputmode="numeric" min="0" required value="${p.n}"></label><label>Paid with${pilihBayar("kr-m", caraBayar(p.m || i.metode) === "Not recorded" ? "Cash" : caraBayar(p.m || i.metode))}</label><label class="w">Kenapa dikoreksi?<input id="kr-c" maxlength="120" required></label></div><small>Isi 0 kalau uangnya ternyata tidak pernah masuk.</small><div class="act"><button>Simpan koreksi</button><button type="button" class="o" data-x>Tutup</button></div></form>`,
+  );
+}
+function simpanKoreksi(f) {
+  const id = f.dataset.id,
+    n = +f.dataset.n,
+    p = S.orders[id]?.pays?.[n],
+    baru = Math.round(+$("#kr-n").value),
+    m = $("#kr-m").value,
+    c = $("#kr-c").value.trim();
+  if (!p || p.n !== +f.dataset.lama) {
+    dlg.close();
+    return toast("Pembayaran ini baru saja diubah orang lain. Periksa lagi di Invoices.");
+  }
+  if (!(baru >= 0) || !c) return;
+  const w = upd(id, (o) => {
+    o.pays[n] = { ...o.pays[n], n: baru, m };
+    jejak(o, `Pembayaran ${rp(p.n)}${p.m ? ` ${p.m}` : ""} dikoreksi menjadi ${rp(baru)} ${m}. ${c}`);
+    if (o.wa) for (const x of ["p", "l"]) delete o.wa[x + (o.pays.length - 1)];
+  });
+  if (sum(w[2].pays) < sum(w[2].refund))
+    return toast("Jumlah ini lebih kecil dari uang yang sudah dikembalikan ke pembeli.");
+  dlg.close();
+  return save([w], `Pembayaran ${w[2].no} dikoreksi menjadi ${rp(baru)}`);
 }
 /* Tulisan untuk mengembalikan stok yang pernah diambil pesanan ini */
 function kembali(o) {
@@ -119,7 +165,7 @@ function batalkan(id, a) {
       if (x.wa) delete x.wa["l" + k];
       lepasUji(x);
     });
-  save([w, ...stok], `${o.no} dibatalkan, stoknya dikembalikan`);
+  return save([w, ...stok], `${o.no} dibatalkan, stoknya dikembalikan`);
 }
 /* Ongkir mengikuti berat baru dengan tarif per kg yang sama. Admin tetap bisa mengubah angkanya */
 function kgUbah(o) {
@@ -203,8 +249,10 @@ function simpanUbah(id) {
       });
     }
   } else {
+    const hl = o.price;
     o.job = $("#ub-j").value.trim();
     o.price = Math.max(1, Math.round(+$("#ub-p").value));
+    if (hl !== o.price) jejak(o, `Harga ${rp(hl ?? 0)} menjadi ${rp(o.price)}`);
   }
   if (o.kirim) {
     o.kirim.kg = kgUbah(S.orders[id]) || o.kirim.kg;
@@ -220,12 +268,13 @@ function simpanUbah(id) {
   });
   if (by > 0) o.by = by;
   o.total = o.price + o.ppn + (o.kirim?.ongkir || 0) + (o.kode || 0);
+  if (o.total !== lama) jejak(o, `Total ${rp(lama)} menjadi ${rp(o.total)}`);
   if (o.total !== lama && o.wa) {
     const k = (o.pays || []).length - 1;
     for (const x of ["inv", "p" + k, "l" + k]) delete o.wa[x];
   }
   dlg.close();
-  save(
+  return save(
     [["orders", id, o], ...w],
     `${o.no} diubah${o.total !== lama ? `, total baru ${rp(o.total)}. Kabari pembeli lewat antrean WhatsApp` : ""}${kurang.length ? `. Stok kurang ${kurang.join(", ")}` : ""}`,
   );

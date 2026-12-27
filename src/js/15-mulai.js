@@ -25,13 +25,17 @@ async function boot() {
   db = api;
   const got = {};
   (async () => {
-    try {
-      const u = await window.claude.use("user");
-      if (u) {
-        pemilik = await u.isOwner();
-        saya = (await u.id()) || "";
-      }
-    } catch {}
+    /* Dicoba tiga kali. Kalau tetap tidak terbaca, CRM terkunci (lihat pagar) */
+    for (let i = 0; i < 3 && !pemilik && !saya; i++) {
+      if (i) await new Promise((r) => setTimeout(r, 700));
+      try {
+        const u = await window.claude.use("user");
+        if (u) {
+          pemilik = (await u.isOwner()) === true;
+          saya = (await u.id()) || "";
+        }
+      } catch {}
+    }
     got.user = 1;
     go();
   })();

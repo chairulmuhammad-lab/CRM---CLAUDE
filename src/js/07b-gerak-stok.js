@@ -174,7 +174,7 @@ function masukHitung() {
       ? `Stok menjadi ${nf((+(rim ? d.s : d.stok) || 0) + q)} ${rim ? "lembar" : d.u || "buah"}`
       : "";
 }
-function simpanMasuk() {
+async function simpanMasuk() {
   const { kol, id, rim, q } = masukIsi(),
     c = $("#in-c").value.trim();
   if (!S[kol]?.[id] || !(q > 0)) return;
@@ -183,7 +183,7 @@ function simpanMasuk() {
   d[f] = (+d[f] || 0) + q;
   dlg.close();
   const pesan = `${d.n} bertambah ${nf(q)} ${rim ? "lembar" : d.u || "buah"}`;
-  save([[kol, id, d]], pesan, { j: "Stock in", c });
+  if (!(await save([[kol, id, d]], pesan, { j: "Stock in", c }))) return;
   const isi = penuhiPesanan(kol, id);
   if (isi) toast(pesan + isi);
 }

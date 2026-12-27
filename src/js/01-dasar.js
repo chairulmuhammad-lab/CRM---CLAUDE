@@ -40,9 +40,10 @@ const IC = {
   tarif: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
 };
 const TAUTAN = "https://claude.ai/artifact/75efQbT5kVkYxDz9VE9VTo#toko";
-let pemilik = true,
+/* Terkunci sampai akunnya terbaca */
+let pemilik = false,
   saya = "",
-  izin = true;
+  izin = false;
 /* Delapan menu harian mengikuti urutan transaksi. Sisanya jarang dipakai dan dibuka lewat More */
 const MENU = [
     ["ringkasan", "Dashboard"],

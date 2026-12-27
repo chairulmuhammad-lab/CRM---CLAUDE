@@ -506,3 +506,35 @@ input[data-dl] {
     grid-template-columns: 1fr;
   }
 }
+
+/* Riwayat perubahan di Rincian, tombol Koreksi, dan pemilih tanggal di Cashier dan Expenses */
+.jj {
+  margin: 14px 0 4px;
+}
+.jj summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+#dlg .tu3 {
+  margin: 0 0 14px;
+}
+#dlg button.kr {
+  min-height: 44px;
+  display: block;
+  margin-top: 6px;
+  padding: 0 12px;
+  font-size: var(--f0);
+}
+.kh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: auto;
+}
+.kh input,
+.kh select {
+  width: auto;
+  margin: 0;
+}

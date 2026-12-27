@@ -24,19 +24,25 @@ const tutupKartu = (r) => {
       ? "Belum closing. Hitung uang di laci sebelum mengirim laporan."
       : basi
         ? '<span class="bad">Ada transaksi tunai yang berubah setelah closing. Ulangi supaya angkanya benar.</span>'
-        : `<span class="${x.hit === x.exp ? "" : "bad"}">Kas ${beda(x.hit - x.exp)}</span><small> ${rp(x.hit)} dihitung ${jam(x.t)}${x.setor ? `, disetor ${rp(x.setor)}` : ""}${x.ct ? `, ${esc(x.ct)}` : ""}</small>`
+        : `<span class="${x.hit === x.exp ? "" : "bad"}">Kas ${beda(x.hit - x.exp)}</span><small> ${rp(x.hit)} dihitung ${jam(x.t)}${ambilHari(x) ? `, diambil ${rp(ambilHari(x))}` : ""}${x.ct ? `, ${esc(x.ct)}` : ""}${x.o ? `, oleh ${esc(x.o)}` : ""}</small>`
   }</span><button ${x && !basi ? 'class="o" ' : ""}data-tutup2="${h}">${x ? "Ulangi closing" : "Closing sekarang"}</button></div></section>`;
 };
 function formTutup(h, isi = {}) {
+  /* Hari ini: uang dihitung lagi, jadi yang sudah diambil tadi dikurangkan. Hari lalu: hitungan lamanya dipakai lagi */
   const l = laci(h),
+    x = tutupAkhir(h),
+    kini = h === hariIsi(Date.now());
+  if (x && !kini) isi = { hit: x.hit, setor: x.setor || "", amb: x.amb || 0, ct: x.ct, ...isi };
+  const amb = isi.amb ?? (x ? ambilHari(x) : 0),
     a = isi.awal ?? l.awal,
-    awal = `<label class="tu1">Uang kembalian di laci tadi pagi (Rp)<input id="tu-a" type="number" inputmode="numeric" min="0" required value="${a}"></label>${l.lalu ? `<small>Sisa laci dari closing ${tgl(tHari(l.lalu))}</small>` : ""}`;
+    awal = `<label class="tu1">Uang kembalian di laci tadi pagi (Rp)<input id="tu-a" type="number" inputmode="numeric"${a < 0 ? "" : ' min="0"'} required value="${a}"></label>${l.lalu ? `<small>Sisa laci dari closing ${tgl(tHari(l.lalu))}</small>` : ""}`;
   show(
     `<form id="ftut" data-h="${h}" data-m="${l.masuk}" data-k="${l.keluar}"><h2 id="dT">Daily closing</h2><p style="margin:4px 0 16px">${new Date(tHari(h)).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
- ${l.lalu ? "" : awal}
+ ${l.sela ? `<p class="tu3">${l.selaHari.length ? `${l.selaHari.length} hari sebelumnya belum closing.` : "Ada transaksi tunai setelah closing terakhir."} Uang tunainya, ${l.sela < 0 ? "−" : ""}${rp(Math.abs(l.sela))}, ikut dihitung di sini.</p>` : ""}${l.lalu ? "" : awal}
+ ${amb || (x && ambilHari(x)) ? `<label class="tu1">Uang yang sudah diambil dari laci sebelum hitungan ini (Rp)<input id="tu-d" type="number" inputmode="numeric" min="0" value="${amb}"></label>` : ""}
  <label class="tu1">Hitung semua uang tunai di laci. Ada berapa? (Rp)<input id="tu-h" type="number" inputmode="numeric" min="0" required value="${isi.hit ?? ""}"></label><p class="tot" id="tu-b" role="status"></p>
  <label id="tu-cl">Penyebab selisih<input id="tu-c" maxlength="160" value="${esc(isi.ct || "")}"></label>
- <label class="tu1">Uang yang Anda ambil dari laci (Rp), boleh kosong<input id="tu-s" type="number" inputmode="numeric" min="0" value="${isi.setor ?? ""}"></label>
+ <label class="tu1">Uang yang Anda ambil dari laci sekarang (Rp), boleh kosong<input id="tu-s" type="number" inputmode="numeric" min="0" value="${isi.setor ?? ""}"></label>
  <details class="tu2"><summary>Lihat hitungannya</summary>${l.lalu ? awal : ""}
  <div class="bb"><span>Uang tunai masuk</span><span class="num">${rp(l.masuk)}</span></div><div class="bb"><span>Uang tunai keluar</span><span class="num">−${rp(l.keluar)}</span></div><div class="bb"><strong>Seharusnya di laci</strong><strong class="num" id="tu-e"></strong></div>
  <small>Transfer ${rp(l.transfer)} dan QRIS ${rp(l.qris)} tidak masuk laci. Cocokkan dengan mutasi.${l.tanya ? ` Ada ${rp(l.tanya)} yang cara bayarnya tidak tercatat dan tidak dihitung di laci.` : ""}</small></details>
@@ -48,7 +54,8 @@ function formTutup(h, isi = {}) {
 function tutupHitung() {
   const f = $("#ftut");
   if (!f) return;
-  const e = Math.round(+$("#tu-a").value || 0) + +f.dataset.m - +f.dataset.k,
+  const e =
+      Math.round(+$("#tu-a").value || 0) + +f.dataset.m - +f.dataset.k - Math.round(+$("#tu-d")?.value || 0),
     ada = $("#tu-h").value !== "",
     b = Math.round(+$("#tu-h").value || 0) - e;
   $("#tu-e").textContent = `${e < 0 ? "−" : ""}${rp(Math.abs(e))}`;
@@ -57,12 +64,13 @@ function tutupHitung() {
   $("#tu-cl").hidden = !ada || !b;
   $("#tu-c").required = ada && !!b;
 }
-function simpanTutup(h) {
+async function simpanTutup(h) {
   const f = $("#ftut"),
     isi = {
       awal: Math.round(+$("#tu-a").value || 0),
       hit: Math.round(+$("#tu-h").value || 0),
       setor: Math.round(+$("#tu-s").value || 0),
+      amb: Math.round(+$("#tu-d")?.value || 0),
       ct: $("#tu-c").value.trim(),
     },
     l = laci(h);
@@ -75,12 +83,15 @@ function simpanTutup(h) {
     toast("Setoran lebih besar dari uang yang dihitung.");
     return;
   }
-  const exp = isi.awal + l.masuk - l.keluar,
+  const exp = isi.awal + l.masuk - l.keluar - isi.amb,
     d = clone(S.tutup[h] || { s: [] });
   if (isi.hit === exp) isi.ct = "";
-  d.s = [...d.s, { t: Date.now(), ...isi, exp }].slice(-20);
+  if (!isi.amb) delete isi.amb;
+  d.s = [...d.s, { t: Date.now(), ...isi, exp, o: oleh(), ...(isi.awal === l.awal ? {} : { man: 1 }) }].slice(
+    -20,
+  );
+  if (!(await save([["tutup", h, d]], ""))) return;
   dlg.close();
-  save([["tutup", h, d]], "");
   toast(`Closing tersimpan. Kas ${beda(isi.hit - exp)}`);
 }
 
@@ -125,7 +136,7 @@ function opHitung() {
   });
   $("#op-r").textContent = n ? `${n} barang dihitung, ${s ? `${s} selisih` : "semua cocok"}` : "";
 }
-function simpanOpname() {
+async function simpanOpname() {
   const E = [...document.querySelectorAll("[data-op]")].filter((e) => e.value !== ""),
     L = Object.fromEntries(opBarang().map((x) => [x.k, x]));
   if (!E.length) return toast("Isi jumlah minimal satu barang.");
@@ -151,10 +162,10 @@ function simpanOpname() {
       }),
     bl = hariIsi(Date.now()).slice(0, 7),
     d = clone(S.opname[bl] || { s: [] });
-  d.s.push({ id: uid(), t: Date.now(), ct: $("#op-c").value.trim(), b });
+  d.s.push({ id: uid(), t: Date.now(), ct: $("#op-c").value.trim(), b, o: oleh() });
+  if (!(await save([["opname", bl, d], ...w], ""))) return;
   OP = {};
   dlg.close();
-  save([["opname", bl, d], ...w], "");
   toast(`Stock count tersimpan. ${w.length ? `${w.length} barang disesuaikan` : "Semua cocok"}`);
 }
 const opnameRiwayat = () => {
@@ -179,7 +190,7 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("input", (e) => {
   const t = e.target;
-  if (/^tu-[ahs]$/.test(t.id)) tutupHitung();
+  if (/^tu-[ahsd]$/.test(t.id)) tutupHitung();
   if (t.dataset.op) {
     if (t.value === "") delete OP[t.dataset.op];
     else OP[t.dataset.op] = t.value;

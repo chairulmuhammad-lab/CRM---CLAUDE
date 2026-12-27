@@ -86,7 +86,7 @@ const isiPesan = (x) =>
     .map((p, n) => {
       if (n % 2 === 0) return esc(p);
       if (/^https/i.test(p)) return `<a href="${esc(p)}" target="_blank" rel="noopener">${esc(p)}</a>`;
-      const o = Object.values(S.orders).find((y) => y.no === p.toUpperCase());
+      const o = orders().find((y) => y.no === p.toUpperCase());
       return o ? `<button type="button" data-inv="${esc(o.id)}">${esc(p)}</button>` : esc(p);
     })
     .join("");
