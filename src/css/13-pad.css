@@ -1,0 +1,51 @@
+/* Pad (761 sampai 1080 piksel) dan layar sentuh: hasil uji 27 Desember 2026 */
+@media (min-width: 761px) {
+  #app .bb > span:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  #app .bb > .num {
+    flex: none;
+    text-align: right;
+  }
+}
+@media (max-width: 1080px) {
+  #app .bb > .num small {
+    display: block;
+  }
+  #app .ang.a3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #app .ang.a3 b {
+    font-size: var(--f3);
+  }
+  #app #klist a[href^="tel:"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+@media (max-width: 560px) {
+  #app .ang.a3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Tombol Dark mode turun ke barisnya sendiri kalau menu sampingnya sempit */
+@media (min-width: 761px) and (max-width: 1080px) {
+  #app nav .bw [data-mode] {
+    min-width: max-content;
+  }
+}
+@media (min-width: 761px) and (pointer: coarse) {
+  #app nav a,
+  #app nav [data-lain],
+  #app nav [data-mode] {
+    min-height: 44px;
+  }
+}
+/* Selama panel Masuk keranjang terbuka di HP, tombol WA dan Tanya tidak menutupi harganya */
+@media (max-width: 760px) {
+  #toko:has(#tk-msk:not([hidden])) .dok {
+    display: none;
+  }
+}
