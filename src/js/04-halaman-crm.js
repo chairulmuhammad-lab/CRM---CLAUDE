@@ -343,7 +343,7 @@ const V = {
       top(
         "Stock",
         "Stok berkurang sendiri saat barang terjual.",
-        "<button data-opname>Stock count</button>",
+        `<button data-opname>Stock count</button>${pemilik ? '<button class="o" data-stoksimpan>Simpan ke Drive</button>' : ""}`,
       ) +
       `<section><table class="stack"><thead><tr><th>Paper</th><th>Stock (sheets)</th><th>Reorder point</th><th>Stock value</th><th><span class="sr">Tindakan</span></th></tr></thead><tbody>${papers()
         .map(

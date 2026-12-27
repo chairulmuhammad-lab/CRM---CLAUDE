@@ -427,10 +427,118 @@ function bulanArsip() {
     v = sidikBatal(ym);
   return v && cfg().arsipBatal?.[ym]?.v !== v ? [ym] : [];
 }
+/* ----- Stok: spreadsheet awal bulan dan setiap selesai stock count ----- */
+const hitungTerakhir = () => {
+  const m = {};
+  for (const d of Object.values(S.opname))
+    for (const x of d.s || []) for (const y of x.b) if (!(m[y.k]?.t > x.t)) m[y.k] = { ...y, t: x.t };
+  return m;
+};
+/* Keluar masuk stok bulan ini, dari catatan yang sama dengan pengurangan stok */
+function gerakStok(a, b) {
+  const m = {},
+    di = (t) => t >= a && t < b,
+    tambah = (kol, id, f, n) => {
+      const k = kol + "/" + id;
+      m[k] = m[k] || { keluar: 0, masuk: 0 };
+      m[k][f] += n;
+    };
+  for (const o of orders())
+    if (di(o.made)) for (const [kol, id, n] of o.stok || []) tambah(kol, id, "keluar", n);
+  for (const d of Object.values(S.kasir))
+    for (const x of d.s || [])
+      if (!x.batal && di(x.t)) for (const [kol, id, n] of x.stok || []) tambah(kol, id, "keluar", n);
+  for (const x of semuaKeluar()) if (!x.batal && x.st && di(x.t)) tambah(x.st[0], x.st[1], "masuk", x.st[2]);
+  return m;
+}
+function stokXlsx() {
+  const r = rentang("month", Date.now()),
+    G = gerakStok(r.a, r.b),
+    H = hitungTerakhir(),
+    baris = (k, n, jenis, u, s, min, p) => {
+      const h = H[k];
+      return [
+        n,
+        jenis,
+        u,
+        G[k]?.masuk || 0,
+        G[k]?.keluar || 0,
+        s,
+        min,
+        s <= 0 ? "Habis" : min > 0 && s < min ? "Perlu beli" : min > 0 ? "Cukup" : "Batas belum diisi",
+        p == null ? "" : p,
+        p == null ? "" : p * s,
+        h ? tgl(h.t) : "Belum pernah dihitung",
+        h ? h.hit - h.sys : "",
+      ];
+    };
+  return xlsx(
+    "Stock",
+    [
+      ["Barang", 34, ""],
+      ["Jenis", 26, ""],
+      ["Satuan", 10, ""],
+      ["Masuk bulan ini", 15, "r"],
+      ["Keluar bulan ini", 15, "r"],
+      ["Stok sekarang", 14, "r"],
+      ["Batas minimum", 14, "r"],
+      ["Status", 18, ""],
+      ["Harga beli per satuan", 19, "r"],
+      ["Nilai stok", 16, "r"],
+      ["Terakhir dihitung", 22, ""],
+      ["Selisih saat dihitung", 19, "r"],
+    ],
+    [
+      ...papers().map((p) => baris("papers/" + p.id, p.n, "Kertas plano", "lembar", p.s, p.min, p.p)),
+      ...kat()
+        .filter((k) => k.tipe !== "bebas" && k.tipe !== "kertas")
+        .map((k) => baris("catalog/" + k.id, k.n, "Barang siap jual", k.u, sisa(k), 0, null)),
+      ...kat()
+        .filter((k) => k.tipe === "kertas" && S.papers[k.pap])
+        .map((k) => [
+          k.n,
+          `Dari ${S.papers[k.pap].n}`,
+          k.u,
+          "",
+          "",
+          sisa(k),
+          "",
+          "Bisa dicetak",
+          "",
+          "",
+          "Mengikuti kertasnya",
+          "",
+        ]),
+    ],
+  );
+}
+const sidikStok = () =>
+  `${hariIsi(Date.now()).slice(0, 7)}|${Math.max(0, ...Object.values(S.opname).flatMap((d) => (d.s || []).map((x) => x.t)))}`;
+async function simpanStok(mcp) {
+  const t = Date.now(),
+    h = hariIsi(t),
+    lalu = cfg().arsipStok,
+    n = lalu?.h === h ? lalu.n + 1 : 1;
+  await taruh(
+    mcp,
+    "05 Stock",
+    t,
+    `${kodeTgl(t)} Stock${rev(n)}`,
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    () => biner(stokXlsx()),
+    true,
+  );
+  save([["config", "", { ...clone(cfg()), arsipStok: { v: sidikStok(), h, n, t } }]], "");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("button");
+  if (b && "stoksimpan" in b.dataset) simpanDrive(["stok:"]);
+});
 const tugasDrive = () => [
   ...perluArsip().map((i) => i.id),
   ...perluBa().map((x) => "ba:" + x.id),
   ...hariArsip().map((h) => "laporan:" + h),
+  ...(cfg().arsipStok?.v !== sidikStok() && papers().length ? ["stok:"] : []),
   ...bulanArsip().map((m) => "batal:" + m),
   ...(Date.now() - (cfg().cadangan || 0) > 6.5 * 864e5 ? ["cadangan:"] : []),
 ];

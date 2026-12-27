@@ -130,7 +130,7 @@ def test_dua_tab_tidak_menyimpan_dobel(buka):
     q.wait_for_timeout(5500)
     assert q.evaluate("__F") == []
     # Tab lain selesai lebih dulu dan mencatat cadangannya
-    q.evaluate("(async()=>{const d=await claude.use('db');await d.doc('crm/config').set({...__D['crm/config'],cadangan:Date.now()})})()")
+    q.evaluate("(async()=>{const d=await claude.use('db');await d.doc('crm/config').set({...__D['crm/config'],cadangan:Date.now(),arsipStok:{v:new Date().toLocaleDateString('sv-SE').slice(0,7)+'|0',h:'',n:1,t:1}})})()")
     q.wait_for_timeout(38000)
     assert q.evaluate("__F") == []
 
@@ -180,3 +180,36 @@ def test_void_lama_tanpa_alasan_menunggu_diisi(buka):
     q.check('#dlg [value="Salah catat"]')
     q.click("[data-alasanya]")
     q.wait_for_function("__F.some(f=>/Berita acara KSR-/.test(f.title))", timeout=15000)
+
+
+def test_stok_tersimpan_bulanan_dan_setelah_dihitung(buka):
+    q = crm(buka, "#kasir", cadangan=9e15)
+    q.evaluate(DRIVE)
+    q.click("[data-kt2=hv]")
+    q.click("[data-kbayar=Cash]")
+    q.wait_for_timeout(300)
+    q.evaluate("(async()=>{const d=await claude.use('db');await d.doc('crm/config').set({...__D['crm/config'],arsip:true})})()")
+    st = "f=>/ Stock/.test(f.title)&&f.base64Content"
+    q.wait_for_function(f"__F.some({st})", timeout=15000)
+    q.wait_for_timeout(5500)
+    F = q.evaluate(f"__F.filter({st})")
+    kode = q.evaluate("new Date().toLocaleDateString('sv-SE').replaceAll('-','')")
+    assert [f["title"] for f in F] == [f"{kode} Stock"]
+    induk = {f["id"]: f for f in q.evaluate("__F")}
+    assert induk[induk[induk[F[0]["parentId"]]["parentId"]]["parentId"]]["title"] == "05 Stock"
+    import openpyxl
+    buku = lambda f: list(openpyxl.load_workbook(io.BytesIO(base64.b64decode(f["base64Content"]))).active.iter_rows(values_only=True))
+    nama = q.evaluate("__D['crm/data/catalog/hv'].n")
+    hv = next(r for r in buku(F[0]) if r[0] == nama)
+    sisa = q.evaluate("__D['crm/data/catalog/hv'].stok")
+    assert hv[4] == 1 and hv[5] == sisa and hv[10] == "Belum pernah dihitung"
+    q.evaluate("location.hash='stok'")
+    q.wait_for_timeout(200)
+    q.click("[data-opname]")
+    q.fill('[data-op="catalog/hv"]', str(sisa - 2))
+    q.fill("#op-c", "basah")
+    q.click("#fopn button >> nth=0")
+    q.wait_for_function(f"__F.filter({st}).length===2", timeout=15000)
+    F = q.evaluate(f"__F.filter({st})")
+    hv = next(r for r in buku(F[1]) if r[0] == nama)
+    assert F[1]["title"].endswith("Stock revisi 1") and hv[5] == sisa - 2 and hv[11] == -2

@@ -398,11 +398,13 @@ async function simpanDrive(L, diam) {
         ? simpanBa(mcp, b)
         : a === "laporan"
           ? simpanLaporan(mcp, b)
-          : a === "cadangan"
-            ? simpanCadangan(mcp)
-            : a === "batal"
-              ? simpanBatal(mcp, b)
-              : simpanInv(mcp, id));
+          : a === "stok"
+            ? simpanStok(mcp)
+            : a === "cadangan"
+              ? simpanCadangan(mcp)
+              : a === "batal"
+                ? simpanBatal(mcp, b)
+                : simpanInv(mcp, id));
       n++;
     }
     if (!cfg().arsip) save([["config", "", { ...clone(cfg()), arsip: true }]], "");
