@@ -13,7 +13,7 @@ const hariIsi = (t) => new Date(t).toLocaleDateString("sv-SE"),
         : m === "Cash"
           ? "Cash"
           : "Not recorded";
-const kosongKS = () => ({ q: {}, hp: {}, l: [], ct: "", ut: "" });
+const kosongKS = () => ({ q: {}, hp: {}, l: [], ct: "", ut: "", nm: "" });
 let KS = kosongKS(),
   KC = "",
   BK = { j: "day", t: Date.now() };
@@ -48,7 +48,7 @@ V.kasir = () => {
      .reverse()
      .map(
        (x) =>
-         `<div class="wq rw${x.batal ? " vd" : ""}"><span><strong>${esc(x.it.map((i) => `${nf(i.q)} ${i.u || "×"} ${i.n}`).join(", "))}</strong><small>${jam(x.t)}, ${esc(x.m)}${x.ct ? `, ${esc(x.ct)}` : ""}</small></span><span class="num">${x.batal ? "Void" : rp(x.tot)}</span><span class="ta">${x.batal ? "" : `<button class="o" data-kvoid="${esc(x.id)}">Void</button>`}</span></div>`,
+         `<div class="wq rw${x.batal ? " vd" : ""}"><span><strong>${esc(x.it.map((i) => `${nf(i.q)} ${i.u || "×"} ${i.n}`).join(", "))}</strong><small>${jam(x.t)}, ${esc(x.m)}${x.c ? `, ${esc(x.c)}` : ""}${x.ct ? `, ${esc(x.ct)}` : ""}</small></span><span class="num">${x.batal ? "Void" : rp(x.tot)}</span><span class="ta">${x.batal ? "" : `<button class="o" data-pdf="kasir/${h}/${esc(x.id)}">PDF</button><button class="o" data-kvoid="${esc(x.id)}">Void</button>`}</span></div>`,
      )
      .join("") || '<p style="padding:14px 0">Belum ada penjualan hari ini.</p>'
  }</section>`
@@ -80,7 +80,7 @@ function kstruk() {
       }).join("") +
       `<div class="kto"><span>Total</span><strong class="num" id="kto">${rp(h.t)}</strong></div>${h.ppn ? `<small>Termasuk PPN ${rp(h.ppn)}</small>` : ""}
  <div class="kby">${BAYAR.map((m) => `<button type="button" data-kbayar="${m}">${m}</button>`).join("")}</div>
- <details${KS.ut || KS.ct ? " open" : ""}><summary>Hitung kembalian atau tambah catatan</summary><div class="f"><label>Uang diterima (Rp)<input id="kut" type="number" inputmode="numeric" min="0" value="${esc(KS.ut)}"></label><label>Catatan<input id="kct" maxlength="120" value="${esc(KS.ct)}"></label></div><p id="kkm" role="status">${u ? (u >= h.t ? `Kembalian ${rp(u - h.t)}` : `Kurang ${rp(h.t - u)}`) : ""}</p></details>
+ <details${KS.ut || KS.ct || KS.nm ? " open" : ""}><summary>Hitung kembalian, nama pembeli, atau catatan</summary><div class="f"><label>Uang diterima (Rp)<input id="kut" type="number" inputmode="numeric" min="0" value="${esc(KS.ut)}"></label><label>Nama pembeli<input id="knm" maxlength="60" value="${esc(KS.nm || "")}"></label><label>Catatan<input id="kct" maxlength="120" value="${esc(KS.ct)}"></label></div><p id="kkm" role="status">${u ? (u >= h.t ? `Kembalian ${rp(u - h.t)}` : `Kurang ${rp(h.t - u)}`) : ""}</p></details>
  <button type="button" class="o" data-kkosong>Kosongkan</button>`
     : '<p class="ksg">Belum ada barang. Ketuk barang yang dibeli.</p>';
 }
@@ -102,7 +102,17 @@ function kjual(m) {
   if (!it.length || !(h.t > 0)) return toast("Harga atau jumlahnya masih kosong.");
   const pk = pakai(it.filter((x) => x.id)),
     d = clone(S.kasir[hr] || { s: [] });
-  d.s.push({ id: uid(), t: Date.now(), it, tot: h.t, ppn: h.ppn, m, ct: KS.ct.trim(), stok: pk.log });
+  d.s.push({
+    id: uid(),
+    t: Date.now(),
+    it,
+    tot: h.t,
+    ppn: h.ppn,
+    m,
+    ct: KS.ct.trim(),
+    c: (KS.nm || "").trim(),
+    stok: pk.log,
+  });
   const kembali = +KS.ut >= h.t ? `. Kembalian ${rp(KS.ut - h.t)}` : "";
   KS = kosongKS();
   document.activeElement?.blur();
@@ -581,6 +591,7 @@ document.addEventListener("input", (e) => {
   if (d.klp) KS.l[+d.klp].p = n;
   if (t.id === "kut") KS.ut = t.value;
   if (t.id === "kct") KS.ct = t.value;
+  if (t.id === "knm") KS.nm = t.value;
   if (d.kq || d.kp || d.kl || d.klp || t.id === "kut") ktotal();
 });
 document.addEventListener("change", (e) => {

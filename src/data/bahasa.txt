@@ -252,7 +252,7 @@ Hapus {} >> Remove {}
 Termasuk PPN {} >> Includes VAT {}
 Kembalian {} >> Change {}
 Kurang {} >> Short {}
-Hitung kembalian atau tambah catatan >> Work out change or add a note
+Hitung kembalian, nama pembeli, atau catatan >> Work out change, buyer name, or note
 Uang diterima (Rp) >> Cash received (Rp)
 Kosongkan >> Clear
 Belum ada barang. Ketuk barang yang dibeli. >> No items yet. Tap what the customer is buying.

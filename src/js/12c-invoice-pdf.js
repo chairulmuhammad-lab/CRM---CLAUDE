@@ -48,6 +48,29 @@ function barisPdf(x, u, b, w) {
   }
   return k || !L.length ? [...L, k] : L;
 }
+/* Penjualan Cashier dibentuk seperti invoice lunas. Nomornya dari urutan hari itu, yang tidak pernah berubah
+   karena penjualan yang dibatalkan tetap tersimpan */
+const nota = (h, k) => {
+    const x = S.kasir[h].s[k];
+    return {
+      id: `kasir/${h}/${x.id}`,
+      no: `KSR-${h.replaceAll("-", "").slice(2)}-${String(k + 1).padStart(3, "0")}`,
+      c: x.c || "Pembeli langsung",
+      nama: x.c || "",
+      made: x.t,
+      items: x.it,
+      price: x.tot - (x.ppn || 0),
+      ppn: x.ppn,
+      total: x.tot,
+      pays: [{ t: x.t, n: x.tot, m: x.m }],
+      refund: x.batal ? [{ t: x.batal, n: x.tot }] : [],
+      batal: x.batal,
+      catatan: x.ct,
+      arsip: x.arsip,
+    };
+  },
+  semuaNota = () => Object.keys(S.kasir).flatMap((h) => (S.kasir[h].s || []).map((_, k) => nota(h, k))),
+  dokInv = (id) => (/^kasir\//.test(id) ? semuaNota().find((x) => x.id === id) : S.orders[id] && ord(id));
 const statusPdf = (i) =>
   i.batal
     ? "Dibatalkan"
@@ -222,11 +245,11 @@ function invoicePdf(i) {
 /* Semua berkas di Drive diawali tahun, bulan, dan tanggal, misalnya 20261227 */
 const kodeTgl = (t) => tglIsi(t).replaceAll("-", ""),
   berkasInv = (i) =>
-    `${kodeTgl(i.made)} ${i.no} ${latin(i.c)
+    `${kodeTgl(i.made)} ${i.no} ${latin(i.nama ?? i.c)
       .replace(/[\\/:*?"<>|]/g, " ")
       .replace(/ +/g, " ")
       .trim()
-      .slice(0, 60)}`;
+      .slice(0, 60)}`.trim();
 /* Sidik isi invoice. Kalau isinya berubah setelah disimpan, versi baru disimpan sebagai revisi */
 const sidik = (i) =>
   [
@@ -240,27 +263,28 @@ const sidik = (i) =>
     i.batal ? 1 : 0,
   ].join("|");
 const perluArsip = () =>
-  orders()
+  [...orders(), ...semuaNota()]
     .filter((i) => (i.arsip ? i.arsip.v !== sidik(i) : !i.batal && !left(i)))
     .sort((a, b) => a.made - b.made);
-async function dBulan(mcp, t) {
+async function dBulan(mcp, t, bagian = "01 Invoices") {
   const w = new Date(t);
   let induk = "";
   for (const f of [
     "Pallontara CRM",
-    "01 Invoices",
+    bagian,
     String(w.getFullYear()),
-    `${String(w.getMonth() + 1).padStart(2, "0")} ${w.toLocaleDateString("id-ID", { month: "long" })}`,
+    `${kodeTgl(t).slice(0, 6)} ${w.toLocaleDateString("id-ID", { month: "long" })}`,
   ])
     induk = await dFolder(mcp, f, induk);
   return induk;
 }
 async function simpanInv(mcp, id) {
-  const i = ord(id),
+  const i = dokInv(id),
+    kas = id.split("/"),
     v = sidik(i),
     ke = (i.arsip?.n || 0) + 1,
     title = `${berkasInv(i)}${ke > 1 ? ` revisi ${ke - 1}` : ""}.pdf`,
-    induk = await dBulan(mcp, i.made);
+    induk = await dBulan(mcp, i.made, kas[1] ? "02 Cashier" : "01 Invoices");
   /* Dicari dulu: percobaan sebelumnya bisa saja sudah berhasil walaupun jawabannya hilang */
   const ada = dIsi(
     await mcp.callTool(DRIVE, "search_files", {
@@ -281,7 +305,17 @@ async function simpanInv(mcp, id) {
     );
     if (!f.id) throw { code: "kosong" };
   }
-  await aman(() => save([upd(id, (o) => (o.arsip = { v, n: ke, t: Date.now() }))], ""), null, ["orders"]);
+  const arsip = { v, n: ke, t: Date.now() };
+  await aman(
+    () => {
+      if (!kas[1]) return save([upd(id, (o) => (o.arsip = arsip))], "");
+      const d = clone(S.kasir[kas[1]]);
+      d.s.find((x) => x.id === kas[2]).arsip = arsip;
+      save([["kasir", kas[1], d]], "");
+    },
+    null,
+    ["orders", "kasir"],
+  );
 }
 let dJeda = 0,
   dNanti = 0;
@@ -295,7 +329,7 @@ async function simpanDrive(L, diam) {
     const mcp = await window.claude.use("mcp");
     if (!mcp) throw { code: "not_granted" };
     for (const id of L) {
-      if (!S.orders[id]) continue;
+      if (!dokInv(id)) continue;
       await simpanInv(mcp, id);
       n++;
     }
@@ -322,7 +356,7 @@ function arsipOtomatis() {
   }, 4000);
 }
 async function unduhInv(id) {
-  const i = ord(id);
+  const i = dokInv(id);
   try {
     const u = await window.claude.use("downloads");
     if (!u) throw 0;

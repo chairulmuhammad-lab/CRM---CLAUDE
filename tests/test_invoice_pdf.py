@@ -44,7 +44,7 @@ def test_lunas_disimpan_sekali_di_folder_bulan(buka):
     kode = q.evaluate("new Date().toLocaleDateString('sv-SE').replaceAll('-','')")
     assert pdf(q)[0]["title"] == f"{kode} {o['no']} Budi.pdf"
     assert [f["title"] for f in F[:3]] == ["Pallontara CRM", "01 Invoices", kode[:4]]
-    assert F[3]["title"].startswith(kode[4:6] + " ") and pdf(q)[0]["parentId"] == F[3]["id"]
+    assert F[3]["title"].startswith(kode[:6] + " ") and pdf(q)[0]["parentId"] == F[3]["id"]
     r = baca(pdf(q)[0])
     assert [round(float(x)) for x in r.pages[0].mediabox] == [0, 0, 595, 842] and len(r.pages) == 1
     t = r.pages[0].extract_text()
@@ -79,3 +79,34 @@ def test_gagal_drive_tidak_menandai_tersimpan(buka):
     q.click("[data-pdfsemua]")
     q.wait_for_timeout(500)
     assert "belum tersambung" in q.inner_text("#toast") and "arsip" not in dok_pesanan(q)[0]
+
+
+def test_kasir_punya_nomor_folder_dan_revisi_void(buka):
+    q = crm(buka, "#kasir", arsip=True)
+    q.evaluate(DRIVE)
+    q.click("[data-kt2=hv]")
+    q.click("#kr summary")
+    q.fill("#knm", "Ibu Sitti")
+    q.click("[data-kbayar=Cash]")
+    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')).length===1", timeout=12000)
+    q.wait_for_timeout(400)
+    q.click("[data-kt2=hv]")
+    q.click("[data-kbayar=QRIS]")
+    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')).length===2", timeout=12000)
+    q.wait_for_timeout(400)
+    kode = q.evaluate("new Date().toLocaleDateString('sv-SE').replaceAll('-','')")
+    assert [f["title"] for f in pdf(q)] == [
+        f"{kode} KSR-{kode[2:]}-001 Ibu Sitti.pdf",
+        f"{kode} KSR-{kode[2:]}-002.pdf",
+    ]
+    assert "02 Cashier" in [f["title"] for f in q.evaluate("__F")]
+    a, b = (baca(f).pages[0].extract_text() for f in pdf(q))
+    assert "Ibu Sitti" in a and "Lunas" in a and "Cash" in a
+    assert "Pembeli langsung" in b and "QRIS" in b
+    assert all(x["arsip"]["n"] == 1 for x in q.evaluate("Object.entries(__D).find(x=>x[0].includes('/kasir/'))[1].s"))
+    q.click("[data-kvoid] >> nth=0")
+    q.click("[data-kvoidya]")
+    q.wait_for_function("__F.filter(f=>f.title.endsWith('.pdf')).length===3", timeout=12000)
+    assert pdf(q)[2]["title"] == f"{kode} KSR-{kode[2:]}-002 revisi 1.pdf"
+    t = baca(pdf(q)[2]).pages[0].extract_text()
+    assert "Dibatalkan" in t and "Dikembalikan" in t and "Kelebihan" not in t
