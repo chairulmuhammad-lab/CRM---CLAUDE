@@ -1311,3 +1311,16 @@ Tekan tombol Windows di keyboard. >> Press the Windows key.
 Ketik Pallontara, lalu tekan Enter. >> Type Pallontara, then press Enter.
 Kalau tidak ketemu: di aplikasi Claude tekan ☰, File, Apps, pilih Pallontara, lalu Open. >> If it is not there: in the Claude app press ☰, File, Apps, choose Pallontara, then Open.
 Kalau tetap tidak terbuka: di tempat yang sama pilih Uninstall, lalu pasang lagi dari Dashboard. Data tidak ikut terhapus. >> If it still does not open: in the same place choose Uninstall, then install again from the Dashboard. Your data is not deleted.
+Unduh cadangan minggu ini >> Download this week's backup
+Simpan berkasnya di tempat yang hanya Anda buka >> Keep the file somewhere only you can open
+Ketik nama atau kode, Enter menambah barang. Tombol + dan − mengubah jumlah. Alt 1, 2, 3 memilih cara bayar. >> Type a name or code, Enter adds the item. The + and − keys change the quantity. Alt 1, 2, 3 choose the payment.
+Barang tidak ditemukan. Periksa nama atau kodenya. >> Item not found. Check the name or code.
+Pengingat hari ini >> Today's reminders
+Tutup pengingat >> Close reminders
+Nyalakan pemberitahuan laptop >> Turn on laptop notifications
+Pemberitahuan laptop menyala >> Laptop notifications are on
+Pemberitahuan laptop tidak dinyalakan. Pengingat tetap muncul di sini. >> Laptop notifications stay off. Reminders still appear here.
+Pemberitahuan laptop belum bisa dinyalakan. Pengingat tetap muncul di sini. >> Laptop notifications cannot be turned on yet. Reminders still appear here.
+Internet terputus. Penjualan di Cashier tetap aman dan terkirim sendiri. Catatan lain tunggu tersambung dulu. >> Internet lost. Cashier sales are safe and send themselves later. Wait for the connection before other records.
+Internet terputus. Tunggu tersambung sebelum mencatat. >> Internet lost. Wait for the connection before recording.
+Internet kembali. Mengirim catatan yang tertunda… >> Internet is back. Sending waiting records…

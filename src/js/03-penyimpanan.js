@@ -38,6 +38,7 @@ async function tulis([k, id, d]) {
     }
     try {
       await (d ? r.set(clone(d)) : r.delete());
+      jarGagal = 0;
       return true;
     } catch (e) {
       try {
@@ -47,8 +48,11 @@ async function tulis([k, id, d]) {
       if (/invalid_argument|quota_exceeded/.test(e?.code || "")) return false;
     }
   }
+  jarGagal = Date.now();
   return false;
 }
+/* Kapan terakhir sebuah catatan gagal terkirim. Dipakai pita peringatan di 16-pengingat.js */
+let jarGagal = 0;
 /* Menerapkan perubahan a ke d di atas isi terbaru. Bagian yang diubah orang lain tetap; undefined berarti bertabrakan */
 function gabung(kini, a, d) {
   if (sama(kini, a)) return d;

@@ -320,6 +320,7 @@ async function unduh(jenis) {
     const u = await window.claude.use("downloads");
     if (!u) throw 0;
     await u.save({ filename, data });
+    if (jenis === "json") catatCadangan();
     toast("Berkas diunduh");
   } catch (e) {
     toast(

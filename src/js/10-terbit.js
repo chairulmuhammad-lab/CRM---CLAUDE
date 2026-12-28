@@ -3,7 +3,7 @@ const halaman = (t) => {
   const E = "<" + "/script>",
     css = $("#css").textContent,
     b = $("#badan").textContent;
-  return `<!DOCTYPE html>\n<html lang="id"><head><meta charset="utf-8">\n<title>${esc(document.title)}</title>\n<meta name="claude:search" content="${esc($('meta[name="claude:search"]').content)}">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<style id="css">${css}</style></head><body>\n${b}\n<script type="text/plain" id="badan">${b}${E}\n<script type="application/json" id="toko-data">${JSON.stringify(t).replace(/</g, "\\u003c")}${E}\n<script id="kode">${$("#kode").textContent}${E}\n</body></html>\n`;
+  return `<!DOCTYPE html>\n<html lang="id"><head><meta charset="utf-8">\n<title>${esc(document.title)}</title>\n<meta name="claude:search" content="${esc($('meta[name="claude:search"]').content)}">\n<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}${E}\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<style id="css">${css}</style></head><body>\n${b}\n<script type="text/plain" id="badan">${b}${E}\n<script type="application/json" id="toko-data">${JSON.stringify(t).replace(/</g, "\\u003c")}${E}\n<script id="kode">${$("#kode").textContent}${E}\n</body></html>\n`;
 };
 /* Stok dan nama toko terbit sendiri. Harga, rekening, dan produk baru tetap menunggu tombol, supaya isian setengah jadi tidak terlihat pembeli.
    Hanya dipicu perubahan di halaman ini, tidak pernah saat halaman dibuka. Jeda 9 detik memberi waktu untuk Urungkan */

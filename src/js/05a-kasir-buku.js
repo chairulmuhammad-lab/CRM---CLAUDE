@@ -59,7 +59,7 @@ V.kasir = () => {
         ? `<button class="o" data-tutup2="${kini}">Daily closing</button>`
         : "<small>Daily closing dikerjakan bendahara.</small>",
     ) +
-    `<div class="ks"><section><input class="find" id="kc" type="search" placeholder="Cari barang" aria-label="Cari barang" value="${esc(KC)}"><div class="kb2" id="kg"></div></section><section class="kn"><h2>Current sale</h2><div id="kr"></div><div id="kt-t" class="ktt" hidden></div></section></div>
+    `<div class="ks"><section><input class="find" id="kc" type="search" placeholder="Cari barang" aria-label="Cari barang" value="${esc(KC)}"><small class="ksb">Ketik nama atau kode, Enter menambah barang. Tombol + dan − mengubah jumlah. Alt 1, 2, 3 memilih cara bayar.</small><div class="kb2" id="kg"></div></section><section class="kn"><h2>Current sale</h2><div id="kr"></div><div id="kt-t" class="ktt" hidden></div></section></div>
  <section><div class="top" style="margin:0"><h2>${h === kini ? "Today's sales" : "Earlier sales"} <small>${sah.length} transaksi, ${rp(sah.reduce((a, x) => a + x.tot, 0))}</small></h2><label class="kh">Tanggal<input id="kh" type="date" max="${kini}" value="${h}"></label></div>${
    [...L]
      .reverse()
@@ -72,15 +72,23 @@ V.kasir = () => {
  }</section>`
   );
 };
+/* Kode yang persis sama didahulukan, jadi pemindai barcode langsung mengenai barangnya */
+let KPL = 0;
+const cariKasir = (c) => {
+  const L = kat().filter((k) => (k.n + " " + k.sku).toLowerCase().includes(c)),
+    i = c ? L.findIndex((k) => (k.sku || "").toLowerCase() === c) : -1;
+  return i > 0 ? [L[i], ...L.slice(0, i), ...L.slice(i + 1)] : L;
+};
 function kisi() {
   const g = $("#kg");
   if (!g) return;
-  const c = KC.toLowerCase(),
-    L = kat().filter((k) => (k.n + " " + k.sku).toLowerCase().includes(c));
+  const c = KC.trim().toLowerCase(),
+    L = cariKasir(c);
+  KPL = Math.min(KPL, Math.max(0, L.length - 1));
   g.innerHTML =
-    L.map((k) => {
+    L.map((k, n) => {
       const z = sisa(k);
-      return `<button type="button" data-kt2="${esc(k.id)}"><strong>${esc(k.n)}</strong><span class="num">${rp(k.price)} / ${esc(k.u || "buah")}</span><small class="${z != null && z < mn(k) ? "bad" : ""}">${esc(teksSisa({ ...k, sisa: z }))}</small></button>`;
+      return `<button type="button" data-kt2="${esc(k.id)}"${c && n === KPL ? ' class="pl"' : ""}><strong>${esc(k.n)}</strong><span class="num">${rp(k.price)} / ${esc(k.u || "buah")}</span><small class="${z != null && z < mn(k) ? "bad" : ""}">${esc(teksSisa({ ...k, sisa: z }))}</small></button>`;
     }).join("") +
     `<button type="button" class="o" data-klain><strong>Barang atau jasa lain</strong><span>Tulis nama dan harganya</span></button>`;
   kstruk();
@@ -98,7 +106,7 @@ function kstruk() {
         return `<div class="kl"><strong>${esc(x.n)}</strong><button type="button" class="o" ${x.l == null ? `data-khps="${esc(x.id)}"` : `data-klh="${x.l}"`} aria-label="Hapus ${esc(x.n)}">×</button><label>Qty${x.u ? ` (${esc(x.u)})` : ""}<input type="number" inputmode="numeric" min="1" ${k} value="${x.q}"></label><label>Price<input type="number" inputmode="numeric" min="0" ${x.l == null ? `data-kp="${esc(x.id)}"` : `data-klp="${x.l}"`} value="${x.p}"></label><span class="num" data-ksub="${x.l == null ? esc(x.id) : "l" + x.l}">${rp(x.p * x.q)}</span></div>`;
       }).join("") +
       `<div class="kto"><span>Total</span><strong class="num" id="kto">${rp(h.t)}</strong></div>${h.ppn ? `<small>Termasuk PPN ${rp(h.ppn)}</small>` : ""}
- <div class="kby">${BAYAR.map((m) => `<button type="button" data-kbayar="${m}">${m}</button>`).join("")}</div>
+ <div class="kby">${BAYAR.map((m, n) => `<button type="button" data-kbayar="${m}" title="Alt ${n + 1}">${m}</button>`).join("")}</div>
  <details${KS.ut || KS.ct || KS.nm ? " open" : ""}><summary>Hitung kembalian, nama pembeli, atau catatan</summary><div class="f"><label>Uang diterima (Rp)<input id="kut" type="number" inputmode="numeric" min="0" value="${esc(KS.ut)}"></label><label>Nama pembeli<input id="knm" maxlength="60" value="${esc(KS.nm || "")}"></label><label>Catatan<input id="kct" maxlength="120" value="${esc(KS.ct)}"></label></div><p id="kkm" role="status">${u ? (u >= h.t ? `Kembalian ${rp(u - h.t)}` : `Kurang ${rp(h.t - u)}`) : ""}</p></details>
  <button type="button" class="o" data-kkosong>Kosongkan</button>`
     : '<p class="ksg">Belum ada barang. Ketuk barang yang dibeli.</p>';
@@ -679,14 +687,68 @@ function bukuCsv() {
 }
 
 /* ----- Tombol dan isian ----- */
+let KTR = "";
+function tambahKS(id) {
+  const k = S.catalog[id];
+  KTR = id;
+  KS.q[id] = KS.q[id] ? KS.q[id] + stp(k) : mn(k);
+  kstruk();
+}
+/* Kasir dari keyboard. Tidak aktif saat dialog terbuka atau saat mengisi kolom lain */
+document.addEventListener("keydown", (e) => {
+  if (!ready || !izin || view() !== "kasir" || dlg.open || $("#app").hidden || e.isComposing) return;
+  const q = $("#kc"),
+    di = document.activeElement === q,
+    isian = !di && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName),
+    n = e.altKey && !e.ctrlKey && !e.metaKey ? /^(?:Digit|Numpad)([123])$/.exec(e.code)?.[1] : 0;
+  if (n) {
+    e.preventDefault();
+    if (!e.repeat) kbayar(BAYAR[n - 1]);
+    return;
+  }
+  if (!q || isian || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (di && KC && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+    e.preventDefault();
+    KPL = Math.max(0, KPL + (e.key === "ArrowDown" ? 1 : -1));
+    return kisi();
+  }
+  if (di && e.key === "Enter") {
+    e.preventDefault();
+    const c = KC.trim().toLowerCase(),
+      k = c && cariKasir(c)[KPL];
+    if (!c) return;
+    if (!k) return toast("Barang tidak ditemukan. Periksa nama atau kodenya.");
+    q.value = KC = "";
+    KPL = 0;
+    kisi();
+    return tambahKS(k.id);
+  }
+  if (di && e.key === "Escape") {
+    q.value = KC = "";
+    KPL = 0;
+    return kisi();
+  }
+  if (!KC && /^[+=-]$/.test(e.key)) {
+    e.preventDefault();
+    if (!KS.q[KTR]) return;
+    if (e.key !== "-") return tambahKS(KTR);
+    const k = S.catalog[KTR],
+      j = KS.q[KTR] - stp(k);
+    if (j < mn(k)) {
+      delete KS.q[KTR];
+      delete KS.hp[KTR];
+    } else KS.q[KTR] = j;
+    return kstruk();
+  }
+  /* Mengetik di mana saja langsung mencari barang. Spasi tetap menekan tombol yang sedang dipilih */
+  if (!di && e.key.length === 1 && e.key !== " ") q.focus();
+});
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("button");
   if (!b) return;
   const d = b.dataset;
   if (d.kt2) {
-    const k = S.catalog[d.kt2];
-    KS.q[d.kt2] = KS.q[d.kt2] ? KS.q[d.kt2] + stp(k) : mn(k);
-    kstruk();
+    tambahKS(d.kt2);
   }
   if (d.khps) {
     delete KS.q[d.khps];
@@ -759,6 +821,7 @@ document.addEventListener("input", (e) => {
     n = Math.max(0, Math.floor(+t.value || 0));
   if (t.id === "kc") {
     KC = t.value;
+    KPL = 0;
     kisi();
   }
   if (d.kq) KS.q[d.kq] = n;

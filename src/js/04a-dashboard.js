@@ -159,6 +159,13 @@ function tugas() {
         6,
       );
   }
+  if (cadanganLama())
+    tambah(
+      "Unduh cadangan minggu ini",
+      "Simpan berkasnya di tempat yang hanya Anda buka",
+      '<button data-unduh="json">Unduh</button>',
+      6,
+    );
   return L.map((x, n) => ({ ...x, n })).sort((a, b) => a.u - b.u || a.n - b.n);
 }
 const kerjaKartu = () => {
