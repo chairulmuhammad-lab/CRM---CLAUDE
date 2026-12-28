@@ -1,8 +1,11 @@
 """Peramban dan penyimpanan tiruan untuk semua tes. Data di sini buatan, bukan data pelanggan."""
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
+from urllib.request import urlopen
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -55,7 +58,24 @@ def peramban():
 def buka(peramban, tmp_path):
     """buka(html=None, dok=None, user=None, hash='') mengembalikan halaman; galat JavaScript menggagalkan tes.
     user kosong berarti pemilik; user=False berarti identitasnya tidak terbaca."""
-    galat, konteks = [], []
+    galat, konteks, proses = [], [], []
+    # APLIKASI=folder aplikasi-rust: CRM yang sama diuji di atas penyimpanan Rust, bukan tiruan
+    rust = os.environ.get("APLIKASI")
+
+    def _rust(dok, user, hash, q):
+        d = tmp_path / f"rust{len(proses)}"
+        p = subprocess.Popen([os.environ.get("UJI", f"{rust}/target/debug/uji"), d, f"{rust}/dist-uji/index.html"], stdout=subprocess.PIPE, text=True)
+        proses.append(p)
+        alamat = "http://" + p.stdout.readline().strip()
+        isi = {"perintah": "tulis", "isi": {"w": list(dok.items())}}
+        assert "ok" in json.load(urlopen(alamat + "/panggil", json.dumps(isi).encode()))
+        q.add_init_script(
+            f"window.__USER={json.dumps(user or None)};window.__terbit=[];"
+            "Object.defineProperty(window,'__D',{get:()=>window.pallontara?.D})"
+        )
+        q.goto(alamat + "/" + hash)
+        q.wait_for_timeout(600)
+        return q
 
     def _buka(html=None, dok=None, user=None, hash="", lebar=1440):
         berkas = tmp_path / f"halaman{len(konteks)}.html"
@@ -66,6 +86,8 @@ def buka(peramban, tmp_path):
         konteks.append(c)
         q = c.new_page()
         q.on("pageerror", lambda e: galat.append(str(e)))
+        if rust and dok is not None and html is None:
+            return _rust(dok, user, hash, q)
         if dok is not None:
             q.add_init_script(TIRUAN.replace("__DOK__", json.dumps(dok)).replace("__USER__", json.dumps(user or None)))
         q.goto(berkas.as_uri() + hash)
@@ -75,6 +97,8 @@ def buka(peramban, tmp_path):
     yield _buka
     for c in konteks:
         c.close()
+    for p in proses:
+        p.kill()
     assert not galat, galat
 
 

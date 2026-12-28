@@ -180,6 +180,9 @@ def test_pembeli_diminta_mengirim_desain(buka, toko_html):
     q.click("[data-asisi]")
     q.click("#as-isi [data-checkout]")
     assert q.locator("#co-ds").is_hidden()
+    # Tanya disembunyikan selama checkout, jadi kembali belanja dulu
+    q.click("[data-balik]")
     tanya(q, "kartu nama 2 box")
     q.locator("[data-asisi]").last.click()
+    q.click("#as-isi [data-checkout] >> nth=-1")
     assert "Kartu nama 2 sisi" in q.inner_text("#co-ds")

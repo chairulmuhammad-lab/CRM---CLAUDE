@@ -83,19 +83,38 @@ function save(w, msg, ket) {
   if (!demo) {
     const P = w.map(([k, id]) => path(k, id));
     P.forEach((p) => (pend[p] = (pend[p] || 0) + 1));
-    const antri = (n, dulu) =>
-      (chain[P[n]] = Promise.all([chain[P[n]], dulu]).then(([, ok]) => ok !== false && tulis(w[n])));
-    const utama = antri(0),
-      R = [utama, ...w.slice(1).map((_, n) => antri(n + 1, utama))];
-    hasil = Promise.all(R).then((ok) => {
-      if (ok[0] && ok.includes(false)) {
-        w.forEach(([k, id, d], n) => ok[n] || susulkan({ k, id, a: asal[n], d, seb }));
-        toast("Sudah tercatat, jangan diulang. Stoknya menyusul saat koneksi kembali.");
-      } else if (!ok[0]) toast("Belum tersimpan. Periksa koneksi, lalu ulangi.");
-      P.forEach((p) => --pend[p]);
-      new Set(w.map((x) => x[0])).forEach(terima);
-      return ok[0];
-    });
+    if (db.sekaligus) {
+      /* Aplikasi laptop: semua catatan dalam satu transaksi, tersimpan semua atau tidak sama sekali */
+      const isi = w.map(([, , d], n) => [P[n], d ? clone(d) : null]);
+      hasil = chain.semua = Promise.resolve(chain.semua)
+        .then(() => db.sekaligus(isi))
+        .then(
+          () => true,
+          (e) => {
+            toast(`Belum tersimpan, tidak ada yang berubah. ${e?.message || ""}`.trim());
+            return false;
+          },
+        )
+        .then((ok) => {
+          P.forEach((p) => --pend[p]);
+          new Set(w.map((x) => x[0])).forEach(terima);
+          return ok;
+        });
+    } else {
+      const antri = (n, dulu) =>
+        (chain[P[n]] = Promise.all([chain[P[n]], dulu]).then(([, ok]) => ok !== false && tulis(w[n])));
+      const utama = antri(0),
+        R = [utama, ...w.slice(1).map((_, n) => antri(n + 1, utama))];
+      hasil = Promise.all(R).then((ok) => {
+        if (ok[0] && ok.includes(false)) {
+          w.forEach(([k, id, d], n) => ok[n] || susulkan({ k, id, a: asal[n], d, seb }));
+          toast("Sudah tercatat, jangan diulang. Stoknya menyusul saat koneksi kembali.");
+        } else if (!ok[0]) toast("Belum tersimpan. Periksa koneksi, lalu ulangi.");
+        P.forEach((p) => --pend[p]);
+        new Set(w.map((x) => x[0])).forEach(terima);
+        return ok[0];
+      });
+    }
   }
   if (!demo && w.some((x) => /^(papers|catalog|config)$/.test(x[0]))) stokAuto();
   if (msg) toast(msg, prev);
