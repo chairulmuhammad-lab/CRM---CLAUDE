@@ -85,9 +85,9 @@ function save(w, msg, ket) {
     P.forEach((p) => (pend[p] = (pend[p] || 0) + 1));
     if (db.sekaligus) {
       /* Aplikasi laptop: semua catatan dalam satu transaksi, tersimpan semua atau tidak sama sekali */
-      const isi = w.map(([, , d], n) => [P[n], d ? clone(d) : null]);
+      const isi = w.map(([, , d], n) => [P[n], d ? clone(d) : null]); // asal: isi sebelum diubah, dipakai server untuk menggabungkan
       hasil = chain.semua = Promise.resolve(chain.semua)
-        .then(() => db.sekaligus(isi))
+        .then(() => db.sekaligus(isi, asal))
         .then(
           () => true,
           (e) => {
