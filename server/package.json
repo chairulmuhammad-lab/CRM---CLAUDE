@@ -1,0 +1,21 @@
+{
+  "name": "pallontara-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test uji/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  },
+  "description": "Server bersama Pallontara: toko online dan CRM tim",
+  "cloudflare": {
+    "bindings": {
+      "KODE_PEMILIK": {
+        "description": "Buat sendiri kode rahasia, minimal 12 huruf dan angka. Dipakai sekali untuk masuk sebagai pemilik. Jangan dibagikan."
+      }
+    }
+  }
+}
