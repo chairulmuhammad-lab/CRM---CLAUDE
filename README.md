@@ -12,6 +12,14 @@ pip install pytest playwright && playwright install chromium
 python3 -m pytest tests
 ```
 
+## Memasang
+
+```sh
+python3 alat/rakit_pasang.py tayang.html keluaran.html
+```
+
+Alat ini membawa isi toko (produk, tarif, rekening, nomor WhatsApp) dari halaman yang sedang tayang. Nomor WhatsApp di `build.py` hanya contoh, karena repositori ini publik.
+
 ## Isi `src/js`
 
 Berkas digabung menurut nomor urut ke dalam satu blok kode, jadi fungsi di satu berkas bisa dipakai berkas lain tanpa `import`.
@@ -34,6 +42,11 @@ Berkas digabung menurut nomor urut ke dalam satu blok kode, jadi fungsi di satu 
 | `12a-ubah-pesanan` | Penyimpanan bergiliran antaradmin, ubah dan batalkan pesanan, riwayat, unduhan |
 | `12b-ekspor-drive`, `12c-invoice-pdf` | Spreadsheet dan invoice PDF A4 ke Google Drive pemilik. Nama berkas diawali tanggal, misalnya 20261227 |
 | `12d-arsip-laporan` | Alasan pembatalan, laporan harian PDF, cadangan mingguan, daftar pembatalan bulanan |
+| `04a-dashboard`, `05c-rutin`, `12e-keluar-bulanan` | Dashboard, pembayaran rutin, dan pengeluaran bulanan |
+| `07b-gerak-stok` | Jejak setiap perubahan stok |
+| `09a-peta` | Pilihan wilayah pengiriman |
+| `14a-asisten`, `14c-tim` | Menu Ask dan Team chat |
+| `15b-aplikasi`, `16-pengingat`, `17-bingkai` | Aplikasi laptop, pengingat, dan bingkai jendela |
 | `14b-peran` | Peran admin, bendahara, dan PCL: menu, tombol, dan batas penyimpanan |
 | `14-tampilan`, `15-mulai` | Mode terang dan gelap, gambar ulang, izin akses, mulai |
 

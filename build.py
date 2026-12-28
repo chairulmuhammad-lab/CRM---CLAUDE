@@ -9,7 +9,7 @@ from pathlib import Path
 
 AKAR = Path(__file__).parent
 SRC = AKAR / "src"
-WA_TOKO = "081200000000"
+WA_TOKO = "081200000000"  # contoh; nomor asli dibawa dari halaman tayang oleh alat/rakit_pasang.py
 JUDUL = "Pallontara"
 KETERANGAN = (
     "Toko dan CRM usaha percetakan dan kertas. Pembeli melihat produk, spesifikasi, "
