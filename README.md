@@ -8,7 +8,7 @@ Halaman ini berjalan sebagai artifact Claude. Penyimpanan, izin akses, dan pener
 
 ```sh
 python3 build.py                      # hasil: dist/index.html
-pip install pytest playwright && playwright install chromium
+pip install pytest playwright openpyxl pillow pypdf && playwright install chromium
 python3 -m pytest tests
 ```
 
