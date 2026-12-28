@@ -213,3 +213,73 @@ def test_pesan_wa_meminta_desain(buka, toko_html, foto):
     t = teks_wa(q)
     assert "Desain untuk Nota NCR 2 rangkap: saya kirim di chat ini" in t
     assert "desain Anda" in q.inner_text("#co-ket")
+
+
+def tarif_kargo(tgl, min=10):
+    return [
+        {"id": "r", "kur": "jne", "lay": "REG", "kota": "Kabupaten Bone", "kec": "", "kg": 35000, "est": "2-3", "tgl": tgl},
+        {"id": "k", "kur": "jne", "lay": "JTR", "kota": "Kabupaten Bone", "kec": "", "kg": 10000, "min": min, "est": "10-15", "tgl": tgl},
+    ]
+
+
+def test_kargo_dihitung_minimal_sepuluh_kg(buka, toko_html, foto):
+    import json, time
+
+    data = json.loads(re.search(r'id="toko-data">(.*?)</script>', toko_html(), re.S)[1])
+    kirim = {**data["kirim"], "tarif": tarif_kargo(int(time.time() * 1000))}
+    q = buka(toko_html(kirim=kirim))
+    pesan(q, foto, "jne")
+    # 4 kg: reguler tetap terpilih, kargo disebut lebih hemat
+    assert "Ongkir: Rp 140.000" in teks_wa(q)
+    q.click('[data-ubah="2"]')
+    tar = q.inner_text("#kr-tar")
+    assert "minimal 10 kg" in tar and "JNE JTR lebih hemat Rp 40.000, perkiraan 10-15 hari" in tar
+    q.screenshot(path="/tmp/toko.png")
+    q.click("[data-ly=k]")
+    assert "lebih hemat" not in q.inner_text("#kr-tar")
+    q.click('[data-lanjut="3"]')
+    q.click("[data-met=transfer]")
+    q.set_input_files("#co-file", foto)
+    q.wait_for_selector("#co-bk img")
+    teks = teks_wa(q)
+    assert "JNE JTR" in teks and "Berat: 4 kg" in teks and "Ongkir: Rp 100.000" in teks
+    # Tercatat di CRM, lalu ongkirnya benar saat jumlah diubah
+    dok = dokumen_awal()
+    for t in tarif_kargo(int(time.time() * 1000)):
+        dok["crm/data/ongkir/" + t.pop("id")] = t
+    crm = buka(dok=dok, hash="#wa")
+    crm.click("[data-pesan]")
+    crm.fill("#wp", teks)
+    assert "Ongkirnya tidak cocok" not in crm.inner_text("#wi")
+    crm.click("#fwa button")
+    tutup_pesan(crm)
+    crm.wait_for_timeout(300)
+    crm.evaluate("location.hash='pesanan'")
+    crm.wait_for_timeout(300)
+    crm.click(".job [data-inv]")
+    crm.click("[data-ubahp]")
+    for n, ongkir in ((2, "100000"), (5, "140000")):
+        crm.fill('[data-ubq="0"]', str(n))
+        assert crm.input_value("#ub-o") == ongkir
+
+
+def test_tarif_kargo_disimpan_dan_tayang_di_toko(buka):
+    q = buka(dok=dokumen_awal(), hash="#kirim")
+    q.click("[data-ok2='']")
+    for id, isi in (("l", "jtr"), ("t", "Kota Kendari"), ("h", "10000"), ("m", "10"), ("e", "5-6")):
+        q.fill(f"#ok-{id}", isi)
+    q.check("#fong input[type=checkbox]")
+    q.click("#fong button >> nth=0")
+    q.wait_for_timeout(300)
+    assert "minimal 10 kg" in q.inner_text("body")
+    k, t = q.evaluate("Object.entries(window.__D).find(([k])=>k.startsWith('crm/data/ongkir/'))")
+    assert t["min"] == 10 and t["kg"] == 10000 and t["lay"] == "JTR"
+    q.click(f"[data-ok2='{k.split('/')[-1]}']")
+    assert q.input_value("#ok-m") == "10"
+    q.screenshot(path="/tmp/form.png")
+    # Tarif biasa tetap tanpa minimum
+    q.fill("#ok-m", "")
+    q.check("#fong input[type=checkbox]")
+    q.click("#fong button >> nth=0")
+    q.wait_for_timeout(300)
+    assert "min" not in q.evaluate(f"window.__D['{k}']")

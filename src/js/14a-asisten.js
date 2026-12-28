@@ -394,11 +394,13 @@ function jawab(q) {
       };
   }
   if (ada1(/\b(ongkir|ongkos kirim|kirim|antar|pengiriman|jne|j&t|tiki|shipping|deliver\w*)\b/)) {
-    const kota = TK().tarif.find((o) => s.includes(polos(o.kota)));
+    const kota = TK()
+      .tarif.filter((o) => s.includes(polos(o.kota)))
+      .sort((a, b) => minKg(a) - minKg(b))[0];
     return kota && segar(kota, TK().hari)
       ? {
           t: [
-            `Ongkir ${KURIR[kota.kur]} ${kota.lay} ke ${kota.kota}: ${rp(kota.kg)} per kg${kota.est ? `, perkiraan ${kota.est} hari` : ""}.`,
+            `Ongkir ${KURIR[kota.kur]} ${kota.lay} ke ${kota.kota}: ${rp(kota.kg)} per kg${minKg(kota) > 1 ? `, minimal ${minKg(kota)} kg` : ""}${kota.est ? `, perkiraan ${kota.est} hari` : ""}.`,
             "Total ongkir dihitung dari berat pesanan di checkout.",
           ],
           b: [tbl.semua],

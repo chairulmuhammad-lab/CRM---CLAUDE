@@ -28,6 +28,7 @@ const tokoKini = () => ({
         kota: o.kota,
         kec: o.kec || "",
         kg: o.kg,
+        ...(minKg(o) > 1 ? { min: minKg(o) } : {}),
         est: o.est || "",
         tgl: o.tgl,
       }))

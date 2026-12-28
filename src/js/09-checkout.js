@@ -23,8 +23,13 @@ const cariTarif = (L, kur, kota, kec, hari) => {
   const c = L.filter(
     (o) => o.kur === kur && segar(o, hari) && samaKota(o.kota, kota) && (!o.kec || kn(o.kec) === kn(kec)),
   );
-  return c.filter((o) => o.kec || !c.some((x) => x.kec && x.lay === o.lay)).sort((a, b) => a.kg - b.kg);
+  return c
+    .filter((o) => o.kec || !c.some((x) => x.kec && x.lay === o.lay))
+    .sort((a, b) => minKg(a) - minKg(b) || a.kg - b.kg);
 };
+/* Kargo punya berat minimum. Barang yang lebih ringan tetap dibayar seberat minimum itu */
+const minKg = (o) => Math.max(1, Math.round(+o?.min || 1)),
+  biayaTarif = (o, kg) => o.kg * Math.max(kg, minKg(o));
 const TK = () => T.kirim || { asal: "", kemas: 0, tol: 0.3, hari: 30, tarif: [] };
 const beratTk = () => {
   const L = tpilih();
@@ -52,7 +57,7 @@ function kirimTk() {
     x = L.find((o) => o.id === TP.lay) || L[0],
     m = Math.round(+TP.ong || 0);
   return x
-    ? { ok: true, o: x.kg * kg, via: `${KURIR[TP.kr]} ${x.lay}`, x, L, kg, g }
+    ? { ok: true, o: biayaTarif(x, kg), via: `${KURIR[TP.kr]} ${x.lay}`, x, L, kg, g }
     : { ok: m > 0, o: m, via: KURIR[TP.kr], L, kg, g, man: true };
 }
 const kurangAlamat = () =>
@@ -96,6 +101,14 @@ const ttanya = () =>
   `Halo${T.usaha ? " " + T.usaha : ""}, saya mau menanyakan ongkir.\n\nKode pesanan: ${TP.ref}\nNama: ${TB.nama.trim() || "-"}\n\n${tpilih()
     .map((p) => `${p.n}, ${nf(TQ[p.id])} ${p.u}`)
     .join("\n")}\n\nKurir: ${KURIR[TP.kr]}${teksKirim(kirimTk())}\n\nBerapa ongkirnya?`;
+/* Pilihan yang lebih murah disebut, tetapi tidak dipilihkan: kargo bisa jauh lebih lama */
+function hematKargo(k) {
+  const h = Math.min(...k.L.map((o) => biayaTarif(o, k.kg))),
+    o = k.L.find((o) => biayaTarif(o, k.kg) === h);
+  return k.o > h && o
+    ? `<p class="nt">${esc(KURIR[TP.kr] + " " + o.lay)} lebih hemat ${rp(k.o - h)}${o.est ? `, perkiraan ${esc(o.est)} hari` : ""}.</p>`
+    : "";
+}
 function ksum(k) {
   $("#kr-pil").innerHTML = [
     ["ambil", "Ambil di toko", "Tanpa ongkir"],
@@ -124,7 +137,7 @@ function ksum(k) {
   $("#kr-tar").innerHTML = !TB.kota?.trim()
     ? '<p class="nt">Isi kota atau kabupaten tujuan untuk melihat ongkir.</p>'
     : k.x
-      ? `<div role="group" aria-label="Layanan ${esc(KURIR[TP.kr])}">${k.L.map((o) => `<button type="button" class="ly" data-ly="${esc(o.id)}" aria-pressed="${k.x.id === o.id}"><span>${esc(KURIR[TP.kr] + " " + o.lay)}<small>${o.est ? esc(o.est) + " hari, " : ""}${rp(o.kg)} per kg, dicek ${tgl(o.tgl)}</small></span><strong class="num">${rp(o.kg * k.kg)}</strong></button>`).join("")}</div><small>Berat ${(k.g / 1000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} kg, dihitung ${k.kg} kg${TK().asal ? `, dari ${esc(TK().asal)}` : ""}.</small>`
+      ? `<div role="group" aria-label="Layanan ${esc(KURIR[TP.kr])}">${k.L.map((o) => `<button type="button" class="ly" data-ly="${esc(o.id)}" aria-pressed="${k.x.id === o.id}"><span>${esc(KURIR[TP.kr] + " " + o.lay)}<small>${o.est ? esc(o.est) + " hari, " : ""}${rp(o.kg)} per kg, ${minKg(o) > 1 ? `minimal ${minKg(o)} kg, ` : ""}dicek ${tgl(o.tgl)}</small></span><strong class="num">${rp(biayaTarif(o, k.kg))}</strong></button>`).join("")}</div><small>Berat ${(k.g / 1000).toLocaleString("id-ID", { maximumFractionDigits: 2 })} kg, dihitung ${k.kg} kg${TK().asal ? `, dari ${esc(TK().asal)}` : ""}.</small>${hematKargo(k)}`
       : `<p class="aw">Tarif ${esc(KURIR[TP.kr])} ke ${esc(TB.kota)} belum tersedia. Tanyakan ke admin dulu, jangan membayar sebelum ongkirnya pasti.</p>`;
   const n = noWA(T.wa),
     a = $("#kr-tanya");

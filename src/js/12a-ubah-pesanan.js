@@ -174,6 +174,11 @@ function batalkan(id, a) {
     });
   return save([w, ...stok], `${o.no} dibatalkan, stoknya dikembalikan`);
 }
+/* Berat minimum tarif yang dipakai pesanan ini, disimpan supaya ongkirnya tetap benar saat jumlahnya diubah */
+const minKirim = (via) => {
+  const z = Object.values(S.ongkir).find((z) => minKg(z) > 1 && `${KURIR[z.kur]} ${z.lay}` === via);
+  return z ? { min: minKg(z) } : {};
+};
 /* Ongkir mengikuti berat baru dengan tarif per kg yang sama. Admin tetap bisa mengubah angkanya */
 function kgUbah(o) {
   const it = (o.items || []).map((x, n) => [
@@ -190,7 +195,9 @@ document.addEventListener("input", (e) => {
   const o = S.orders[$("#fub")?.dataset.id],
     kg = o && kgUbah(o);
   if (!kg) return;
-  $("#ub-o").value = Math.round((o.kirim.ongkir / o.kirim.kg) * kg);
+  $("#ub-o").value = Math.round(
+    (o.kirim.ongkir / Math.max(o.kirim.kg, minKg(o.kirim))) * Math.max(kg, minKg(o.kirim)),
+  );
   $("#ub-kg").textContent =
     kg === +o.kirim.kg ? "" : `Berat menjadi ${kg} kg, ongkir disesuaikan. Cek lagi ke kurir.`;
 });

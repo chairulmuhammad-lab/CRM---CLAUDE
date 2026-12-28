@@ -11,7 +11,9 @@ document.addEventListener("submit", (e) => {
         kg: Math.round(+$("#ok-h").value),
         est: $("#ok-e").value.trim(),
         tgl: day(0),
-      };
+      },
+      m = Math.round(+$("#ok-m").value);
+    if (m > 1) o.min = m;
     dlg.close();
     save([["ongkir", id, o]], "Tarif disimpan. Tekan Perbarui toko");
   }
@@ -202,6 +204,7 @@ document.addEventListener("submit", (e) => {
                 alamat: $("#wa-al").value.trim(),
                 peta: $("#wpt").value,
                 kg: +$("#wkg").value || 0,
+                ...minKirim($("#wv").value.trim()),
               },
               ref,
               metode,
@@ -391,7 +394,7 @@ function baca(x) {
             (z) =>
               segar(z, +cfg().tarifHari || 30) &&
               `${KURIR[z.kur]} ${z.lay}` === $("#wv").value &&
-              z.kg * +$("#wkg").value === +$("#wo").value,
+              biayaTarif(z, +$("#wkg").value) === +$("#wo").value,
           )
             ? " Ongkirnya tidak cocok dengan tarif tercatat; cek dulu."
             : "") +

@@ -5,6 +5,11 @@ Tanpa ongkir >> No shipping fee
 Dikirim ke alamat >> Delivered to your address
 Ini bukan tautan Google Maps. Salin dari tombol Bagikan di Google Maps. >> This is not a Google Maps link. Copy it from the Share button in Google Maps.
 Isi kota atau kabupaten tujuan untuk melihat ongkir. >> Enter the destination city or regency to see the shipping fee.
+{} hari, {} per kg, minimal {} kg, dicek {} >> {} days, {} per kg, minimum {} kg, checked {}
+{} per kg, minimal {} kg, dicek {} >> {} per kg, minimum {} kg, checked {}
+{} lebih hemat {}, perkiraan {} hari. >> {} saves {}, about {} days.
+{} lebih hemat {}. >> {} saves {}.
+minimal {} kg >> minimum {} kg
 {} hari, {} per kg, dicek {} >> {} days, {} per kg, checked {}
 {} per kg, dicek {} >> {} per kg, checked {}
 Berat {} kg, dihitung {} kg, dari {}. >> Weight {} kg, charged as {} kg, from {}.
@@ -936,6 +941,8 @@ Dihitung {} m² dengan harga {} per m². >> Charged as {} m² at {} per m².
 Pesanan bisa diambil di toko tanpa ongkir, atau dikirim lewat JNE, J&T, dan TIKI. >> Pick up at the shop for free, or have it shipped with JNE, J&T, or TIKI.
 Ongkirnya muncul di checkout setelah alamat diisi. >> The shipping fee appears at checkout after you enter your address.
 Ongkirnya dikonfirmasi admin lewat WhatsApp sebelum Anda membayar. >> The shop confirms the shipping fee on WhatsApp before you pay.
+Ongkir {} ke {}: {} per kg, minimal {} kg, perkiraan {} hari. >> Shipping by {} to {}: {} per kg, minimum {} kg, about {} days.
+Ongkir {} ke {}: {} per kg, minimal {} kg. >> Shipping by {} to {}: {} per kg, minimum {} kg.
 Ongkir {} ke {}: {} per kg, perkiraan {} hari. >> Shipping by {} to {}: {} per kg, about {} days.
 Ongkir {} ke {}: {} per kg. >> Shipping by {} to {}: {} per kg.
 Total ongkir dihitung dari berat pesanan di checkout. >> The total fee is worked out from the order weight at checkout.
@@ -1338,3 +1345,5 @@ Jendela belum bisa diatur dari tombol ini. Pakai tombol Windows dan panah. >> Th
 Kecilkan >> Minimize
 Penuhi layar >> Maximize
 Nanti saja >> Later
+Berat minimal (kg) >> Minimum weight (kg)
+1, kargo JNE 10 >> 1, JNE cargo 10

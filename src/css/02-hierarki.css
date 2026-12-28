@@ -70,6 +70,12 @@ button,
 .step button,
 #toko #kr-pil button,
 #toko #co-met button,
+#toko .ly strong {
+  flex: none;
+}
+#toko .ly span {
+  min-width: 0;
+}
 #toko .ly {
   font-weight: 400;
 }

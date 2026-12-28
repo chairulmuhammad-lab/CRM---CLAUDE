@@ -125,3 +125,26 @@ def test_isi_more_terlihat_di_layar_pendek(buka):
         "const r = e.getBoundingClientRect();"
         "return e.contains(document.elementFromPoint(r.left + 40, r.top + r.height / 2)); })"
     )
+
+
+def test_harga_ongkir_tidak_terpotong_di_hp(buka, toko_html):
+    import json, re, time
+
+    from conftest import isi_pembeli, tambah
+    from test_checkout import tarif_kargo
+
+    data = json.loads(re.search(r'id="toko-data">(.*?)</script>', toko_html(), re.S)[1])
+    q = buka(toko_html(kirim={**data["kirim"], "tarif": tarif_kargo(int(time.time() * 1000))}))
+    tambah(q, "hv")
+    q.click("[data-keranjang] >> nth=0")
+    q.click("#tk-go")
+    isi_pembeli(q)
+    q.click("[data-kr=jne]")
+    for id, isi in (("kota", "kab. bone"), ("kec", "Barebbo"), ("det", "Jl. Uji 1")):
+        q.fill(f"#kr-{id}", isi)
+    for lebar in (320, 375, 768):
+        q.set_viewport_size({"width": lebar, "height": 800})
+        assert q.evaluate("document.documentElement.scrollWidth <= innerWidth"), lebar
+        assert q.evaluate("[...document.querySelectorAll('#kr-tar strong')].every(e => e.scrollWidth <= e.clientWidth + 1)"), lebar
+    q.set_viewport_size({"width": 375, "height": 800})
+    q.locator("#kr-tar").screenshot(path="/tmp/hp.png")
