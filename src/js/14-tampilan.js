@@ -230,8 +230,9 @@ function draw() {
     (v !== "tim" && bedaToko()
       ? `<div class="demo"><span>${(at || aJalan) && bedaStok() ? "Toko diperbarui otomatis sebentar lagi." + (bedaLain() ? " Perubahan lain perlu tombol ini." : " Jangan tutup halaman ini dulu.") : "Toko yang dilihat pembeli belum sama dengan CRM."}</span><button data-terbit>Perbarui toko</button></div>`
       : "") +
-    (v === "ringkasan" ? tawarPasang() : "") +
-    V[v]();
+    (v === "ringkasan" ? tawarPasang() + tawarBingkai() : "") +
+    V[v]() +
+    (v === "ringkasan" ? aturBingkai() : "");
   (
     ({
       tagihan: rows,

@@ -80,7 +80,7 @@ def rakit():
 <html lang="id"><head><meta charset="utf-8">
 <title>{JUDUL}</title>
 <meta name="claude:search" content="{KETERANGAN}">
-<script type="application/json" id="claude-artifacts-manifest">{{"permissions":["notifications"]}}</script>
+<script type="application/json" id="claude-artifacts-manifest">{{"permissions":["notifications","overlay"]}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style id="css">{huruf()}
 {gabung("css", "*.css")}</style></head><body>

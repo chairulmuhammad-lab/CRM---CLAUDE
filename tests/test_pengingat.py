@@ -157,4 +157,4 @@ def test_keyboard_tidak_mengganggu_isian_lain(buka):
 
 def test_izin_ikut_di_halaman_yang_diterbitkan(buka):
     q = buka(dok=dokumen_awal(), user=P)
-    assert json.loads(q.locator("#claude-artifacts-manifest").text_content()) == {"permissions": ["notifications"]}
+    assert json.loads(q.locator("#claude-artifacts-manifest").text_content()) == {"permissions": ["notifications", "overlay"]}

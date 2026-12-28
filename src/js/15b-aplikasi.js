@@ -37,7 +37,10 @@ document.addEventListener("click", (e) => {
 });
 (async () => {
   const d = await window.claude?.use?.("desktop");
-  if (d?.app?.dock) return void d.app.dock.setIcon(IKON_APLIKASI).catch(() => {});
+  if (d?.app?.dock) {
+    d.app.dock.setIcon(IKON_APLIKASI).catch(() => {});
+    return mulaiBingkai(d);
+  }
   if (!d?.install) return;
   APL = d.install;
   aplSt = await APL.state();

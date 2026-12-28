@@ -509,3 +509,92 @@ body:has(#putus:not([hidden])) #toast {
     bottom: 84px;
   }
 }
+/* Garis atas yang menyatu di aplikasi laptop */
+#bk {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 6;
+  height: 36px;
+  display: flex;
+  justify-content: flex-end;
+  background: var(--card);
+  color: var(--ink);
+  app-region: drag;
+  -webkit-app-region: drag;
+}
+#bk[hidden] {
+  display: none;
+}
+#bk button {
+  width: 46px;
+  min-width: 46px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  cursor: default;
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+#bk button:hover {
+  background: var(--field);
+}
+#bk button[data-bk="tutup"]:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+#bk svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+}
+#bk .p,
+#bk.penuh .m {
+  display: none;
+}
+#bk.penuh .p {
+  display: block;
+}
+body.bk #app main {
+  margin-top: 36px;
+}
+body.bk #toko {
+  padding-top: 36px;
+}
+body.bk #toko .kh,
+body.bk #main > .top,
+body.bk #main > .top > div:first-child {
+  top: 36px;
+}
+body.bk #main {
+  --atas: 122px;
+}
+body.bk #toko .cr {
+  top: 126px;
+}
+body.bk #toko .dp {
+  top: 109px;
+}
+body.bk #toko #tk-msk {
+  top: 122px;
+}
+body.bk .logo {
+  app-region: drag;
+  -webkit-app-region: drag;
+}
+.bkp {
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  body.bk #main {
+    --atas: 96px;
+  }
+}

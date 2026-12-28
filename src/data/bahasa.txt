@@ -1324,3 +1324,17 @@ Pemberitahuan laptop belum bisa dinyalakan. Pengingat tetap muncul di sini. >> L
 Internet terputus. Penjualan di Cashier tetap aman dan terkirim sendiri. Catatan lain tunggu tersambung dulu. >> Internet lost. Cashier sales are safe and send themselves later. Wait for the connection before other records.
 Internet terputus. Tunggu tersambung sebelum mencatat. >> Internet lost. Wait for the connection before recording.
 Internet kembali. Mengirim catatan yang tertunda… >> Internet is back. Sending waiting records…
+Satukan garis atas jendela dengan Pallontara. >> Blend the window's top bar into Pallontara.
+Satukan >> Blend
+Garis atas jendela >> Window top bar
+Menyatu dengan Pallontara >> Blended into Pallontara
+Memakai garis Windows >> Using the Windows bar
+Pakai garis Windows >> Use the Windows bar
+Tutup Pallontara, lalu buka lagi supaya garis atasnya berubah. >> Close Pallontara and open it again to change the top bar.
+Izinnya belum diberikan. Garis atas tetap memakai garis Windows. >> Permission was not given. The Windows top bar stays.
+Garis atas belum bisa disatukan. Perbarui aplikasi Claude, lalu coba lagi. >> The top bar cannot be blended yet. Update the Claude app, then try again.
+Tekan Alt F4 untuk menutup Pallontara. >> Press Alt F4 to close Pallontara.
+Jendela belum bisa diatur dari tombol ini. Pakai tombol Windows dan panah. >> This button cannot control the window yet. Use the Windows key and the arrow keys.
+Kecilkan >> Minimize
+Penuhi layar >> Maximize
+Nanti saja >> Later
