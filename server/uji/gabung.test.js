@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { gabung } from "../src/gabung.js";
+import { boleh } from "../src/izin.js";
+const s = (...x) => ({ s: x }), A = { id: "a", n: 1 }, B = { id: "b", n: 2 }, C = { id: "c", n: 3 };
+test("dua penjualan bersamaan sama-sama tercatat", () => assert.deepEqual(gabung("kasir", s(A, B), s(A), s(A, C)).isi, s(A, B, C)));
+test("hari baru dibuat dua orang", () => assert.deepEqual(gabung("kasir", s(A), null, s(B)).isi, s(A, B)));
+test("void mengenai penjualan yang benar", () => assert.deepEqual(gabung("kasir", s(A, B, C), s(A, C), s(A, { ...C, batal: 1 })).isi, s(A, B, { ...C, batal: 1 })));
+test("urungkan hanya membuang catatan sendiri", () => assert.deepEqual(gabung("kasir", s(A, B, C), s(A, B), s(A)).isi, s(A, C)));
+test("stok dikurangi selisihnya", () => assert.deepEqual(gabung("catalog", { stok: 7, h: 5 }, { stok: 10, h: 4 }, { stok: 8, h: 4 }), { isi: { stok: 5, h: 5 }, kurang: 0 }));
+test("dua penjualan sama banyak tetap mengurangi dua kali", () => assert.equal(gabung("catalog", { stok: 97 }, { stok: 100 }, { stok: 97 }).isi.stok, 94));
+test("stok tidak pernah minus, kekurangannya dilaporkan", () => assert.deepEqual(gabung("catalog", { stok: 1 }, { stok: 10 }, { stok: 7 }), { isi: { stok: 0 }, kurang: 2 }));
+test("harga diubah dua orang bertabrakan", () => assert.equal(gabung("catalog", { h: 5 }, { h: 4 }, { h: 6 }), undefined));
+test("pembayaran tidak digabung diam-diam", () => assert.equal(gabung("orders", { pays: [A] }, { pays: [] }, { pays: [B] }), undefined));
+test("closing tidak digabung", () => assert.equal(gabung("tutup", { kas: 5 }, null, { kas: 6 }), undefined));
+test("batas peran", () => {
+  const o = { no: "INV-2612-001", st: 0, pays: [] };
+  assert.equal(boleh("admin", "orders", o, { ...o, pays: [A] }), false);
+  assert.equal(boleh("bendahara", "orders", o, { ...o, pays: [A] }), true);
+  assert.equal(boleh("bendahara", "kasir", null, s(A)), false);
+  assert.equal(boleh("admin", "catalog", { h: 1, stok: 2 }, { h: 2, stok: 2 }), false);
+  assert.equal(boleh("admin", "catalog", { h: 1, stok: 2 }, { h: 1, stok: 1 }), true);
+  assert.equal(boleh("pcl", "config", {}, { a: 1 }), false);
+  assert.equal(boleh("pcl", "akses", null, {}), false);
+  assert.equal(boleh("admin", "keluar", null, s(A)), false);
+});

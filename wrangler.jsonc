@@ -1,0 +1,9 @@
+{
+  "name": "pallontara",
+  "main": "server/src/index.js",
+  "compatibility_date": "2026-10-01",
+  "durable_objects": { "bindings": [{ "name": "USAHA", "class_name": "Usaha" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Usaha"] }],
+  "assets": { "directory": "server/public", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none" },
+  "observability": { "enabled": true }
+}
