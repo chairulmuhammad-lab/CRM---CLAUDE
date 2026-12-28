@@ -1297,3 +1297,9 @@ Paid. Pesanan pindah ke Print, konfirmasi ke pembeli disiapkan >> Paid. The orde
 Desain {} diterima, pindah ke {} >> Design from {} received, moved to {}
 Pindah ke {} otomatis, desain dan pembayaran lengkap >> Moved to {} automatically, design and payment complete
 Termasuk kode unik {} >> Includes unique code {}
+Jadikan Pallontara aplikasi di laptop ini. >> Make Pallontara an app on this laptop.
+Pasang di laptop >> Install on laptop
+Pallontara sudah terpasang di laptop ini. >> Pallontara is installed on this laptop.
+Buka aplikasi >> Open app
+Pallontara dipasang. Buka dari desktop atau menu Start. >> Pallontara installed. Open it from the desktop or Start menu.
+Belum berhasil. Perbarui aplikasi Claude, lalu coba lagi. >> That did not work. Update the Claude app, then try again.

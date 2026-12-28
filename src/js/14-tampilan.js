@@ -229,7 +229,9 @@ function draw() {
   $("#main").innerHTML =
     (v !== "tim" && bedaToko()
       ? `<div class="demo"><span>${(at || aJalan) && bedaStok() ? "Toko diperbarui otomatis sebentar lagi." + (bedaLain() ? " Perubahan lain perlu tombol ini." : " Jangan tutup halaman ini dulu.") : "Toko yang dilihat pembeli belum sama dengan CRM."}</span><button data-terbit>Perbarui toko</button></div>`
-      : "") + V[v]();
+      : "") +
+    (v === "ringkasan" ? tawarPasang() : "") +
+    V[v]();
   (
     ({
       tagihan: rows,

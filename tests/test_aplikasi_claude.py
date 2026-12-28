@@ -37,3 +37,25 @@ def test_pembeli_tetap_melihat_toko(buka):
     q = buka()
     pasang(q)
     assert q.is_visible("#toko") and q.is_hidden("#app")
+
+
+def test_tombol_pasang_lalu_buka(buka, tmp_path):
+    q = buka(dok=dokumen_awal(), user=P)
+    q.set_viewport_size({"width": 560, "height": 800})
+    pasang(q, "window.__a=[];const _w=window.claude.use;window.claude.use=async n=>n==='desktop'?{install:{state:async()=>'available',"
+           "request:async()=>{window.__a.push('pasang');return 'installed'},open:async()=>{window.__a.push('buka');return 'opened'}}}:_w(n);")
+    q.wait_for_selector("text=Pasang di laptop")
+    q.screenshot(path="/tmp/pasang.png")
+    q.click("[data-apl]")
+    q.click("text=Buka aplikasi")
+    q.wait_for_timeout(200)
+    assert q.evaluate("window.__a") == ["pasang", "buka"]
+    q.evaluate("location.hash='kasir'")
+    q.wait_for_timeout(400)
+    assert q.locator("[data-apl]").count() == 0
+
+
+def test_browser_biasa_tanpa_tombol(buka):
+    q = buka(dok=dokumen_awal(), user=P)
+    pasang(q, "const _w=window.claude.use;window.claude.use=async n=>n==='desktop'?{install:{state:async()=>'unavailable'}}:_w(n);")
+    assert q.locator("[data-apl]").count() == 0 and q.is_visible("#main h1")
