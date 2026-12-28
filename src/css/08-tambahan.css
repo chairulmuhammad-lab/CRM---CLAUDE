@@ -531,3 +531,23 @@ label.kh select {
   width: auto;
   margin: 0;
 }
+
+/* Nomor versi di bawah Dashboard, supaya mudah disebut saat melapor */
+.versi {
+  margin: 18px 0 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+/* Pesan eror bisa sangat panjang tanpa spasi */
+#eror .wq > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#eror [data-ersel] {
+  flex: none;
+  min-width: 44px;
+}
+#eror > small {
+  display: block;
+  margin-top: 12px;
+}

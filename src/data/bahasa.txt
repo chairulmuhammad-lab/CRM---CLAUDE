@@ -1347,3 +1347,14 @@ Penuhi layar >> Maximize
 Nanti saja >> Later
 Berat minimal (kg) >> Minimum weight (kg)
 1, kargo JNE 10 >> 1, JNE cargo 10
+Belum ada eror yang tercatat. >> No errors recorded yet.
+Salin untuk diperbaiki >> Copy for fixing
+Catatan eror disalin. Tempel di chat Claude. >> Error log copied. Paste it into the Claude chat.
+Tidak bisa menyalin di perangkat ini. >> Cannot copy on this device.
+Belum terhapus. Periksa koneksi, lalu ulangi. >> Not deleted. Check the connection, then try again.
+Tercatat sendiri dari perangkat tim, tanpa nama, nomor, atau isi pesanan. Yang lewat {} hari dihapus. Versi sekarang {}. >> Recorded automatically from the team's devices, without names, numbers, or order contents. Entries older than {} days are deleted. Current version {}.
+Versi {} >> Version {}
+Gagal menyimpan >> Could not save
+Selesai >> Done
+{} kali >> {} times
+{} eror lain belum tampil. >> {} more errors not shown.

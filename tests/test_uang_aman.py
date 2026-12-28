@@ -123,7 +123,7 @@ def buka_putus(buka, monkeypatch):
 
     lama = conftest.TIRUAN
     baru = lama.replace(
-        'set:async d=>{if(window.__putus)throw{code:"unavailable"};D[p]=d;fire()}',
+        'set:async d=>{await ganggu(p,d);if(window.__putus)throw{code:"unavailable"};D[p]=d;fire()}',
         'set:async d=>{const g=window.__gagal;if(g&&g.p.test(p)){if(g.s){D[p]=d}throw{code:"unavailable"}}D[p]=d;fire()}',
     ).replace("get:async()=>snap(p,D[p]),set", 'get:async()=>{const g=window.__gagal;if(g&&!g.b&&g.p.test(p))throw{code:"unavailable"};return snap(p,D[p])},set')
     assert baru.count("__gagal") == 2

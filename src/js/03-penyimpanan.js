@@ -26,6 +26,7 @@ const urut = (x) =>
   sama = (a, b) => JSON.stringify(urut(a ?? null)) === JSON.stringify(urut(b ?? null));
 async function tulis([k, id, d]) {
   const r = db.doc(path(k, id));
+  let salah = null;
   for (let i = 0; i < 3; i++) {
     if (i) {
       await new Promise((x) => setTimeout(x, 500 * i + acak(200)));
@@ -41,16 +42,23 @@ async function tulis([k, id, d]) {
       jarGagal = 0;
       return true;
     } catch (e) {
+      salah = e;
       try {
         const s = await r.get();
         if (!s.metadata?.fromCache && sama(s.exists ? s.data() : null, d)) return true;
       } catch {}
-      if (/invalid_argument|quota_exceeded/.test(e?.code || "")) return false;
+      if (/invalid_argument|quota_exceeded/.test(e?.code || "")) {
+        gagalSimpan(k, e);
+        return false;
+      }
     }
   }
   jarGagal = Date.now();
+  gagalSimpan(k, salah);
   return false;
 }
+/* Internet putus bukan eror aplikasi, jadi hanya kegagalan saat tersambung yang dicatat */
+const gagalSimpan = (k, e) => e && navigator.onLine && catatEror({ simpan: k, code: e.code }, "simpan");
 /* Kapan terakhir sebuah catatan gagal terkirim. Dipakai pita peringatan di 16-pengingat.js */
 let jarGagal = 0;
 /* Menerapkan perubahan a ke d di atas isi terbaru. Bagian yang diubah orang lain tetap; undefined berarti bertabrakan */

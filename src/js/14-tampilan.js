@@ -137,7 +137,7 @@ function nav() {
       pesanan: orders().filter((o) => o.st < 4).length,
       tagihan: orders().filter((i) => tunggu(i) || over(i) || (left(i) && age(i) >= TOL[0])).length,
       wa: semua().length,
-      akses: Object.keys(S.minta).length,
+      akses: Object.keys(S.minta).length + daftarEror().length,
       stok: perluStok().length,
       tim: Math.min(belumBaca(), 99),
     };
@@ -232,7 +232,7 @@ function draw() {
       : "") +
     (v === "ringkasan" ? tawarPasang() + tawarBingkai() : "") +
     V[v]() +
-    (v === "ringkasan" ? aturBingkai() : "");
+    (v === "ringkasan" ? aturBingkai() + `<p class="versi">Versi ${VERSI}</p>` : "");
   (
     ({
       tagihan: rows,

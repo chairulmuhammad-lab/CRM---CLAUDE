@@ -5,6 +5,7 @@ harus berada di satu berkas. Jalankan: python3 build.py
 """
 import base64
 import json
+import re
 from pathlib import Path
 
 AKAR = Path(__file__).parent
@@ -71,9 +72,17 @@ def data_toko():
     }
 
 
+def versi():
+    """Nomor versi di src/versi.txt: tahun.bulan.urutan, dinaikkan setiap pemasangan."""
+    v = (SRC / "versi.txt").read_text().strip()
+    if not re.fullmatch(r"20\d\d\.(1[0-2]|[1-9])\.[1-9]\d*", v):
+        raise ValueError(f"Nomor versi salah: {v}")
+    return v
+
+
 def rakit():
     badan = gabung("html", "toko.html") + "\n" + gabung("html", "crm.html")
-    kode = "{\n" + gabung("js", "*.js").replace("DATA_AWAL", json_aman(baca_json("awal.json")), 1).replace("KAMUS_BAHASA", json_aman(kamus()), 1).replace("ISI_WILAYAH", (SRC / "data" / "wilayah.txt").read_text().strip(), 1) + "\n}"
+    kode = "{\n" + gabung("js", "*.js").replace("DATA_AWAL", json_aman(baca_json("awal.json")), 1).replace("VERSI_CRM", versi(), 1).replace("KAMUS_BAHASA", json_aman(kamus()), 1).replace("ISI_WILAYAH", (SRC / "data" / "wilayah.txt").read_text().strip(), 1) + "\n}"
     if "</script" in kode:
         raise ValueError("Kode memuat </script, halaman akan terpotong")
     return f"""<!DOCTYPE html>

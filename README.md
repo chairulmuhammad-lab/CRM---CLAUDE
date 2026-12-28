@@ -12,6 +12,10 @@ pip install pytest playwright openpyxl pillow pypdf && playwright install chromi
 python3 -m pytest tests
 ```
 
+## Versi
+
+Nomor versi ada di `src/versi.txt`, bentuknya tahun.bulan.urutan, dan dinaikkan setiap pemasangan. Nomor ini tampil di bawah Dashboard dan ikut di setiap catatan eror, jadi baris di catatan bisa dicocokkan dengan kode versi itu.
+
 ## Memasang
 
 ```sh
@@ -27,6 +31,7 @@ Berkas digabung menurut nomor urut ke dalam satu blok kode, jadi fungsi di satu 
 | Berkas | Isi |
 |---|---|
 | `01-dasar` | Format angka dan tanggal, menu, daftar kurir, keadaan aplikasi |
+| `01c-eror` | Pencatat eror: petunjuk teknis tanpa data orang, dibaca pemilik di menu Access |
 | `02-tagihan` | Kurang dan lebih bayar, antrean pesan WhatsApp, tagihan hari ke-15 dan ke-30 |
 | `03-penyimpanan` | Simpan, urungkan, sinkron antarperangkat |
 | `04-halaman-crm` | Isi setiap menu CRM |

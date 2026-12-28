@@ -60,6 +60,8 @@ async function boot() {
     ) {
       ready = true;
       sambungTim();
+      sambungEror();
+      kirimEror();
       if (diToko()) TD = idHash();
       clearTimeout(t);
       try {
