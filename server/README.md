@@ -12,3 +12,10 @@ Isi `KODE_PEMILIK` saat memasang: minimal 12 huruf dan angka. Kode itu dipakai s
 Folder ini tidak memuat data pelanggan, pesanan, atau keuangan. Halaman di `public/` dirakit dengan `rakit.py`.
 
 Uji: buat `.dev.vars` berisi `KODE_PEMILIK=UJI-LOKAL-SAJA-123`, lalu `npm test`.
+
+Uji layar di beberapa browser sekaligus tidak ikut `npm test`. Jalankan terpisah dari folder ini, dengan `.dev.vars` yang sama:
+
+```sh
+pip install pytest playwright && playwright install chromium
+python3 -m pytest uji/test_layar.py
+```
