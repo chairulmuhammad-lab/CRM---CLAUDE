@@ -1,11 +1,11 @@
 {
-  "version": "0.2.0",
-  "notes": "Versi pertama dengan tombol pembaruan.",
-  "pub_date": "2026-12-28T05:05:49Z",
+  "version": "0.2.1",
+  "notes": "Menu Access dirapikan: bagian Data di laptop ini tidak terjepit lagi, dan nomor versi sekarang terlihat.",
+  "pub_date": "2026-12-28T05:11:52Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIG1pbmlzaWduIHNlY3JldCBrZXkKUlVRYXJSL2RNbHB2b3hkQ2IvaXdCV2svaytBUUxvb296Rkd0TUVnbmZldlNYUU9lekMyWG9hdGpEOEV4MnlxZ3JWZnRxYm5JSHVaT21vYVg5N0llNEMrbk5za2dsWS9lVlFnPQp0cnVzdGVkIGNvbW1lbnQ6IFBhbGxvbnRhcmEgMC4yLjAKekNlT0I4MTRDZE01aGdWYlUvNlFhL01GZkJaeTFNdk1CYVU3WVI0TVpmUENwOU5jN01FNWR1dUxndzArNFJjeHQ4SklJeFM2Tm1ZSXh1T2V6UlVnQUE9PQo=",
-      "url": "https://raw.githubusercontent.com/chairulmuhammad-lab/crm---claude/aplikasi/Pasang-Pallontara-0.2.0.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIG1pbmlzaWduIHNlY3JldCBrZXkKUlVRYXJSL2RNbHB2bzNiKzdUWHkxWFlTd0JuUjJBUVdMYldvTGJMVmxWa2JXRVcxV2NhM1NWZmtTQnpaSk5yZ2VYa1VGVjVYL1FzR1ZrbXRFMVpHaGtMbVMxbllTL2xHNndrPQp0cnVzdGVkIGNvbW1lbnQ6IFBhbGxvbnRhcmEgMC4yLjEKYWllUVVOT3JNWlRmeTRUdVhWeEdvMHZZYkl3dVpIdDRBcUphQ2QyZWtrVGZpdG02UEJzejBCeFFockRGYis1SVlDZEZ3ZkxtS1F3Q0kxSGNUSWlvQ2c9PQo=",
+      "url": "https://raw.githubusercontent.com/chairulmuhammad-lab/crm---claude/aplikasi/Pasang-Pallontara-0.2.1.exe"
     }
   }
 }
