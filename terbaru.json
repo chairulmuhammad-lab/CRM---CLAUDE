@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "notes": "Versi pertama dengan tombol pembaruan.",
+  "pub_date": "2026-12-28T05:05:49Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIG1pbmlzaWduIHNlY3JldCBrZXkKUlVRYXJSL2RNbHB2b3hkQ2IvaXdCV2svaytBUUxvb296Rkd0TUVnbmZldlNYUU9lekMyWG9hdGpEOEV4MnlxZ3JWZnRxYm5JSHVaT21vYVg5N0llNEMrbk5za2dsWS9lVlFnPQp0cnVzdGVkIGNvbW1lbnQ6IFBhbGxvbnRhcmEgMC4yLjAKekNlT0I4MTRDZE01aGdWYlUvNlFhL01GZkJaeTFNdk1CYVU3WVI0TVpmUENwOU5jN01FNWR1dUxndzArNFJjeHQ4SklJeFM2Tm1ZSXh1T2V6UlVnQUE9PQo=",
+      "url": "https://raw.githubusercontent.com/chairulmuhammad-lab/crm---claude/aplikasi/Pasang-Pallontara-0.2.0.exe"
+    }
+  }
+}
