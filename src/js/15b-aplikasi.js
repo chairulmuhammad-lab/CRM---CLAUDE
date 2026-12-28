@@ -9,20 +9,31 @@ function tawarPasang() {
   const ada = aplSt === "installed";
   return `<div class="demo"><span>${ada ? "Pallontara sudah terpasang di laptop ini." : "Jadikan Pallontara aplikasi di laptop ini."}</span><button data-apl>${ada ? "Buka aplikasi" : "Pasang di laptop"}</button></div>`;
 }
-document.addEventListener("click", (e) => {
-  if (!e.target.closest?.("[data-apl]") || !APL) return;
-  /* Harus dipanggil langsung dari klik. Claude menampilkan persetujuannya sendiri */
-  (aplSt === "installed" ? APL.open?.() : APL.request())?.then(
-    (r) => {
-      if (r === "installed") {
-        aplSt = r;
-        sched();
-        toast("Pallontara dipasang. Buka dari desktop atau menu Start.");
-      } else if (r === "failed" || r === "unavailable")
-        toast("Belum berhasil. Perbarui aplikasi Claude, lalu coba lagi.");
-    },
-    () => toast("Belum berhasil. Perbarui aplikasi Claude, lalu coba lagi."),
+/* Claude tidak selalu berhasil membawa jendelanya ke depan, jadi cara membuka sendiri selalu ditampilkan */
+const caraBuka = (r) =>
+  show(
+    `<h2 id="dT">${r === "opened" ? "Pallontara sedang dibuka" : "Buka Pallontara dari Windows"}</h2><p style="margin:10px 0">${r === "opened" ? "Kalau jendelanya belum terlihat, lihat ikon Pallontara di taskbar, atau buka dengan cara ini." : "Claude belum bisa membukanya dari tombol ini. Buka dengan cara ini."}</p><ol style="margin:10px 0 18px;padding-left:20px;display:grid;gap:8px"><li>Tekan tombol Windows di keyboard.</li><li>Ketik Pallontara, lalu tekan Enter.</li><li>Kalau tidak ketemu: di aplikasi Claude tekan ☰, File, Apps, pilih Pallontara, lalu Open.</li><li>Kalau tetap tidak terbuka: di tempat yang sama pilih Uninstall, lalu pasang lagi dari Dashboard. Data tidak ikut terhapus.</li></ol><div class="act"><button type="button" class="o" data-x>Tutup</button></div>`,
   );
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-apl]");
+  if (!b || !APL) return;
+  const buka = aplSt === "installed";
+  let sudah = false;
+  const selesai = (r) => {
+    if (sudah) return;
+    sudah = true;
+    b.disabled = false;
+    if (buka) return caraBuka(r);
+    if (r === "installed") {
+      aplSt = r;
+      sched();
+      toast("Pallontara dipasang. Buka dari desktop atau menu Start.");
+    } else if (r !== "cancelled") toast("Belum berhasil. Perbarui aplikasi Claude, lalu coba lagi.");
+  };
+  b.disabled = true;
+  /* Harus dipanggil langsung dari klik. Claude menampilkan persetujuannya sendiri */
+  (async () => (buka ? APL.open() : APL.request()))().then(selesai, () => selesai("failed"));
+  if (buka) setTimeout(selesai, 4000, "lama");
 });
 (async () => {
   const d = await window.claude?.use?.("desktop");

@@ -1303,3 +1303,11 @@ Pallontara sudah terpasang di laptop ini. >> Pallontara is installed on this lap
 Buka aplikasi >> Open app
 Pallontara dipasang. Buka dari desktop atau menu Start. >> Pallontara installed. Open it from the desktop or Start menu.
 Belum berhasil. Perbarui aplikasi Claude, lalu coba lagi. >> That did not work. Update the Claude app, then try again.
+Pallontara sedang dibuka >> Opening Pallontara
+Buka Pallontara dari Windows >> Open Pallontara from Windows
+Kalau jendelanya belum terlihat, lihat ikon Pallontara di taskbar, atau buka dengan cara ini. >> If you cannot see its window, look for the Pallontara icon on the taskbar, or open it this way.
+Claude belum bisa membukanya dari tombol ini. Buka dengan cara ini. >> Claude could not open it from this button. Open it this way.
+Tekan tombol Windows di keyboard. >> Press the Windows key.
+Ketik Pallontara, lalu tekan Enter. >> Type Pallontara, then press Enter.
+Kalau tidak ketemu: di aplikasi Claude tekan ☰, File, Apps, pilih Pallontara, lalu Open. >> If it is not there: in the Claude app press ☰, File, Apps, choose Pallontara, then Open.
+Kalau tetap tidak terbuka: di tempat yang sama pilih Uninstall, lalu pasang lagi dari Dashboard. Data tidak ikut terhapus. >> If it still does not open: in the same place choose Uninstall, then install again from the Dashboard. Your data is not deleted.
